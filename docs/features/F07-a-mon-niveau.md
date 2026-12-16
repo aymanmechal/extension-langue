@@ -1,6 +1,6 @@
 # F07 : Lire un article à mon niveau
 
-**Statut :** brouillon
+**Statut :** validée
 **Priorité :** P2
 **Dépend de :** F01, F03
 
@@ -30,6 +30,11 @@ Lecture seule. La réécriture n'est pas conservée.
 
 `POST /reecritures` reçoit `langue`, `titre` et `texte`, et renvoie `paragraphes`, `connus_avant` et `connus_apres`.
 
+- Longueur maximale : 5 000 caractères. Au-delà, 422 avec un message qui le dit ; rien n'est envoyé à Claude. Raison : Chrome coupe une demande après 30 secondes, et réécrire un texte plus long prend plus de temps.
+- Pourcentages : part des mots du texte (chaque occurrence compte) qui sont connus selon la règle unique, arrondie à l'entier. Un texte sans mot donne 422.
+- Claude reçoit `niveau`, `texte` et `mots_inconnus` (formes de base, ni connues, ni à apprendre), et répond `{"paragraphes": [...]}`. Le titre ne part pas.
+- Extension : bouton « À mon niveau » dans le popup. La réécriture s'ouvre dans un nouvel onglet de l'extension (`lecture/lecture.html`), avec le titre, les deux pourcentages, l'avertissement IA et un bouton « Revenir à l'article » qui ferme cet onglet. La page d'origine n'est jamais modifiée.
+
 ## Critères d'acceptation
 
 - [ ] CA1 : Étant donné un article, alors Claude reçoit le niveau et les mots inconnus, sans les mots à apprendre.
@@ -39,7 +44,7 @@ Lecture seule. La réécriture n'est pas conservée.
 
 ## Cas d'erreur
 
-- Article trop long (limite à décider) : l'utilisateur est prévenu, et le texte n'est jamais coupé en silence.
+- Article trop long (plus de 5 000 caractères) : l'utilisateur est prévenu, et le texte n'est jamais coupé en silence.
 - Niveau non choisi : 409, et le popup mène aux options.
 
 ## Hors périmètre
@@ -60,3 +65,4 @@ Lecture seule. La réécriture n'est pas conservée.
 ## Journal
 
 - 2026-12-16 : fiche créée.
+- 2026-12-16 : longueur maximale et interface choisies, fiche validée par délégation du propriétaire absent, à relire.
