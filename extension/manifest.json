@@ -14,6 +14,11 @@
       "css": ["page/surlignage.css"]
     }
   ],
-  "action": { "default_popup": "popup/popup.html" },
+  "icons": { "16": "icones/aytrad-16.png", "32": "icones/aytrad-32.png", "48": "icones/aytrad-48.png", "128": "icones/aytrad-128.png" },
+  "web_accessible_resources": [{ "resources": ["polices/*.woff2"], "matches": ["http://*/*", "https://*/*"] }],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icones/aytrad-16.png", "32": "icones/aytrad-32.png" }
+  },
   "options_ui": { "page": "options/options.html", "open_in_tab": true }
 }

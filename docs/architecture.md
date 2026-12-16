@@ -124,3 +124,13 @@ Ces seuils sont un point de départ réglable, pas une norme officielle.
 - Codes communs : 401 sans session valide, 422 entrée invalide, 502 réponse de Claude inutilisable, 503 Claude injoignable.
 - Configuration par variables d'environnement seulement.
 - L'API et PostgreSQL n'écoutent que sur la machine locale. Aucune origine web n'est autorisée par CORS.
+
+## Direction artistique
+
+L'extension suit la DA « Ay » d'Ayman (dossier `ma-da`, hors dépôt).
+
+- `extension/commun.css` : jetons de la section 12 de `DA.md` copiés tels quels (clair, sombre par `prefers-color-scheme`, `prefers-reduced-motion`), polices et composants communs (boutons, champs). `popup/popup.css` et `options/options.css` n'utilisent que ces jetons.
+- `extension/polices/` : Bricolage Grotesque (titres) et Instrument Sans (texte) en woff2, avec leurs licences OFL. Aucune police ni icône chargée depuis un CDN.
+- La bulle vit dans un Shadow DOM : ses styles sont dans `STYLE_BULLE` (`page/bulle.js`), avec les mêmes valeurs via `light-dark()`. Ses polices sont déclarées dans `page/surlignage.css` sous des noms propres à l'extension (`AyTrad …`), chargées par `chrome-extension://__MSG_@@extension_id__/` et ouvertes aux pages par `web_accessible_resources`.
+- Le surlignage utilise le corail doux `#FFD2BF` sous l'encre `#2B1B14`, fixes pour rester lisibles sur tout site.
+- `extension/icones/` : logo (le A commun et une bulle de dialogue corail au cœur), SVG sources clair et sombre, PNG 16, 32, 48 et 128 px branchés dans `manifest.json`.

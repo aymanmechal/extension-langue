@@ -1,16 +1,25 @@
-body { width: 320px; padding: 18px; }
-label { display: block; margin-bottom: 4px; font-weight: 600; }
-input { width: 100%; padding: 9px 10px; border: 1px solid var(--bord); border-radius: 6px; background: var(--carte); color: inherit; font: inherit; }
-input[aria-invalid="true"] { border-color: var(--erreur); }
-form p { margin: 4px 0 12px; font-size: 0.87rem; }
-p:empty { margin: 0 0 12px; }
+body { width: 340px; padding: var(--s-5) var(--s-4); }
+label { display: block; margin-bottom: var(--s-1); font-weight: 500; font-size: var(--text-sm); }
+input { width: 100%; }
+form p { margin: var(--s-1) 0 var(--s-3); font-size: var(--text-sm); }
+p:empty { margin: 0 0 var(--s-3); }
 #message:empty { display: none; }
-#message { margin: 12px 0; }
-#regler, button.principal, button.lien { display: block; width: 100%; }
-button.lien { margin-top: 8px; }
-dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0 0 16px; }
-dd { margin: 0; font-weight: 600; }
-#etat { margin: 10px 0 16px; }
-#etat:empty { margin: 0 0 16px; }
-#ajoutes { max-height: 220px; overflow-y: auto; gap: 4px 12px; overflow-wrap: anywhere; }
+#message { margin: var(--s-3) 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-ctl); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+main button { display: block; width: 100%; }
+#a-mon-niveau { margin-top: var(--s-2); }
+button.lien { margin-top: var(--s-2); }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0 0 var(--s-4); }
+dt, dd { padding: var(--s-2) 0; border-bottom: 1px solid var(--line); }
+dd { margin: 0; padding-left: var(--s-3); font-weight: 600; }
+#etat { margin: var(--s-3) 0 var(--s-4); color: var(--muted); font-size: var(--text-sm); }
+#etat:empty { margin: 0 0 var(--s-4); }
+#ajoutes { max-height: 220px; overflow-y: auto; padding: 0 var(--s-3); border-radius: var(--r-card); background: var(--surface); overflow-wrap: anywhere; }
 #ajoutes dd { text-align: right; }
+#ajoutes > :nth-last-child(-n+2) { border-bottom: 0; }
+
+#revision { margin-bottom: var(--s-2); }
+#a-reviser { font-size: var(--text-sm); color: var(--muted); }
+#carte { padding: var(--s-4); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1); }
+#carte-mot { font-family: var(--font-display); font-size: var(--title-sm); letter-spacing: -.02em; }
+#carte-traduction { font-weight: 600; color: var(--accent-ink); }
+#reponses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }

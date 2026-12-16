@@ -24,6 +24,9 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - 2026-12-16 : F05 est limitée à 30 mots par clic, pour garder un appel à Claude court et une quantité de mots apprenable.
 - 2026-12-16 : le test du Cervantes n'est pas proposé, son site ne répondait pas lors de la vérification.
 
+- 2026-12-16 : DA « Ay » appliquée à toute l'interface (popup, options, bulle, surlignage, révision, « À mon niveau »). Le surlignage passe du jaune au corail doux de la DA. Le bouton principal de la bulle (« Apprendre ») est en corail. La bulle utilise le verre dépoli, autorisé par la DA pour une bulle. Raison : demande du propriétaire d'appliquer sa DA. Prise par l'agent, à relire par le propriétaire.
+- 2026-12-16 : logo AyTrad **proposé**, pas adopté : le A commun et une bulle de dialogue corail au cœur (traduire dans la phrase). Fichiers dans `extension/icones/`. La DA exige qu'Ayman valide l'élément corail. Prise par l'agent, à relire par le propriétaire.
+
 ### Imprévus
 
 - 2026-12-16 : un test ajouté par l'agent échoue, `test_une_image_ou_un_bouton_separe_les_mots` (cas SVG). Son attente est fausse : sans espace autour de l'icône, Chromium sélectionne « bankopens ». Le propriétaire a accepté d'ajouter une espace après l'icône.
@@ -54,6 +57,8 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - [ ] F01 et F02 : mise en page du popup, des options et de la bulle validée par le propriétaire, dans Chrome sous Windows
 - [ ] Essai du parcours P1 dans Chrome sous Windows
 - [ ] Qualité des traductions vérifiée sur un vrai article en anglais et un en espagnol
+
+- [ ] Propriétaire : valider le logo proposé (`extension/icones/aytrad.svg`) et le rendu de la DA dans Chrome
 
 ## BUGS
 
