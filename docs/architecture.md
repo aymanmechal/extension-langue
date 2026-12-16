@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F07 sont codées.
+Ce document décrit la structure **prévue**. F01 à F08 sont codées.
 
 ## Vue d'ensemble
 
@@ -45,7 +45,7 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 docker-compose.yml      services db, api, db-tests (base jetable) et tests
 .env.example            variables à remplir, sans secret
 api/app/routes/         une route HTTP = validation, puis appel au métier
-api/app/linguistique.py découpage en mots, forme de base, mots supposés connus
+api/app/linguistique.py découpage en mots, forme de base, mots supposés connus, test de vocabulaire
 api/app/ia.py           seul fichier qui appelle Claude
 api/app/depots/         seul dossier qui contient du SQL
 api/tests/              tests pytest
@@ -73,7 +73,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F05-apprendre-cette-page | `db/`, `api/`, `extension/` | `POST /pages` |
 | F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
-| F08-test-de-vocabulaire | `api/`, `extension/` | À décider |
+| F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
 
 ## Flux principaux
 
@@ -102,6 +102,12 @@ db/demo/                violations de contraintes et échec de transaction
 1. Le popup demande au service worker de lire l'article de l'onglet, puis `POST /reecritures`.
 2. L'API refuse un texte de plus de 5 000 caractères, calcule la part de mots connus, puis envoie à Claude le niveau, le texte et les mots inconnus. Aucune transaction n'est ouverte pendant l'appel, rien n'est écrit.
 3. Le service worker garde la réponse dans `chrome.storage.session` et ouvre `lecture/lecture.html` dans un nouvel onglet. La page d'origine n'est pas modifiée.
+
+### Test de vocabulaire (F08)
+
+1. Les options demandent `GET /tests-vocabulaire/{langue}` : 5 mots par tranche de la règle du mot connu, plus 3 mots inventés.
+2. Les mots cochés partent vers `POST /tests-vocabulaire/{langue}`, qui renvoie un niveau sans rien écrire.
+3. Accepter appelle `PUT /niveaux/{langue}` (F01) ; refuser ne fait rien.
 
 ## Mot connu : la règle unique
 

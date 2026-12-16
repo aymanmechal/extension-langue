@@ -33,8 +33,8 @@ L'utilisateur qui ignore son niveau l'obtient sans quitter l'extension. Les lien
 
 ## Critères d'acceptation
 
-- [ ] CA1 : Étant donné uniquement les mots des tranches A1 à B1 cochés, alors le niveau proposé est B1.
-- [ ] CA2 : Étant donné un niveau proposé et refusé, alors le niveau enregistré ne change pas.
+- [x] CA1 : Étant donné uniquement les mots des tranches A1 à B1 cochés, alors le niveau proposé est B1.
+- [x] CA2 : Étant donné un niveau proposé et refusé, alors le niveau enregistré ne change pas.
 
 ## Cas d'erreur
 
@@ -50,11 +50,18 @@ L'utilisateur qui ignore son niveau l'obtient sans quitter l'extension. Les lien
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `api/app/linguistique.py` | `mots_du_test` et `niveau_estime` : mots par tranche, mots inventés, calcul du niveau |
+| `api/app/routes/tests_vocabulaire.py` | `GET` et `POST /tests-vocabulaire/{langue}`, sans écriture |
+| `api/app/main.py` | branche la route |
+| `extension/fond/service-worker.js` | actions `testVocabulaire` et `estimerNiveau` |
+| `extension/options/options.js` | test sous chaque langue, proposition acceptée ou refusée |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f08_test_de_vocabulaire.py` (API), `api/tests/test_f08_options.py` (options dans Chromium)
+
+**Limite connue :** les mots sont tirés des listes de fréquence sans tri manuel, d'où quelques noms propres (« beatles », « polonia »).
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : interface choisie, la plus simple : liste fixe calculée par l'API à partir des fréquences déjà utilisées. Fiche validée par délégation du propriétaire absent, à relire.
+- 2026-12-16 : codée, à contrôler.

@@ -35,6 +35,51 @@ function choixDeNiveau(code, langue, actuel) {
     element("legend", { textContent: langue.nom }),
     element("div", { className: "niveaux" }, ...niveaux),
     element("p", { className: "discret" }, "Tu ne connais pas ton niveau ? Fais un test gratuit : ", ...tests),
+    zoneDeTest(code),
+  );
+}
+
+// F08 : test de vocabulaire. Les mots viennent de l'API : affichés avec textContent.
+function zoneDeTest(langue) {
+  const zoneTest = element("div", { className: "test" });
+  const lancer = element("button", { type: "button", textContent: "Faire le test" });
+  const fermer = () => zoneTest.replaceChildren(lancer);
+
+  lancer.addEventListener("click", async () => {
+    const resultat = await chrome.runtime.sendMessage({ action: "testVocabulaire", langue });
+    if (!resultat.ok) return annoncer(resultat.detail, true);
+    const cases = resultat.donnees.mots.map((mot) =>
+      element("label", { lang: langue }, element("input", { type: "checkbox", value: mot }), mot),
+    );
+    const voir = element("button", { type: "button", textContent: "Voir mon niveau" });
+    voir.addEventListener("click", () => proposer(langue, zoneTest, fermer));
+    zoneTest.replaceChildren(
+      element("p", {}, "Coche les mots dont tu connais le sens. Certains sont inventés."),
+      element("div", { className: "mots-du-test" }, ...cases),
+      voir,
+    );
+  });
+  fermer();
+  return zoneTest;
+}
+
+async function proposer(langue, zoneTest, fermer) {
+  const connus = [...zoneTest.querySelectorAll("input:checked")].map((c) => c.value);
+  const resultat = await chrome.runtime.sendMessage({ action: "estimerNiveau", langue, connus });
+  if (!resultat.ok) return annoncer(resultat.detail, true);
+  const { niveau } = resultat.donnees;
+  const choisir = element("button", { type: "button", className: "principal", textContent: "Choisir ce niveau" });
+  const garder = element("button", { type: "button", textContent: "Garder mon niveau" });
+  choisir.addEventListener("click", async () => {
+    const choix = await chrome.runtime.sendMessage({ action: "choisirNiveau", langue, niveau });
+    await actualiser();
+    annoncer(choix.ok ? `${LANGUES[langue].nom} : niveau ${niveau} enregistré.` : choix.detail, !choix.ok);
+  });
+  garder.addEventListener("click", fermer);
+  zoneTest.replaceChildren(
+    element("p", {}, `Niveau estimé : ${niveau}. C'est une estimation, à ajuster si besoin.`),
+    choisir,
+    garder,
   );
 }
 
@@ -55,6 +100,7 @@ async function actualiser() {
 }
 
 zone.addEventListener("change", async ({ target }) => {
+  if (target.type !== "radio") return; // Les cases du test ne changent pas le niveau.
   const { name: langue, value: niveau } = target;
   const resultat = await chrome.runtime.sendMessage({ action: "choisirNiveau", langue, niveau });
   if (resultat.ok) return annoncer(`${LANGUES[langue].nom} : niveau ${niveau} enregistré.`);

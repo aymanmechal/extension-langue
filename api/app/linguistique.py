@@ -80,3 +80,41 @@ def part_connue(texte: str, langue: Langue, niveau: str, statuts: dict[str, str]
         return None
     connus = sum(est_connu(m, langue, niveau, statuts.get(m)) for m in lemmes)
     return round(100 * connus / len(lemmes))
+
+
+# F08. Mots qui n'existent pas : les cocher trahit une réponse trop optimiste.
+MOTS_INVENTES: dict[Langue, list[str]] = {
+    "en": ["frandle", "glorp", "plimber"],
+    "es": ["borlacio", "cuspillo", "tremuja"],
+}
+MOTS_PAR_TRANCHE = 5
+
+
+@cache
+def _tranches(langue: Langue) -> dict[str, list[str]]:
+    """Pour chaque niveau, des mots répartis dans sa tranche de fréquence. Toujours les mêmes."""
+    debut, tranches = 0, {}
+    lemmes = list(_rangs(langue))
+    for niveau, fin in MOTS_CONNUS.items():
+        candidats = [m for m in lemmes[debut:fin] if m.isalpha() and len(m) > 2]
+        pas = len(candidats) // MOTS_PAR_TRANCHE
+        tranches[niveau] = [candidats[i * pas + pas // 2] for i in range(MOTS_PAR_TRANCHE)]
+        debut = fin
+    return tranches
+
+
+def mots_du_test(langue: Langue) -> list[str]:
+    tous = [m for mots_ in _tranches(langue).values() for m in mots_]
+    return sorted(tous + MOTS_INVENTES[langue])
+
+
+def niveau_estime(langue: Langue, connus: set[str]) -> str:
+    """Dernière tranche acquise sans trou depuis A1, moins un niveau par mot inventé coché."""
+    niveaux = list(MOTS_CONNUS)
+    acquis = 0
+    for mots_ in _tranches(langue).values():
+        if len(connus & set(mots_)) < MOTS_PAR_TRANCHE - 1:
+            break
+        acquis += 1
+    penalite = len(connus & set(MOTS_INVENTES[langue]))
+    return niveaux[max(acquis - 1 - penalite, 0)]

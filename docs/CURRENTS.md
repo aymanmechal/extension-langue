@@ -1,6 +1,6 @@
 # État du projet
 
-Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée, à contrôler. F06 (réviser) et F07 (à mon niveau) sont codées, à contrôler. F08 n'a ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
+Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée, à contrôler. F06 (réviser), F07 (à mon niveau) et F08 (test de vocabulaire) sont codées, à contrôler. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
 
 ## Reprise
 
@@ -10,6 +10,8 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - Environnement constaté le 2026-12-16 : WSL 2, Docker 28.2.2, Docker Compose 2.40.3. Dépôt Git local créé l'après-midi. Chrome est installé côté Windows.
 
 ### Décisions
+
+- 2026-12-16 : F08, liste de mots fixe calculée par l'API à partir des mêmes fréquences que la règle du mot connu (5 mots par tranche, 3 mots inventés). Tranche acquise à 4 mots sur 5 ; chaque mot inventé coché retire un niveau. Le test vit dans la page des options. Raison : interface la plus simple, sans liste à maintenir. Prise par l'agent, à relire par le propriétaire.
 
 - 2026-12-16 : F07, réécriture limitée à 5 000 caractères (refus clair au-delà, jamais de coupe), pourcentages comptés sur chaque occurrence de mot, vue de lecture dans un onglet de l'extension plutôt que dans la page. Raison : Chrome coupe une demande après 30 secondes ; un onglet séparé laisse la page d'origine intacte. Prise par l'agent, à relire par le propriétaire.
 
