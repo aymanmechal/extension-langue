@@ -1,4 +1,4 @@
-# [Nom du projet]
+# AyTrad
 
 Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà.
 

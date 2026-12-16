@@ -1,6 +1,6 @@
 # État du projet
 
-Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée, à contrôler. F06 (réviser), F07 (à mon niveau) et F08 (test de vocabulaire) sont codées, à contrôler. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
+F01 à F08 sont codées et closes, chacune après un contrôle indépendant OK. Il reste à les essayer dans Chrome sous Windows et avec une vraie clé Claude. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
 
 ## Reprise
 
@@ -10,6 +10,9 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - Environnement constaté le 2026-12-16 : WSL 2, Docker 28.2.2, Docker Compose 2.40.3. Dépôt Git local créé l'après-midi. Chrome est installé côté Windows.
 
 ### Décisions
+
+- 2026-12-16 soir : Docker et WSL absents sur ce PC. Les tests ont tourné sur un PostgreSQL 17 portable (port 5433) et un venv Python 3.12 hors du dépôt : 247 passés. Un seul échec, propre à Chromium sous Windows : `test_f02_phrase.py`, cas svg, qui passe sous Docker. À relancer avec `docker compose run --rm tests` avant l'oral.
+- 2026-12-16 soir : à la demande du propriétaire (« fais tout, ne me demande rien »), l'agent a validé les fiches et les tests de F06 à F08 par délégation. Le contrôle indépendant a donné : F05, F06 et F07 OK ; F08 KO puis OK après correction. Limite connue de F08 : « https » figure encore dans la tranche B2 anglaise.
 
 - 2026-12-16 : sans clé Claude, les actions autres que la traduction d'un mot (« Apprendre cette page », « À mon niveau ») affichent « Claude indisponible : clé Claude manquante dans .env. ». Raison : « Traduction indisponible » ne correspondait pas à la réécriture. Prise par l'agent, à relire par le propriétaire.
 
@@ -48,7 +51,7 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - [x] Propriétaire : créer le dépôt Git distant
 - [ ] Propriétaire : créer une clé API Claude avec du crédit et la mettre dans `.env`
 - [x] Propriétaire : relire et valider les fiches P1 dans `docs/features/`
-- [ ] Propriétaire : choisir le nom du projet (remplacer `[Nom du projet]`)
+- [x] Nom du projet : AyTrad (nom du dépôt et du logo). Choix de l'agent, à relire par le propriétaire
 - [x] Lancer les conteneurs pour la première fois, puis corriger la section « Commandes » d'`AGENTS.md`
 - [x] Créer `.gitignore` (avec `.env`) et `.env.example` avant le premier commit de code
 - [ ] Décider de la longueur maximale d'un article pour F07

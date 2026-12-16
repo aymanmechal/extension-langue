@@ -1,4 +1,4 @@
-# [Nom du projet]
+# AyTrad
 
 <!-- Notes pour les humains (les commentaires HTML ne sont pas envoyés à l'agent).
 Ce fichier est une CARTE, pas un manuel : environ 100 lignes, 200 au maximum.
