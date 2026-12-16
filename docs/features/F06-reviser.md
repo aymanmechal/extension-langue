@@ -1,6 +1,6 @@
 # F06 : Réviser au bon moment
 
-**Statut :** brouillon
+**Statut :** validée
 **Priorité :** P2
 **Dépend de :** F03
 
@@ -26,7 +26,9 @@ L'utilisateur revoit chaque mot juste avant de l'oublier, dans la phrase où il 
 
 ## Interface
 
-`GET /revisions` renvoie les mots du jour. `POST /revisions` reçoit `mot_id` et `reussie`, et renvoie la prochaine date.
+`GET /revisions` renvoie les mots du jour, toutes langues confondues, les plus en retard d'abord : `mot_id`, `langue`, `lemme`, `traduction`, `phrase`, `etape`. `POST /revisions` reçoit `mot_id` et `reussie`, et renvoie `etape` et `prochaine_revision`. Un mot absent de la liste de l'utilisateur, ou marqué connu, donne 404. Un mot pas encore dû peut être révisé : la règle s'applique de la même façon.
+
+Popup : sous « Apprendre cette page », une ligne « N mots à réviser » et un bouton « Réviser ». La carte montre le mot et sa phrase, un bouton « Voir la réponse », puis la traduction et les boutons « Je savais » et « Je ne savais pas ».
 
 ## Critères d'acceptation
 
@@ -58,3 +60,4 @@ L'utilisateur revoit chaque mot juste avant de l'oublier, dans la phrase où il 
 ## Journal
 
 - 2026-12-16 : fiche créée.
+- 2026-12-16 : interface précisée et fiche validée par délégation du propriétaire absent, à relire.
