@@ -77,3 +77,4 @@ Lecture seule. La réécriture n'est pas conservée.
   1. il attend « 88 % », mais le texte réécrit affiché contient la balise `<b>` en clair, et « b » compte comme un mot connu selon la règle unique : 9 mots connus sur 10, soit 90 % ;
   2. il attend la fermeture de l'onglet **après** le clic (`wait_for_event`), alors que l'onglet se ferme avant ; Playwright ne voit donc jamais l'événement.
   Avec « 90 % » et `with lecture.expect_event("close"):` autour du clic, le test passe (essai sur une copie, supprimée ensuite).
+- 2026-12-17 : le propriétaire demande de finir l'extension ; l'agent prend cette demande pour l'accord de corriger le test signalé (« 90 % », `expect_event("close")` autour du clic). Aucun autre test ni résultat attendu n'est touché.
