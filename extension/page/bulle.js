@@ -65,7 +65,9 @@ function bouton(texte, action) {
   const b = document.createElement("button");
   b.type = "button";
   b.textContent = texte;
-  b.addEventListener("click", action);
+  b.addEventListener("click", (evenement) => {
+    if (evenement.isTrusted) action(); // Un script de la page ne clique pas à la place de l'utilisateur.
+  });
   return b;
 }
 
@@ -124,6 +126,8 @@ async function traduire(cible, demande) {
 }
 
 document.addEventListener("dblclick", async (evenement) => {
+  // Un script de la page ne peut pas déclencher d'appel à Claude, qui est payant.
+  if (!evenement.isTrusted) return;
   // Tout le chemin compte : un élément figé peut se trouver dans un éditeur de texte.
   if (evenement.target === bulle?.hote || evenement.composedPath().some(estZoneDeSaisie)) return;
   // Lire la sélection tout de suite : elle peut changer pendant la détection de la langue.

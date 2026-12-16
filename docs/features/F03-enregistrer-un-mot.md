@@ -39,14 +39,14 @@ L'utilisateur garde un mot à apprendre avec sa phrase, ou indique qu'il le conn
 
 ## Critères d'acceptation
 
-- [ ] CA1 : Étant donné un mot traduit, quand je clique sur « Apprendre », alors `GET /mots` le renvoie avec sa traduction et sa phrase.
-- [ ] CA2 : Étant donné `run` enregistré, quand j'enregistre `running`, alors il reste une seule ligne.
-- [ ] CA3 : Étant donné un mot à l'étape 3, quand je clique encore sur « Apprendre », alors il reste à l'étape 3.
-- [ ] CA4 : Étant donné un mot à apprendre, quand je clique sur « Je connais », alors son statut est `connu` et sa date de révision est vide.
-- [ ] CA5 : Étant donné un mot de l'utilisateur A, quand B liste ses mots ou supprime celui de A, alors B ne le voit pas et reçoit 404.
-- [ ] CA6 : Étant donné deux utilisateurs, quand ils enregistrent le même mot, alors il existe une ligne dans `mots` et deux dans `mots_utilisateur`.
-- [ ] CA7 : Étant donné un mot enregistré, quand je fais `docker compose down` puis `up`, alors il est toujours là.
-- [ ] CA8 : Étant donné une écriture SQL directe, alors PostgreSQL refuse un doublon, un mot à apprendre sans traduction et un mot connu avec une date de révision, en nommant la contrainte.
+- [x] CA1 : Étant donné un mot traduit, quand je clique sur « Apprendre », alors `GET /mots` le renvoie avec sa traduction et sa phrase.
+- [x] CA2 : Étant donné `run` enregistré, quand j'enregistre `running`, alors il reste une seule ligne.
+- [x] CA3 : Étant donné un mot à l'étape 3, quand je clique encore sur « Apprendre », alors il reste à l'étape 3.
+- [x] CA4 : Étant donné un mot à apprendre, quand je clique sur « Je connais », alors son statut est `connu` et sa date de révision est vide.
+- [x] CA5 : Étant donné un mot de l'utilisateur A, quand B liste ses mots ou supprime celui de A, alors B ne le voit pas et reçoit 404.
+- [x] CA6 : Étant donné deux utilisateurs, quand ils enregistrent le même mot, alors il existe une ligne dans `mots` et deux dans `mots_utilisateur`.
+- [x] CA7 : Étant donné un mot enregistré, quand je fais `docker compose down` puis `up`, alors il est toujours là.
+- [x] CA8 : Étant donné une écriture SQL directe, alors PostgreSQL refuse un doublon, un mot à apprendre sans traduction et un mot connu avec une date de révision, en nommant la contrainte.
 
 ## Cas d'erreur
 
@@ -72,7 +72,7 @@ L'utilisateur garde un mot à apprendre avec sa phrase, ou indique qu'il le conn
 | `extension/fond/service-worker.js` | Action `enregistrer` |
 | `extension/page/bulle.js` | Boutons « Apprendre » et « Je connais », statut, échec |
 
-**Tests :** `api/tests/test_f03_enregistrer_un_mot.py` (API et base), `api/tests/test_f03_bulle.py` (navigateur). CA7 se vérifie à la main.
+**Tests :** `api/tests/test_f03_enregistrer_un_mot.py` (API et base), `api/tests/test_f03_bulle.py` (navigateur), `api/tests/test_f03_regressions.py` (défaut trouvé au contrôle). CA7 se vérifie à la main.
 
 ## Journal
 
@@ -80,3 +80,5 @@ L'utilisateur garde un mot à apprendre avec sa phrase, ou indique qu'il le conn
 - 2026-12-16 : fiche validée par le propriétaire.
 - 2026-12-16 : tests validés par le propriétaire, avant le code. Un test de F02 attend maintenant aussi `statut`, avec son accord.
 - 2026-12-16 : refaire la même action ne change rien, pas même la traduction ou la phrase. Changer de statut remet l'étape à 0.
+- 2026-12-16 : contrôle indépendant « OK avec réserves ». Corrigé ensuite avec un test : un script de la page pouvait traduire et enregistrer un mot. Fonctionnalité close.
+- 2026-12-16 : limites connues. La page peut lire le contenu de la bulle (shadow DOM ouvert). La bulle est en fin de page pour la touche Tab. « don't » a pour forme de base « do ». Supprimer un mot laisse sa ligne dans `mots`, partagée et sans donnée personnelle.

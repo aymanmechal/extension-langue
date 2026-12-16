@@ -30,3 +30,4 @@ Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affich
 
 - Les styles d'un site s'appliquent à l'élément hôte de la bulle et l'emportent sur `:host` : garder les `!important`.
 - Après un rechargement de l'extension, les pages déjà ouvertes doivent être rechargées aussi.
+- Ignorer les événements dont `isTrusted` est faux avant tout appel à l'API : une page web peut simuler un clic.
