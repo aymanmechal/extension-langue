@@ -1,4 +1,4 @@
-# [Nom du projet]
+# AyTrad
 
 Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà.
 
@@ -6,6 +6,9 @@ Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'o
 - **Enregistrer :** « Apprendre » ou « Je connais » range le mot dans sa liste.
 - **Surligner :** les mots à apprendre ressortent sur toutes les pages, sous toutes leurs formes.
 - **Apprendre cette page :** un clic ajoute jusqu'à 30 mots inconnus d'un article, tous ou aucun.
+- **Réviser :** les mots à apprendre reviennent après 1, 3, 7, 14 puis 30 jours ; un oubli les fait revenir le lendemain.
+- **À mon niveau :** Claude réécrit l'article au niveau choisi, dans un onglet à part, avec la part de mots connus avant et après.
+- **Test de vocabulaire :** dans les options, cocher les mots connus parmi 36 propose un niveau, qu'on accepte ou non.
 
 Chaque utilisateur a un compte et ne voit que ses mots.
 
@@ -30,7 +33,7 @@ Puis remplir `.env`, qui n'est jamais commité :
 
 ### Sans clé Claude
 
-L'extension affiche « clé Claude manquante dans .env » à la place de la traduction. Les comptes, l'enregistrement et le surlignage fonctionnent : la bulle propose un champ pour écrire sa propre traduction, ou le bouton « Je connais ». « Apprendre cette page » a besoin de la clé.
+L'extension affiche « clé Claude manquante dans .env » à la place de la traduction. Les comptes, l'enregistrement et le surlignage fonctionnent : la bulle propose un champ pour écrire sa propre traduction, ou le bouton « Je connais ». « Apprendre cette page » et « À mon niveau » ont besoin de la clé. La révision et le test de vocabulaire n'en ont pas besoin.
 
 Après avoir ajouté la clé, relancer `docker compose up -d`.
 
@@ -95,6 +98,7 @@ erDiagram
     utilisateurs ||--o{ pages : apprend
     utilisateurs ||--o{ mots_utilisateur : enregistre
     mots ||--o{ mots_utilisateur : ""
+    mots_utilisateur ||--o{ revisions : ""
     pages |o--o{ mots_utilisateur : contient
 
     langues { text code PK }
@@ -123,6 +127,11 @@ erDiagram
         text phrase
         smallint etape
         date prochaine_revision }
+    revisions { bigint id PK
+        bigint utilisateur_id FK
+        bigint mot_id FK
+        boolean reussie
+        timestamptz faite_le }
 ```
 
 La raison de chaque contrainte est dans [docs/donnees.md](docs/donnees.md).
