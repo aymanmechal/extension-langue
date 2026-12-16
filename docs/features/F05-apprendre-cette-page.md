@@ -1,0 +1,77 @@
+# F05 : Apprendre cette page
+
+**Statut :** validée
+**Priorité :** P1
+**Dépend de :** F03
+
+## Objectif
+
+L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi la transaction présentée à l'oral : tous les mots s'ajoutent, ou aucun.
+
+## Parcours utilisateur
+
+1. Sur un article, il ouvre le popup et clique sur « Apprendre cette page ».
+2. Le popup montre que la demande est en cours.
+3. Il affiche les mots ajoutés avec leur traduction, et combien il en reste.
+4. Les mots se surlignent dans l'article. Un nouveau clic ajoute les suivants.
+
+## Règles métier
+
+- Le texte vient de l'élément `article`, sinon `main`, sinon `body`. Il est limité à 100 000 caractères.
+- Les mots inconnus sont définis par la règle unique de `docs/architecture.md`. Les mots déjà enregistrés sont exclus.
+- On garde au plus 30 mots par clic, les plus fréquents de la langue d'abord, car ce sont les plus utiles.
+- Pour chaque mot, l'API garde la première phrase où il apparaît. Seuls ces mots et ces phrases partent vers Claude, en un seul appel.
+- Claude signale les noms propres : ils ne sont pas ajoutés. Il peut donc y avoir moins de 30 mots.
+- **Claude répond avant l'ouverture de la transaction.** La page, les mots et les liens sont ensuite écrits dans une seule transaction.
+- Un mot enregistré entre-temps garde son statut et son avancement.
+- Réapprendre une page ne la duplique pas.
+
+## Données touchées
+
+`pages`, `mots` et `mots_utilisateur` (voir `docs/donnees.md`). L'opération est transactionnelle : une page « apprise » avec la moitié de ses mots serait fausse, sans que l'utilisateur le sache.
+
+## Interface
+
+| Route | Entrée | Réponse | Erreurs |
+|---|---|---|---|
+| `POST /pages` | `langue`, `url`, `titre`, `texte` | 200, `page_id`, `ajoutes` (mot, traduction), `restants` | 401, 409 niveau non choisi, 422, 502, 503 |
+
+`page_id` est nul si aucun mot n'est ajouté. Démonstration : un script de `db/demo/` rejoue l'échec au 12ᵉ mot en SQL.
+
+## Critères d'acceptation
+
+- [ ] CA1 : Étant donné un article avec 5 mots inconnus, quand j'apprends la page, alors la page et les 5 mots sont en base, rattachés à elle, avec leur traduction et leur phrase.
+- [ ] CA2 : Étant donné un article avec 40 mots inconnus, alors les 30 plus fréquents sont ajoutés et `restants` vaut 10. Un second clic ajoute les 10 autres.
+- [ ] CA3 : Étant donné un mot sous deux formes dans l'article, alors il est ajouté une seule fois.
+- [ ] CA4 : Étant donné un mot connu par mon niveau, marqué connu ou déjà à apprendre, alors il n'est ni ajouté ni modifié.
+- [ ] CA5 : **Étant donné une erreur de base provoquée au 12ᵉ mot, alors ni la page, ni les 11 premiers mots, ni leurs liens ne sont conservés.**
+- [ ] CA6 : Étant donné une réponse de Claude où il manque un mot demandé, alors je reçois 502 et rien n'est écrit.
+- [ ] CA7 : Étant donné un appel à Claude en cours, alors aucune transaction n'est ouverte.
+- [ ] CA8 : Étant donné une écriture SQL directe qui rattache mon mot à la page d'un autre, alors PostgreSQL la refuse et nomme la contrainte.
+- [ ] CA9 : Étant donné aucun mot inconnu, alors je reçois une liste vide, Claude n'est pas appelé et aucune page n'est écrite.
+
+## Cas d'erreur
+
+- Niveau non choisi : 409, et le popup mène aux options.
+- Page sans texte, ou dans une autre langue : le popup l'explique et n'envoie rien.
+- Claude injoignable : 503, rien n'est écrit et le popup propose de réessayer.
+
+## Hors périmètre
+
+- Choisir les mots un par un avant l'ajout. À proposer plus tard si 30 mots d'un coup se révèlent trop nombreux.
+- Vidéos, PDF et pages réservées de Chrome.
+
+## Carte du code
+
+<!-- Rempli pendant l'implémentation. Une ligne par fichier : chemin, rôle. -->
+
+| Fichier | Rôle |
+|---|---|
+| | |
+
+**Tests :** à écrire après validation de la fiche
+
+## Journal
+
+- 2026-12-16 : fiche créée.
+- 2026-12-16 : fiche validée par le propriétaire.

@@ -1,0 +1,11 @@
+main { max-width: 680px; margin: 0 auto; padding: 40px 20px; }
+#message { min-height: 1.5em; }
+fieldset { margin: 0 0 28px; padding: 0; border: 0; }
+legend { margin-bottom: 8px; font-size: 1.1rem; font-weight: 600; }
+.niveaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.niveaux label { position: relative; padding: 10px 12px; border: 1px solid var(--bord); border-radius: 6px; background: var(--carte); cursor: pointer; }
+.niveaux input { position: absolute; opacity: 0; }
+.niveaux strong, .niveaux span { display: block; }
+.niveaux span { font-size: 0.87rem; }
+.niveaux label:has(:checked) { border-color: var(--accent); background: var(--accent); color: var(--sur-accent); }
+.niveaux label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }

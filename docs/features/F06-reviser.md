@@ -1,0 +1,60 @@
+# F06 : Réviser au bon moment
+
+**Statut :** brouillon
+**Priorité :** P2
+**Dépend de :** F03
+
+## Objectif
+
+L'utilisateur revoit chaque mot juste avant de l'oublier, dans la phrase où il l'a rencontré.
+
+## Parcours utilisateur
+
+1. Le popup indique combien de mots sont à réviser.
+2. Il voit le mot dans sa phrase, cherche le sens, puis affiche la réponse.
+3. Il répond « Je savais » ou « Je ne savais pas », et passe au suivant.
+
+## Règles métier
+
+- Un mot est à réviser si sa date est aujourd'hui ou passée.
+- « Je savais » augmente l'étape de 1, jusqu'à 5. Le mot revient après 1, 3, 7, 14 ou 30 jours selon la nouvelle étape.
+- « Je ne savais pas » remet l'étape à 0, et le mot revient le lendemain.
+
+## Données touchées
+
+`revisions` et `mots_utilisateur`. L'opération est transactionnelle : l'historique et la prochaine date doivent raconter la même chose.
+
+## Interface
+
+`GET /revisions` renvoie les mots du jour. `POST /revisions` reçoit `mot_id` et `reussie`, et renvoie la prochaine date.
+
+## Critères d'acceptation
+
+- [ ] CA1 : Étant donné un mot dû aujourd'hui et un mot dû demain, alors seul le premier est proposé.
+- [ ] CA2 : Étant donné un mot à l'étape 1, quand je savais, alors il passe à l'étape 2 et revient dans 3 jours.
+- [ ] CA3 : Étant donné un mot à l'étape 4, quand je ne savais pas, alors il passe à l'étape 0 et revient demain.
+- [ ] CA4 : Étant donné une erreur après l'écriture de la révision, alors ni l'historique ni la date ne changent.
+- [ ] CA5 : Étant donné le mot d'un autre utilisateur, quand je le révise, alors je reçois 404.
+
+## Cas d'erreur
+
+- Aucun mot à réviser : le popup le dit.
+
+## Hors périmètre
+
+- Notifications.
+- Algorithme adapté à chaque personne.
+
+## Carte du code
+
+<!-- Rempli pendant l'implémentation. Une ligne par fichier : chemin, rôle. -->
+
+| Fichier | Rôle |
+|---|---|
+| | |
+
+**Tests :** à écrire après validation de la fiche
+
+## Journal
+
+- 2026-12-16 : fiche créée.

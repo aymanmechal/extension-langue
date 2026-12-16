@@ -1,0 +1,66 @@
+// Seul fichier qui appelle l'API et qui lit le jeton de session.
+
+const API = "http://localhost:8000";
+
+// Les content scripts n'ont pas accès au jeton.
+chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+
+async function appeler(methode, route, corps) {
+  const { jeton } = await chrome.storage.local.get("jeton");
+  const entetes = {};
+  if (corps) entetes["Content-Type"] = "application/json";
+  if (jeton) entetes.Authorization = `Bearer ${jeton}`;
+
+  let reponse;
+  try {
+    reponse = await fetch(API + route, {
+      method: methode,
+      headers: entetes,
+      body: corps && JSON.stringify(corps),
+    });
+  } catch {
+    return { ok: false, code: 0, detail: "Le serveur local ne répond pas. Vérifie qu'il est lancé." };
+  }
+
+  const donnees = await reponse.json().catch(() => ({}));
+  if (reponse.ok) return { ok: true, donnees };
+  // Session expirée ou supprimée : le jeton ne sert plus à rien.
+  if (reponse.status === 401) await chrome.storage.local.remove("jeton");
+  return {
+    ok: false,
+    code: reponse.status,
+    detail: donnees.detail ?? "Une erreur est survenue.",
+    champs: donnees.champs ?? {},
+  };
+}
+
+async function ouvrirSession(route, { email, motDePasse }) {
+  const resultat = await appeler("POST", route, { email, mot_de_passe: motDePasse });
+  if (!resultat.ok) return resultat;
+  await chrome.storage.local.set({ jeton: resultat.donnees.jeton });
+  return { ok: true };
+}
+
+const actions = {
+  inscription: (message) => ouvrirSession("/inscription", message),
+  connexion: (message) => ouvrirSession("/connexion", message),
+  async deconnexion() {
+    const resultat = await appeler("POST", "/deconnexion");
+    if (resultat.ok) await chrome.storage.local.remove("jeton");
+    return resultat;
+  },
+  async niveaux() {
+    const { jeton } = await chrome.storage.local.get("jeton");
+    return jeton ? appeler("GET", "/niveaux") : { ok: false, code: 401 };
+  },
+  choisirNiveau: ({ langue, niveau }) => appeler("PUT", `/niveaux/${langue}`, { niveau }),
+  traduire: ({ langue, mot, phrase }) => appeler("POST", "/traductions", { langue, mot, phrase }),
+  enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
+    appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
+};
+
+chrome.runtime.onMessage.addListener((message, _expediteur, repondre) => {
+  if (!Object.hasOwn(actions, message.action)) return false;
+  actions[message.action](message).then(repondre);
+  return true; // La réponse arrivera plus tard.
+});

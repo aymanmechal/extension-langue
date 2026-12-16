@@ -1,0 +1,116 @@
+# Données
+
+<!-- Le schéma et la raison de chaque contrainte. -->
+
+Schéma complet visé, écrit dans `db/init.sql` au fil des fonctionnalités. Existent : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots` et `mots_utilisateur` (sans `page_id`, ajouté avec F05). Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture.
+
+```text
+utilisateurs 1--n sessions
+utilisateurs 1--n niveaux          n--1 langues
+utilisateurs 1--n pages            n--1 langues
+utilisateurs 1--n mots_utilisateur n--1 mots n--1 langues
+pages        1--n mots_utilisateur
+mots_utilisateur 1--n revisions    (F06)
+```
+
+## Schéma
+
+### langues
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `code` | text | clé primaire | `en` et `es` au départ. Une langue s'ajoute par une ligne, sans changer le schéma |
+| `nom` | text | non nul | Affichage |
+
+### utilisateurs
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `id` | bigint | clé primaire, générée | |
+| `email` | text | non nul, unique, en minuscules (`CHECK`) | Deux casses du même email ne créent pas deux comptes |
+| `mot_de_passe_hash` | text | non nul | Hachage Argon2, jamais le mot de passe |
+| `cree_le` | timestamptz | non nul, maintenant par défaut | |
+
+### sessions
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `jeton_hash` | bytea | clé primaire | SHA-256 du jeton : une fuite de la base ne permet pas de se connecter |
+| `utilisateur_id` | bigint | non nul, FK | |
+| `expire_le` | timestamptz | non nul | Session de 30 jours |
+
+### niveaux
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `utilisateur_id` | bigint | clé primaire avec `langue`, FK | Un seul niveau par langue |
+| `langue` | text | clé primaire avec `utilisateur_id`, FK | |
+| `niveau` | text | non nul, `CHECK` A1, A2, B1, B2 ou C1 | |
+
+### mots
+
+Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `id` | bigint | clé primaire, générée | |
+| `langue` | text | non nul, FK, unique avec `lemme` | « chat » peut exister dans deux langues |
+| `lemme` | text | non nul, `CHECK` non vide et en minuscules, unique avec `langue` | « run » et « running » sont le même mot |
+
+### pages
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `id` | bigint | clé primaire, générée, unique avec `utilisateur_id` | Cette paire est la cible de la FK composite |
+| `utilisateur_id` | bigint | non nul, FK, unique avec `url` | Une page apprise deux fois reste une seule ligne |
+| `url` | text | non nul | Sans la partie après `#` |
+| `titre` | text | non nul | |
+| `langue` | text | non nul, FK | |
+| `apprise_le` | timestamptz | non nul, maintenant par défaut | |
+
+### mots_utilisateur
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `utilisateur_id` | bigint | clé primaire avec `mot_id`, FK | Un mot n'est enregistré qu'une fois par personne |
+| `mot_id` | bigint | clé primaire avec `utilisateur_id`, FK | |
+| `page_id` | bigint | nul autorisé, FK composite (`page_id`, `utilisateur_id`) | Impossible de rattacher son mot à la page d'un autre |
+| `statut` | text | non nul, `CHECK` `a_apprendre` ou `connu` | |
+| `traduction` | text | obligatoire si `a_apprendre` (`CHECK`) | Un mot sans traduction ne peut pas être révisé |
+| `phrase` | text | nul autorisé | Le contexte d'origine, montré en révision |
+| `etape` | smallint | non nul, 0 par défaut, `CHECK` 0 à 5 | Avancement dans la révision |
+| `prochaine_revision` | date | remplie si et seulement si `a_apprendre` (`CHECK`) | Un mot connu ne se révise pas |
+
+### revisions (F06)
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `id` | bigint | clé primaire, générée | |
+| `utilisateur_id`, `mot_id` | bigint | non nuls, FK composite vers `mots_utilisateur` | On ne révise qu'un mot qu'on a enregistré |
+| `reussie` | boolean | non nul | |
+| `faite_le` | timestamptz | non nul, maintenant par défaut | |
+
+## Relations
+
+- `sessions`, `niveaux`, `pages` et `mots_utilisateur` → `utilisateurs`, `ON DELETE CASCADE` : supprimer un compte supprime ses données.
+- `mots_utilisateur.mot_id` → `mots.id`, `ON DELETE RESTRICT` : un mot utilisé ne disparaît pas.
+- `mots_utilisateur (page_id, utilisateur_id)` → `pages (id, utilisateur_id)`, `ON DELETE SET NULL (page_id)` : oublier une page garde les mots.
+- `revisions` → `mots_utilisateur`, `ON DELETE CASCADE` : l'historique n'a pas de sens sans le mot.
+- Toute colonne `langue` → `langues.code`, `ON DELETE RESTRICT`.
+
+## Opérations transactionnelles
+
+| Opération | Écritures | Pourquoi ensemble |
+|---|---|---|
+| Inscription (F01) | `utilisateurs`, `sessions` | Pas de compte créé avec une réponse en erreur |
+| Enregistrer un mot (F03) | `mots`, `mots_utilisateur` | Pas de mot orphelin |
+| Apprendre cette page (F05) | `pages`, `mots`, `mots_utilisateur`, jusqu'à 61 lignes | Une page « apprise » avec la moitié de ses mots serait fausse, sans que l'utilisateur le sache |
+| Réviser (F06) | `revisions`, `mots_utilisateur` | L'historique et la prochaine date doivent raconter la même chose |
+
+Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`. Les autres seront ajoutés pendant l'implémentation.
+
+## Migrations
+
+- Emplacement : `db/init.sql`, exécuté par PostgreSQL à la création du volume.
+- Pas d'outil de migration : aucune donnée réelle n'existe et le projet dure un jour.
+- Après un changement de schéma, recréer la base avec `docker compose down -v`, **ce qui efface les données locales**.

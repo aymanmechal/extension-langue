@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>[Nom du projet]</title>
+    <link rel="stylesheet" href="../commun.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <main>
+      <form id="acces" novalidate hidden>
+        <h1 id="titre"></h1>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" aria-describedby="erreur-email" />
+        <p id="erreur-email" class="erreur"></p>
+        <label for="mot-de-passe">Mot de passe</label>
+        <input id="mot-de-passe" type="password" aria-describedby="aide erreur-mot-de-passe" />
+        <p id="aide" class="discret">10 caractères au moins.</p>
+        <p id="erreur-mot-de-passe" class="erreur"></p>
+        <button id="valider" class="principal"></button>
+        <button id="basculer" class="lien" type="button"></button>
+      </form>
+
+      <section id="compte" hidden>
+        <h1>Mes langues</h1>
+        <dl id="niveaux"></dl>
+        <button id="regler" class="principal" type="button">Régler mes niveaux</button>
+        <button id="deconnexion" class="lien" type="button">Se déconnecter</button>
+      </section>
+
+      <p id="message" class="erreur" role="alert"></p>
+      <button id="reessayer" type="button" hidden>Réessayer</button>
+    </main>
+  </body>
+</html>

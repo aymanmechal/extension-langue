@@ -1,0 +1,68 @@
+-- Schéma complet, exécuté une seule fois, à la création du volume.
+-- La raison de chaque contrainte est dans docs/donnees.md.
+
+CREATE TABLE langues (
+    code text CONSTRAINT langues_pk PRIMARY KEY,
+    nom  text NOT NULL
+);
+
+INSERT INTO langues (code, nom) VALUES ('en', 'anglais'), ('es', 'espagnol');
+
+-- F01 : compte et niveau
+
+CREATE TABLE utilisateurs (
+    id                bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT utilisateurs_pk PRIMARY KEY,
+    email             text NOT NULL
+        CONSTRAINT utilisateurs_email_unique UNIQUE
+        CONSTRAINT utilisateurs_email_minuscules CHECK (email = lower(email)),
+    mot_de_passe_hash text NOT NULL,
+    cree_le           timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE sessions (
+    jeton_hash     bytea CONSTRAINT sessions_pk PRIMARY KEY,
+    utilisateur_id bigint NOT NULL
+        CONSTRAINT sessions_utilisateur_fk REFERENCES utilisateurs (id) ON DELETE CASCADE,
+    expire_le      timestamptz NOT NULL
+);
+
+CREATE TABLE niveaux (
+    utilisateur_id bigint NOT NULL
+        CONSTRAINT niveaux_utilisateur_fk REFERENCES utilisateurs (id) ON DELETE CASCADE,
+    langue         text NOT NULL
+        CONSTRAINT niveaux_langue_fk REFERENCES langues (code) ON DELETE RESTRICT,
+    niveau         text NOT NULL
+        CONSTRAINT niveaux_niveau_valide CHECK (niveau IN ('A1', 'A2', 'B1', 'B2', 'C1')),
+    CONSTRAINT niveaux_pk PRIMARY KEY (utilisateur_id, langue)
+);
+
+-- F03 : mots enregistrés
+
+-- Partagés entre les utilisateurs : rien de personnel ici.
+CREATE TABLE mots (
+    id     bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT mots_pk PRIMARY KEY,
+    langue text NOT NULL
+        CONSTRAINT mots_langue_fk REFERENCES langues (code) ON DELETE RESTRICT,
+    lemme  text NOT NULL
+        CONSTRAINT mots_lemme_valide CHECK (lemme <> '' AND lemme = lower(lemme)),
+    CONSTRAINT mots_langue_lemme_unique UNIQUE (langue, lemme)
+);
+
+CREATE TABLE mots_utilisateur (
+    utilisateur_id     bigint NOT NULL
+        CONSTRAINT mots_utilisateur_utilisateur_fk REFERENCES utilisateurs (id) ON DELETE CASCADE,
+    mot_id             bigint NOT NULL
+        CONSTRAINT mots_utilisateur_mot_fk REFERENCES mots (id) ON DELETE RESTRICT,
+    statut             text NOT NULL
+        CONSTRAINT mots_utilisateur_statut_valide CHECK (statut IN ('a_apprendre', 'connu')),
+    traduction         text,
+    phrase             text,
+    etape              smallint NOT NULL DEFAULT 0
+        CONSTRAINT mots_utilisateur_etape_valide CHECK (etape BETWEEN 0 AND 5),
+    prochaine_revision date,
+    CONSTRAINT mots_utilisateur_pk PRIMARY KEY (utilisateur_id, mot_id),
+    CONSTRAINT mots_utilisateur_traduction_si_a_apprendre
+        CHECK (statut <> 'a_apprendre' OR traduction IS NOT NULL),
+    CONSTRAINT mots_utilisateur_revision_si_a_apprendre
+        CHECK ((statut = 'a_apprendre') = (prochaine_revision IS NOT NULL))
+);

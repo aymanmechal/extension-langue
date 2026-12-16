@@ -1,0 +1,121 @@
+# Architecture
+
+<!-- Le plan du code : des chemins, des rôles et des frontières.
+Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
+
+Ce document décrit la structure **prévue**. F01 à F03 sont codées. `db/demo/` n'existe pas encore.
+
+## Vue d'ensemble
+
+```text
+[Page web + content script] --messages--> [Service worker] --HTTP/JSON--> [API FastAPI] --SQL--> [PostgreSQL]
+[Popup, options]            --messages-->        |                              |
+                                                                                \--HTTPS--> [Claude Opus 5.5]
+```
+
+Le service worker est le seul à parler à l'API et à lire le jeton de session. Une page web ne peut donc pas le voler.
+
+## Stack
+
+| Couche | Choix | Pourquoi |
+|---|---|---|
+| Extension | Chrome Manifest V3, JavaScript sans compilation | Se charge telle quelle, rien à installer |
+| Surlignage | API CSS Custom Highlight | Colore le texte sans modifier la page, donc sans la casser |
+| API | Python, FastAPI | Validation des entrées intégrée, et bibliothèques linguistiques disponibles |
+| Accès aux données | psycopg, SQL écrit à la main | Chaque requête et chaque transaction est visible et explicable à l'oral |
+| Base | PostgreSQL | Imposée. Version 15 au moins, pour `ON DELETE SET NULL (colonne)` |
+| Forme de base d'un mot | `simplemma` | Gère l'anglais et l'espagnol sans modèle à télécharger |
+| Fréquence des mots | `wordfreq` | Donne les mots les plus courants dans les deux langues |
+| Mots de passe | `argon2-cffi` | Argon2 est lent et coûteux à attaquer, contrairement à un hachage rapide |
+| IA | Claude Opus 5.5 avec le SDK `anthropic` | Traduit selon la phrase et réécrit un texte, ce qu'un dictionnaire ne fait pas |
+| Tests | pytest et vrai PostgreSQL, Playwright pour le parcours complet | Les contraintes et les transactions ne se testent pas avec une base simulée |
+| Lancement | Docker Compose | Imposé |
+
+## Modules
+
+| Dossier | Rôle | Dépend de | Ne doit jamais |
+|---|---|---|---|
+| `extension/` | Bulle, surlignage, popup, options | `api/` par HTTP | Contenir la clé Claude ; utiliser `innerHTML` avec du texte reçu |
+| `api/` | Règles métier, sécurité, SQL, appels à Claude | `db/`, Claude | Appeler Claude pendant une transaction |
+| `db/` | Schéma et scripts de démonstration SQL | | Contenir de vraies données |
+
+## Arborescence
+
+```text
+docker-compose.yml      services db, api, db-tests (base jetable) et tests
+.env.example            variables à remplir, sans secret
+api/app/routes/         une route HTTP = validation, puis appel au métier
+api/app/linguistique.py découpage en mots, forme de base, mots supposés connus
+api/app/ia.py           seul fichier qui appelle Claude
+api/app/depots/         seul dossier qui contient du SQL
+api/tests/              tests pytest
+api/app/bd.py           transactions PostgreSQL
+api/app/securite.py     mots de passe, jetons, utilisateur connecté
+extension/manifest.json permissions et points d'entrée
+extension/fond/         service worker : appels à l'API, jeton
+extension/page/         content script : bulle et surlignage
+extension/popup/        connexion, « Apprendre cette page », révision
+extension/options/      niveau par langue, liens vers les tests
+extension/langues.js    langues, niveaux et liens affichés
+db/init.sql             schéma complet
+db/demo/                violations de contraintes et échec de transaction
+```
+
+## Fonctionnalités → code
+
+| Fonctionnalité | Modules touchés | Point d'entrée |
+|---|---|---|
+| F01-compte-et-niveau | `db/`, `api/`, `extension/` | `POST /inscription`, `POST /connexion`, `PUT /niveaux/{langue}` |
+| F02-traduire-un-mot | `api/`, `extension/` | `POST /traductions` |
+| F03-enregistrer-un-mot | `db/`, `api/`, `extension/` | `PUT /mots` |
+| F04-surligner | `api/`, `extension/` | `POST /analyses` |
+| F05-apprendre-cette-page | `db/`, `api/`, `extension/` | `POST /pages` |
+| F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
+| F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
+| F08-test-de-vocabulaire | `api/`, `extension/` | À décider |
+
+## Flux principaux
+
+### Traduire puis enregistrer un mot (F02, F03)
+
+1. Le content script lit le mot double-cliqué et sa phrase, puis les envoie au service worker.
+2. Le service worker appelle `POST /traductions` avec le jeton.
+3. L'API calcule la forme de base, interroge Claude et renvoie la traduction. Rien n'est écrit en base.
+4. Au clic sur « Apprendre », `PUT /mots` écrit le mot. Le content script relance le surlignage.
+
+### Apprendre cette page (F05)
+
+1. Le popup demande le texte de l'article au content script, puis le service worker appelle `POST /pages`.
+2. L'API découpe le texte, retire les mots connus ou déjà enregistrés et garde les 30 plus fréquents.
+3. Elle demande les traductions à Claude en un appel, **avant** d'ouvrir la transaction.
+4. Dans une seule transaction, elle écrit la page, les mots et leurs liens avec l'utilisateur.
+5. Une erreur annule tout.
+
+## Mot connu : la règle unique
+
+F05, F07 et F08 utilisent la même fonction. Un mot est **connu** si :
+
+- son statut est `connu` ; ou
+- il n'a pas de statut et sa forme de base fait partie des mots les plus fréquents pour le niveau choisi.
+
+Un mot `a_apprendre` n'est jamais connu, même s'il est fréquent.
+
+| Niveau | A1 | A2 | B1 | B2 | C1 |
+|---|---|---|---|---|---|
+| Mots supposés connus | 500 | 1 000 | 2 000 | 4 000 | 8 000 |
+
+Ces seuils sont un point de départ réglable, pas une norme officielle.
+
+## Limites connues
+
+- `simplemma` ignore le contexte : « left » peut être rattaché au mauvais mot.
+- La fréquence d'un mot n'indique qu'approximativement s'il est connu.
+- Les expressions (« give up ») sont traitées mot par mot. La traduction tient quand même compte de la phrase.
+
+## Conventions
+
+- Noms de routes, de tables et de code en français sans accents.
+- Erreurs au format `{"detail": "message lisible"}` avec le bon code HTTP. Jamais de détail interne ou de SQL.
+- Codes communs : 401 sans session valide, 422 entrée invalide, 502 réponse de Claude inutilisable, 503 Claude injoignable.
+- Configuration par variables d'environnement seulement.
+- L'API et PostgreSQL n'écoutent que sur la machine locale. Aucune origine web n'est autorisée par CORS.

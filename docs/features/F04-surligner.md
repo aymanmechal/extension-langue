@@ -1,0 +1,72 @@
+# F04 : Surligner mes mots partout
+
+**Statut :** validée
+**Priorité :** P1
+**Dépend de :** F03
+
+## Objectif
+
+L'utilisateur recroise ses mots à apprendre dans ce qu'il lit. Les revoir dans de nouveaux contextes l'aide à les retenir.
+
+## Parcours utilisateur
+
+1. Il ouvre une page en anglais ou en espagnol.
+2. Ses mots à apprendre y sont surlignés, sous toutes leurs formes.
+3. Il enregistre un nouveau mot : toutes ses occurrences se surlignent aussitôt.
+
+## Règles métier
+
+- Seuls les mots `a_apprendre` de la langue de la page sont surlignés.
+- Le content script envoie à l'API les formes uniques présentes dans la page, sans phrase ni adresse. Claude n'est pas appelé.
+- L'API rapproche les formes et les mots avec la même fonction qu'à l'enregistrement.
+- Le DOM de la page n'est pas modifié.
+- Sont ignorés : champs de saisie, zones modifiables, scripts, styles et blocs de code.
+- Le texte ajouté après le chargement est traité, en regroupant les changements pour ne pas ralentir la page.
+- Au plus 5 000 formes par demande. Le reste part dans une autre demande.
+
+## Données touchées
+
+Lecture seule de `mots` et `mots_utilisateur`.
+
+## Interface
+
+| Route | Entrée | Réponse | Erreurs |
+|---|---|---|---|
+| `POST /analyses` | `langue`, `formes` (1 à 5 000) | 200, `a_apprendre` : les formes à surligner | 401, 422 |
+
+## Critères d'acceptation
+
+- [ ] CA1 : Étant donné `run` à apprendre, quand j'analyse `run`, `Running` et `cat`, alors je reçois `run` et `Running`.
+- [ ] CA2 : Étant donné un mot marqué connu, alors il n'est pas renvoyé.
+- [ ] CA3 : Étant donné un mot de l'utilisateur A, quand B analyse la même page, alors il n'est pas renvoyé à B.
+- [ ] CA4 : Étant donné un mot espagnol enregistré, quand j'analyse la même forme en anglais, alors il n'est pas renvoyé.
+- [ ] CA5 : Étant donné une page contenant `running`, quand j'enregistre `run` depuis la bulle, alors `running` est surligné sans recharger.
+- [ ] CA6 : Étant donné une page surlignée, alors le HTML de son `body` est identique à celui d'avant, bulle mise à part.
+- [ ] CA7 : Étant donné un paragraphe ajouté après le chargement, alors ses mots à apprendre sont surlignés.
+- [ ] CA8 : Étant donné 5 001 formes dans une demande, alors je reçois 422.
+
+## Cas d'erreur
+
+- API éteinte ou utilisateur non connecté : la page reste normale, sans message.
+- Page dans une autre langue : aucune demande n'est envoyée.
+
+## Hors périmètre
+
+- Surligner les mots inconnus jamais enregistrés.
+- Désactiver l'extension site par site.
+- Cadres intégrés (`iframe`).
+
+## Carte du code
+
+<!-- Rempli pendant l'implémentation. Une ligne par fichier : chemin, rôle. -->
+
+| Fichier | Rôle |
+|---|---|
+| | |
+
+**Tests :** à écrire après validation de la fiche
+
+## Journal
+
+- 2026-12-16 : fiche créée.
+- 2026-12-16 : fiche validée par le propriétaire.

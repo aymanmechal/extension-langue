@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "[Nom du projet]",
+  "version": "0.1.0",
+  "description": "Progresser en anglais ou en espagnol en lisant le web.",
+  "minimum_chrome_version": "123",
+  "permissions": ["storage"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": { "service_worker": "fond/service-worker.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["page/texte.js", "page/bulle.js"] }
+  ],
+  "action": { "default_popup": "popup/popup.html" },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true }
+}
