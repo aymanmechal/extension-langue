@@ -1,12 +1,12 @@
 # État du projet
 
-Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est codée, à contrôler. F05 a ses tests, en échec faute de code. F06 à F08 n'ont ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
+Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est codée, à recontrôler. F05 a ses tests, en échec faute de code. F06 à F08 n'ont ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
 
 ## Reprise
 
 - **Échéance : oral le jeudi 17 décembre 2026, entre 15 h et 17 h.** Plus de nouvelle fonctionnalité après jeudi midi.
 - Prochaine étape : faire contrôler F04, puis coder F05. Essayer F02 avec une vraie clé Claude.
-- Preuves pour F01 et F02 (2026-12-16) : 144 tests passés (F01 à F04, sans compter ceux de F05) et lint propre dans Docker. Contrôle indépendant : F01 OK et close ; F02 KO trois fois, puis OK et close ; F03 OK et close. Un compte, son niveau et un mot enregistré survivent à `docker compose down` puis `up`. Jamais essayé dans Chrome sous Windows ni avec le vrai Claude.
+- Preuves pour F01 et F02 (2026-12-16) : 149 tests passés (F01 à F04, sans compter ceux de F05) et lint propre dans Docker. Contrôle indépendant : F01 OK et close ; F02 KO trois fois, puis OK et close ; F03 OK et close. Un compte, son niveau et un mot enregistré survivent à `docker compose down` puis `up`. Jamais essayé dans Chrome sous Windows ni avec le vrai Claude.
 - Environnement constaté le 2026-12-16 : WSL 2, Docker 28.2.2, Docker Compose 2.40.3. Dépôt Git local créé l'après-midi. Chrome est installé côté Windows.
 
 ### Décisions

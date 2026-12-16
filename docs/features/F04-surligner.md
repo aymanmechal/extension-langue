@@ -71,7 +71,7 @@ Lecture seule de `mots` et `mots_utilisateur`.
 | `extension/page/surlignage.css` | Couleurs |
 | `extension/page/bulle.js` | Relance le surlignage après un enregistrement |
 
-**Tests :** `api/tests/test_f04_surligner.py`
+**Tests :** `api/tests/test_f04_surligner.py`, `api/tests/test_f04_regressions.py` (défauts trouvés au contrôle)
 
 ## Journal
 
@@ -80,3 +80,5 @@ Lecture seule de `mots` et `mots_utilisateur`.
 - 2026-12-16 : tests validés par le propriétaire, avant le code.
 - 2026-12-16 : après un échec (API éteinte, non connecté), l'extension ne redemande rien jusqu'au rechargement de la page ou à l'enregistrement d'un mot, pour ne pas appeler l'API sans arrêt.
 - 2026-12-16 : limite connue, un mot enregistré dans un onglet n'est surligné dans les autres qu'après rechargement.
+- 2026-12-16 : contrôle indépendant « KO », corrigé avec des tests : une page entièrement modifiable était lue, un échec en retard annulait un surlignage valide, une forme vide donnait 500. Les grandes pages animées sont aussi relues moins souvent.
+- 2026-12-16 : limite connue, un script du site peut lire la liste des mots surlignés dans sa page. Cela vient de l'API CSS Custom Highlight.

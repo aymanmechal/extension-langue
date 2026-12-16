@@ -4,17 +4,20 @@ const NOM_SURLIGNAGE = "mots-a-apprendre";
 const FORMES_PAR_DEMANDE = 5000; // Limite de l'API.
 const LONGUEUR_FORME = 60; // Limite de l'API.
 const DELAI = 400; // Regroupe les changements rapprochés, en millisecondes.
+const PART_DU_TEMPS = 20; // Une grande page animée est relue moins souvent : 1/20 du temps au plus.
 const NON_LUS = "script, style, noscript, template, pre, code";
 
 // Forme du texte -> true si elle est à surligner. Évite de redemander les mêmes formes.
 let formesConnues = new Map();
 let langue = null;
 let attente = null;
+let dureeLecture = 0;
 let enCours = false;
 let aRefaire = false;
 let enPanne = false; // API éteinte ou utilisateur non connecté : ne plus rien demander.
 
 function* textesDeLaPage() {
+  if (estDansUneZoneDeSaisie(document.body)) return; // Page entièrement modifiable.
   const filtre = (noeud) => {
     if (noeud.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
     const ignorer = noeud.matches(NON_LUS) || estZoneDeSaisie(noeud);
@@ -48,6 +51,7 @@ async function demanderNouvellesFormes() {
 }
 
 function appliquerSurlignage() {
+  const debut = performance.now();
   const surlignage = new Highlight();
   for (const noeud of textesDeLaPage()) {
     for (const { 0: forme, index } of formesDuTexte(noeud.data)) {
@@ -59,6 +63,7 @@ function appliquerSurlignage() {
     }
   }
   CSS.highlights.set(NOM_SURLIGNAGE, surlignage);
+  dureeLecture = performance.now() - debut;
 }
 
 async function surligner() {
@@ -71,8 +76,10 @@ async function surligner() {
     aRefaire = false;
     langue ??= await langueDeLaPage();
     if (!langue || enPanne) break;
+    const connues = formesConnues;
     if (await demanderNouvellesFormes()) appliquerSurlignage();
-    else enPanne = true;
+    // Si un mot a changé entre-temps, cet échec est périmé et une autre lecture va suivre.
+    else if (connues === formesConnues) enPanne = true;
   } while (aRefaire);
   enCours = false;
 }
@@ -89,7 +96,7 @@ new MutationObserver(() => {
   attente ??= setTimeout(() => {
     attente = null;
     surligner();
-  }, DELAI);
+  }, Math.max(DELAI, dureeLecture * PART_DU_TEMPS));
 }).observe(document.documentElement, { childList: true, characterData: true, subtree: true });
 
 surligner();

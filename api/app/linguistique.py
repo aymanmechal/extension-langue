@@ -22,4 +22,4 @@ def lemme(mot: str, langue: Langue) -> str:
     forme = mot.lower().replace("’", "'")
     if langue == "en":
         forme = forme.removesuffix("'s")  # bank's -> bank
-    return simplemma.lemmatize(forme, lang=langue).lower()
+    return simplemma.lemmatize(forme, lang=langue).lower() if forme else ""
