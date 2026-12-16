@@ -58,11 +58,22 @@ Lecture seule. La réécriture n'est pas conservée.
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `api/app/routes/reecritures.py` | `POST /reecritures` : longueur, niveau, mots inconnus, appel à Claude puis pourcentages |
+| `api/app/linguistique.py` | `part_connue` : pourcentage des mots connus d'un texte, avec la règle unique |
+| `api/app/ia.py` | `reecrire` : consigne et format de réponse `{"paragraphes": [...]}` |
+| `api/app/main.py` | Branche la route |
+| `extension/popup/popup.html`, `popup.js` | Bouton « À mon niveau », attente, erreurs et « Réessayer » |
+| `extension/fond/service-worker.js` | Action `reecrire` : lit l'article, appelle l'API, garde le résultat dans `storage.session` et ouvre l'onglet de lecture |
+| `extension/lecture/lecture.html`, `lecture.js`, `lecture.css` | Vue de lecture : titre, deux pourcentages, avertissement IA, « Revenir à l'article » |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f07_a_mon_niveau.py` (API, Claude simulé) et `api/tests/test_f07_lecture.py` (popup et vue de lecture dans Chromium).
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : longueur maximale et interface choisies, fiche validée par délégation du propriétaire absent, à relire.
+- 2026-12-16 : codée. Le résultat passe du service worker à l'onglet de lecture par `chrome.storage.session`, en mémoire et réservé à l'extension.
+- 2026-12-16 : 15 tests d'API et 2 des 3 tests dans Chromium passent. Le 3e, `test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article`, semble faux, donc non modifié (règle du projet) et signalé au propriétaire :
+  1. il attend « 88 % », mais le texte réécrit affiché contient la balise `<b>` en clair, et « b » compte comme un mot connu selon la règle unique : 9 mots connus sur 10, soit 90 % ;
+  2. il attend la fermeture de l'onglet **après** le clic (`wait_for_event`), alors que l'onglet se ferme avant ; Playwright ne voit donc jamais l'événement.
+  Avec « 90 % » et `with lecture.expect_event("close"):` autour du clic, le test passe (essai sur une copie, supprimée ensuite).

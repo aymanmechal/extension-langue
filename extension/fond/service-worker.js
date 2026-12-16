@@ -42,8 +42,9 @@ async function ouvrirSession(route, { email, motDePasse }) {
   return { ok: true };
 }
 
-async function apprendrePage({ onglet }) {
-  const illisible = (detail) => ({ ok: false, code: 422, detail });
+// Le texte de l'article affiché dans l'onglet, ou une erreur à montrer telle quelle.
+async function lirePage(onglet) {
+  const illisible = (detail) => ({ erreur: { ok: false, code: 422, detail } });
   let page;
   try {
     page = await chrome.tabs.sendMessage(onglet, { action: "lirePage" });
@@ -52,15 +53,41 @@ async function apprendrePage({ onglet }) {
   }
   if (!page.langue) return illisible("Cette page n'est ni en anglais ni en espagnol.");
   if (!page.texte) return illisible("Cette page ne contient pas de texte à lire.");
+  return { page };
+}
 
+async function apprendrePage({ onglet }) {
+  const { page, erreur } = await lirePage(onglet);
+  if (erreur) return erreur;
   const resultat = await appeler("POST", "/pages", page);
   // L'onglet a pu être fermé entre-temps.
   if (resultat.ok) chrome.tabs.sendMessage(onglet, { action: "actualiser" }).catch(() => {});
   return resultat;
 }
 
+// La réécriture s'ouvre dans un onglet de l'extension : la page d'origine n'est jamais modifiée.
+async function reecrire({ onglet }) {
+  const { page, erreur } = await lirePage(onglet);
+  if (erreur) return erreur;
+  const { langue, titre, texte } = page;
+  const resultat = await appeler("POST", "/reecritures", { langue, titre, texte });
+  if (!resultat.ok) return resultat;
+
+  // storage.session reste en mémoire et n'est lisible que par l'extension.
+  const id = crypto.randomUUID();
+  await chrome.storage.session.set({ [`lecture-${id}`]: { langue, titre, ...resultat.donnees } });
+  const { index } = await chrome.tabs.get(onglet);
+  await chrome.tabs.create({
+    url: chrome.runtime.getURL(`lecture/lecture.html?id=${id}`),
+    index: index + 1,
+    openerTabId: onglet, // Fermer la lecture ramène à l'article.
+  });
+  return { ok: true };
+}
+
 const actions = {
   apprendrePage,
+  reecrire,
   inscription: (message) => ouvrirSession("/inscription", message),
   connexion: (message) => ouvrirSession("/connexion", message),
   async deconnexion() {

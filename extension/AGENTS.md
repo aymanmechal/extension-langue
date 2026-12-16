@@ -1,6 +1,6 @@
 # Extension
 
-Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affiche ce que renvoie l'API. Aucune règle métier ici. F01 à F05 sont codées.
+Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affiche ce que renvoie l'API. Aucune règle métier ici. F01 à F07 sont codées.
 
 ## Structure
 
@@ -8,6 +8,7 @@ Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affich
 - `page/` : content script, avec la bulle et le surlignage. Pas d'appel réseau.
 - `popup/` : connexion, « Apprendre cette page », révision.
 - `options/` : niveau par langue et liens vers les tests.
+- `lecture/` : vue de lecture d'un article réécrit (F07).
 
 ## Règles
 

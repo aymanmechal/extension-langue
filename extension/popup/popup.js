@@ -58,28 +58,41 @@ function resumer({ ajoutes, restants }) {
   return restants ? `${fait} Il en reste ${restants} : clique encore pour continuer.` : fait;
 }
 
-async function apprendrePage() {
+// Commun à « Apprendre cette page » et « À mon niveau » : lit l'onglet actif, puis appelle l'API.
+async function agirSurLaPage(action, attente) {
   const [onglet] = await chrome.tabs.query({ active: true, currentWindow: true });
-  $("apprendre").disabled = true;
+  const boutons = [$("apprendre"), $("a-mon-niveau")];
+  for (const b of boutons) b.disabled = true;
   $("reessayer").hidden = true;
   $("message").textContent = "";
   $("ajoutes").hidden = true;
-  $("etat").textContent = "Ajout des mots en cours…";
-  const resultat = await chrome.runtime.sendMessage({ action: "apprendrePage", onglet: onglet.id });
-  $("apprendre").disabled = false;
-
-  $("etat").textContent = resultat.ok ? resumer(resultat.donnees) : "";
-  if (resultat.ok) {
-    const { ajoutes } = resultat.donnees;
-    $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
-    $("ajoutes").hidden = !ajoutes.length;
-    return;
-  }
-  if (resultat.code === 401) return actualiser();
+  $("etat").textContent = attente;
+  const resultat = await chrome.runtime.sendMessage({ action, onglet: onglet.id });
+  for (const b of boutons) b.disabled = false;
+  $("etat").textContent = "";
+  if (resultat.ok || resultat.code === 401) return resultat;
   $("message").textContent = resultat.detail;
   // Réessayer ne sert que si l'API ou Claude n'a pas répondu correctement.
-  aReessayer = apprendrePage;
+  aReessayer = action === "reecrire" ? reecrire : apprendrePage;
   $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
+  return resultat;
+}
+
+async function apprendrePage() {
+  const resultat = await agirSurLaPage("apprendrePage", "Ajout des mots en cours…");
+  if (resultat.code === 401) return actualiser();
+  if (!resultat.ok) return;
+  const { ajoutes } = resultat.donnees;
+  $("etat").textContent = resumer(resultat.donnees);
+  $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
+  $("ajoutes").hidden = !ajoutes.length;
+}
+
+async function reecrire() {
+  const attente = "Réécriture en cours, jusqu'à 30 secondes…";
+  const resultat = await agirSurLaPage("reecrire", attente);
+  if (resultat.code === 401) return actualiser();
+  // En cas de réussite, la lecture s'ouvre dans un nouvel onglet et ce popup se ferme.
 }
 
 let aReviser = []; // Mots du jour restants, le premier est sur la carte.
@@ -162,6 +175,7 @@ $("basculer").addEventListener("click", () =>
 );
 $("regler").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("apprendre").addEventListener("click", apprendrePage);
+$("a-mon-niveau").addEventListener("click", reecrire);
 $("reessayer").addEventListener("click", () => aReessayer());
 $("deconnexion").addEventListener("click", async () => {
   const resultat = await chrome.runtime.sendMessage({ action: "deconnexion" });

@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F06 sont codées.
+Ce document décrit la structure **prévue**. F01 à F07 sont codées.
 
 ## Vue d'ensemble
 
@@ -56,6 +56,7 @@ extension/fond/         service worker : appels à l'API, jeton
 extension/page/         content script : bulle et surlignage
 extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, liens vers les tests
+extension/lecture/      vue de lecture d'un article réécrit (F07)
 extension/langues.js    langues, niveaux et liens affichés
 db/init.sql             schéma complet
 db/demo/                violations de contraintes et échec de transaction
@@ -95,6 +96,14 @@ db/demo/                violations de contraintes et échec de transaction
 
 1. Le popup demande `GET /revisions` : les mots `a_apprendre` dont la date est passée.
 2. Chaque réponse appelle `POST /revisions`. Dans une transaction, l'API écrit la ligne de `revisions`, puis l'étape et la prochaine date (1, 3, 7, 14 ou 30 jours ; le lendemain après un échec).
+
+### À mon niveau (F07)
+
+1. Le popup demande au service worker de lire l'article de l'onglet actif, puis d'appeler `POST /reecritures`.
+2. L'API refuse un texte de plus de 5 000 caractères, sans appeler Claude. Elle lit le niveau et les statuts, sans rien écrire.
+3. Claude reçoit le niveau, le texte et les mots inconnus (ni connus, ni à apprendre). Le titre ne part pas.
+4. L'API calcule elle-même les deux pourcentages avec la règle unique (`linguistique.part_connue`).
+5. Le service worker range la réponse dans `chrome.storage.session` et ouvre `lecture/lecture.html` à côté de l'article. La page d'origine n'est jamais modifiée.
 
 ## Mot connu : la règle unique
 
