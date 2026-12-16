@@ -50,6 +50,26 @@ def enregistrer(
     return mot_id
 
 
+def ajouter(
+    bd: Connection,
+    utilisateur_id: int,
+    page_id: int,
+    langue: str,
+    lemme: str,
+    traduction: str,
+    phrase: str,
+) -> bool:
+    """Ajoute un mot à apprendre trouvé dans une page. Faux s'il était déjà enregistré."""
+    resultat = bd.execute(
+        "INSERT INTO mots_utilisateur"
+        " (utilisateur_id, mot_id, page_id, statut, traduction, phrase, prochaine_revision)"
+        " VALUES (%s, %s, %s, 'a_apprendre', %s, %s, current_date)"
+        " ON CONFLICT ON CONSTRAINT mots_utilisateur_pk DO NOTHING",
+        (utilisateur_id, _id_du_mot(bd, langue, lemme), page_id, traduction, phrase),
+    )
+    return resultat.rowcount == 1
+
+
 def lister(bd: Connection, utilisateur_id: int, langue: str) -> list[dict]:
     return (
         bd.cursor(row_factory=dict_row)

@@ -2,7 +2,7 @@
 
 <!-- Le schéma et la raison de chaque contrainte. -->
 
-Schéma complet visé, écrit dans `db/init.sql` au fil des fonctionnalités. Existent : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots` et `mots_utilisateur` (sans `page_id`, ajouté avec F05). Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture.
+Schéma complet visé, écrit dans `db/init.sql` au fil des fonctionnalités. Existent : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots`, `pages` et `mots_utilisateur`. `revisions` arrive avec F06. Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture.
 
 ```text
 utilisateurs 1--n sessions
@@ -107,7 +107,7 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | Apprendre cette page (F05) | `pages`, `mots`, `mots_utilisateur`, jusqu'à 61 lignes | Une page « apprise » avec la moitié de ses mots serait fausse, sans que l'utilisateur le sache |
 | Réviser (F06) | `revisions`, `mots_utilisateur` | L'historique et la prochaine date doivent raconter la même chose |
 
-Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`. Les autres seront ajoutés pendant l'implémentation.
+Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`, page dans `api/app/routes/pages.py`. Les autres seront ajoutés pendant l'implémentation.
 
 ## Migrations
 

@@ -3,6 +3,7 @@ import { LANGUES } from "../langues.js";
 const $ = (id) => document.getElementById(id);
 const CHAMPS = { email: "email", mot_de_passe: "mot-de-passe" };
 let mode = "connexion";
+let aReessayer = actualiser; // Ce que relance le bouton « Réessayer ».
 
 function choisirMode(nouveau) {
   mode = nouveau;
@@ -31,17 +32,53 @@ async function actualiser() {
   $("acces").hidden = !deconnecte;
   $("reessayer").hidden = resultat.ok || deconnecte;
   $("message").textContent = resultat.ok || deconnecte ? "" : resultat.detail;
+  aReessayer = actualiser;
   if (!resultat.ok) return;
 
   $("niveaux").replaceChildren(
-    ...Object.entries(LANGUES).flatMap(([code, { nom }]) => {
-      const terme = document.createElement("dt");
-      const valeur = document.createElement("dd");
-      terme.textContent = nom;
-      valeur.textContent = resultat.donnees[code] ?? "À choisir";
-      return [terme, valeur];
-    }),
+    ...Object.entries(LANGUES).flatMap(([code, { nom }]) =>
+      ligne(nom, resultat.donnees[code] ?? "À choisir"),
+    ),
   );
+}
+
+function ligne(terme, valeur) {
+  const dt = document.createElement("dt");
+  const dd = document.createElement("dd");
+  dt.textContent = terme;
+  dd.textContent = valeur;
+  return [dt, dd];
+}
+
+function resumer({ ajoutes, restants }) {
+  if (!ajoutes.length && !restants) return "Aucun nouveau mot à apprendre sur cette page.";
+  const s = ajoutes.length > 1 ? "s" : "";
+  const fait = ajoutes.length ? `${ajoutes.length} mot${s} ajouté${s}.` : "Aucun mot ajouté.";
+  return restants ? `${fait} Il en reste ${restants} : clique encore pour continuer.` : fait;
+}
+
+async function apprendrePage() {
+  const [onglet] = await chrome.tabs.query({ active: true, currentWindow: true });
+  $("apprendre").disabled = true;
+  $("reessayer").hidden = true;
+  $("message").textContent = "";
+  $("ajoutes").hidden = true;
+  $("etat").textContent = "Ajout des mots en cours…";
+  const resultat = await chrome.runtime.sendMessage({ action: "apprendrePage", onglet: onglet.id });
+  $("apprendre").disabled = false;
+
+  $("etat").textContent = resultat.ok ? resumer(resultat.donnees) : "";
+  if (resultat.ok) {
+    const { ajoutes } = resultat.donnees;
+    $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
+    $("ajoutes").hidden = !ajoutes.length;
+    return;
+  }
+  if (resultat.code === 401) return actualiser();
+  $("message").textContent = resultat.detail;
+  // Réessayer ne sert que si l'API ou Claude n'a pas répondu correctement.
+  aReessayer = apprendrePage;
+  $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
 }
 
 $("acces").addEventListener("submit", async (evenement) => {
@@ -63,7 +100,8 @@ $("basculer").addEventListener("click", () =>
   choisirMode(mode === "connexion" ? "inscription" : "connexion"),
 );
 $("regler").addEventListener("click", () => chrome.runtime.openOptionsPage());
-$("reessayer").addEventListener("click", actualiser);
+$("apprendre").addEventListener("click", apprendrePage);
+$("reessayer").addEventListener("click", () => aReessayer());
 $("deconnexion").addEventListener("click", async () => {
   const resultat = await chrome.runtime.sendMessage({ action: "deconnexion" });
   if (!resultat.ok && resultat.code !== 401) return afficherErreurs(resultat);

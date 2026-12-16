@@ -6,7 +6,11 @@ form p { margin: 4px 0 12px; font-size: 0.87rem; }
 p:empty { margin: 0 0 12px; }
 #message:empty { display: none; }
 #message { margin: 12px 0; }
-button.principal, button.lien { display: block; width: 100%; }
+#regler, button.principal, button.lien { display: block; width: 100%; }
 button.lien { margin-top: 8px; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0 0 16px; }
 dd { margin: 0; font-weight: 600; }
+#etat { margin: 10px 0 16px; }
+#etat:empty { margin: 0 0 16px; }
+#ajoutes { max-height: 220px; overflow-y: auto; gap: 4px 12px; overflow-wrap: anywhere; }
+#ajoutes dd { text-align: right; }

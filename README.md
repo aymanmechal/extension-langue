@@ -1,0 +1,132 @@
+# [Nom du projet]
+
+Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà.
+
+- **Traduire :** un double-clic sur un mot donne sa traduction dans la phrase.
+- **Enregistrer :** « Apprendre » ou « Je connais » range le mot dans sa liste.
+- **Surligner :** les mots à apprendre ressortent sur toutes les pages, sous toutes leurs formes.
+- **Apprendre cette page :** un clic ajoute jusqu'à 30 mots inconnus d'un article, tous ou aucun.
+
+Chaque utilisateur a un compte et ne voit que ses mots.
+
+## Prérequis
+
+- Docker avec Docker Compose 2
+- Chrome 123 ou plus récent
+- Une clé API Claude avec du crédit, pour traduire ([console.anthropic.com](https://console.anthropic.com/)). Le reste fonctionne sans clé.
+
+## Configurer
+
+```bash
+cp .env.example .env
+```
+
+Puis remplir `.env`, qui n'est jamais commité :
+
+| Variable | Valeur |
+|---|---|
+| `POSTGRES_PASSWORD` | Mot de passe de la base locale, au choix. Lettres et chiffres seulement |
+| `ANTHROPIC_API_KEY` | Clé API Claude |
+
+## Lancer
+
+```bash
+docker compose up -d --build
+```
+
+PostgreSQL crée son schéma au premier lancement, à partir de `db/init.sql`. L'API répond sur <http://localhost:8000>, et sa documentation est sur <http://localhost:8000/docs>.
+
+- Arrêter en gardant les données : `docker compose down`
+- Tout effacer, **données comprises** : `docker compose down -v`
+
+## Installer l'extension
+
+1. Ouvrir `chrome://extensions` et activer le **mode développeur**.
+2. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `extension/`. Sous Windows avec WSL, il se trouve dans `\\wsl.localhost\`.
+3. Recharger les onglets déjà ouverts.
+4. Cliquer sur l'icône de l'extension, créer un compte et choisir son niveau.
+
+## Lancer les tests
+
+```bash
+docker compose run --rm tests
+```
+
+Les tests utilisent une base PostgreSQL jetable, un vrai Chromium et un faux Claude. Ils ne touchent pas aux données locales et ne coûtent rien.
+
+Après un changement de `db/init.sql`, recréer la base de test avec `docker compose rm -sf db-tests`.
+
+## Montrer l'intégrité et les transactions
+
+Ces scripts parlent directement à PostgreSQL, sans passer par l'API, et ne laissent rien en base.
+
+```bash
+# Six violations refusées, avec le nom de la contrainte
+docker compose exec -T db psql -U app < db/demo/contraintes.sql
+
+# « Apprendre cette page » échoue au 12e mot : rien n'est conservé
+docker compose exec -T db psql -U app < db/demo/echec_12e_mot.sql
+```
+
+## Architecture
+
+```text
+Page web --messages--> Service worker --HTTP--> API FastAPI --SQL--> PostgreSQL
+Popup    --messages-->                              \--HTTPS--> Claude
+```
+
+Le service worker est le seul à lire le jeton de session et à appeler l'API. La clé Claude reste dans l'API.
+
+## Schéma relationnel
+
+```mermaid
+erDiagram
+    langues ||--o{ niveaux : ""
+    langues ||--o{ mots : ""
+    langues ||--o{ pages : ""
+    utilisateurs ||--o{ sessions : ouvre
+    utilisateurs ||--o{ niveaux : choisit
+    utilisateurs ||--o{ pages : apprend
+    utilisateurs ||--o{ mots_utilisateur : enregistre
+    mots ||--o{ mots_utilisateur : ""
+    pages |o--o{ mots_utilisateur : contient
+
+    langues { text code PK }
+    utilisateurs { bigint id PK
+        text email UK
+        text mot_de_passe_hash }
+    sessions { bytea jeton_hash PK
+        bigint utilisateur_id FK
+        timestamptz expire_le }
+    niveaux { bigint utilisateur_id PK, FK
+        text langue PK, FK
+        text niveau }
+    mots { bigint id PK
+        text langue FK
+        text lemme }
+    pages { bigint id PK
+        bigint utilisateur_id FK
+        text url
+        text titre
+        text langue FK }
+    mots_utilisateur { bigint utilisateur_id PK, FK
+        bigint mot_id PK, FK
+        bigint page_id FK
+        text statut
+        text traduction
+        text phrase
+        smallint etape
+        date prochaine_revision }
+```
+
+La raison de chaque contrainte est dans [docs/donnees.md](docs/donnees.md).
+
+## Documents de travail
+
+| Document | Contenu |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Instructions et méthode suivies par les agents |
+| [docs/CURRENTS.md](docs/CURRENTS.md) | État du projet, décisions et imprévus |
+| [docs/features/](docs/features/) | Une spec par fonctionnalité, avec ses critères d'acceptation |
+| [docs/features.json](docs/features.json) | Avancement |
+| [docs/architecture.md](docs/architecture.md) | Modules, flux et choix techniques |

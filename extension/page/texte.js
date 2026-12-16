@@ -4,6 +4,7 @@
 const LANGUES_GEREES = ["en", "es"];
 const LONGUEUR_PHRASE = 500; // Limite de l'API.
 // Éléments sans texte à lire, mais qui séparent deux mots à l'écran.
+const NON_LUS = "script, style, noscript, template, pre, code";
 const SEPARATEURS = "br, img, svg, button, video, audio, canvas, iframe, object";
 
 async function langueDeLaPage() {

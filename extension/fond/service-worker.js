@@ -41,7 +41,25 @@ async function ouvrirSession(route, { email, motDePasse }) {
   return { ok: true };
 }
 
+async function apprendrePage({ onglet }) {
+  const illisible = (detail) => ({ ok: false, code: 422, detail });
+  let page;
+  try {
+    page = await chrome.tabs.sendMessage(onglet, { action: "lirePage" });
+  } catch {
+    return illisible("Cette page ne peut pas être lue. Recharge-la, ou ouvre un article.");
+  }
+  if (!page.langue) return illisible("Cette page n'est ni en anglais ni en espagnol.");
+  if (!page.texte) return illisible("Cette page ne contient pas de texte à lire.");
+
+  const resultat = await appeler("POST", "/pages", page);
+  // L'onglet a pu être fermé entre-temps.
+  if (resultat.ok) chrome.tabs.sendMessage(onglet, { action: "actualiser" }).catch(() => {});
+  return resultat;
+}
+
 const actions = {
+  apprendrePage,
   inscription: (message) => ouvrirSession("/inscription", message),
   connexion: (message) => ouvrirSession("/connexion", message),
   async deconnexion() {

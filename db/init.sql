@@ -48,11 +48,30 @@ CREATE TABLE mots (
     CONSTRAINT mots_langue_lemme_unique UNIQUE (langue, lemme)
 );
 
+-- F05 : pages apprises
+
+CREATE TABLE pages (
+    id             bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT pages_pk PRIMARY KEY,
+    utilisateur_id bigint NOT NULL
+        CONSTRAINT pages_utilisateur_fk REFERENCES utilisateurs (id) ON DELETE CASCADE,
+    url            text NOT NULL,
+    titre          text NOT NULL,
+    langue         text NOT NULL
+        CONSTRAINT pages_langue_fk REFERENCES langues (code) ON DELETE RESTRICT,
+    apprise_le     timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT pages_utilisateur_url_unique UNIQUE (utilisateur_id, url),
+    -- Cible de la clé étrangère composite de mots_utilisateur.
+    CONSTRAINT pages_id_utilisateur_unique UNIQUE (id, utilisateur_id)
+);
+
+-- F03 : lien entre un utilisateur et un mot
+
 CREATE TABLE mots_utilisateur (
     utilisateur_id     bigint NOT NULL
         CONSTRAINT mots_utilisateur_utilisateur_fk REFERENCES utilisateurs (id) ON DELETE CASCADE,
     mot_id             bigint NOT NULL
         CONSTRAINT mots_utilisateur_mot_fk REFERENCES mots (id) ON DELETE RESTRICT,
+    page_id            bigint,
     statut             text NOT NULL
         CONSTRAINT mots_utilisateur_statut_valide CHECK (statut IN ('a_apprendre', 'connu')),
     traduction         text,
@@ -61,6 +80,9 @@ CREATE TABLE mots_utilisateur (
         CONSTRAINT mots_utilisateur_etape_valide CHECK (etape BETWEEN 0 AND 5),
     prochaine_revision date,
     CONSTRAINT mots_utilisateur_pk PRIMARY KEY (utilisateur_id, mot_id),
+    -- Avec utilisateur_id : impossible de rattacher son mot à la page d'un autre.
+    CONSTRAINT mots_utilisateur_page_fk FOREIGN KEY (page_id, utilisateur_id)
+        REFERENCES pages (id, utilisateur_id) ON DELETE SET NULL (page_id),
     CONSTRAINT mots_utilisateur_traduction_si_a_apprendre
         CHECK (statut <> 'a_apprendre' OR traduction IS NOT NULL),
     CONSTRAINT mots_utilisateur_revision_si_a_apprendre

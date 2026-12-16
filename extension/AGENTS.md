@@ -1,6 +1,6 @@
 # Extension
 
-Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affiche ce que renvoie l'API. Aucune règle métier ici. F01 à F04 sont codées.
+Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affiche ce que renvoie l'API. Aucune règle métier ici. F01 à F05 sont codées.
 
 ## Structure
 

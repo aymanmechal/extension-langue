@@ -67,9 +67,22 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `db/init.sql` | Table `pages`, colonne `page_id` et sa clé étrangère composite |
+| `db/demo/echec_12e_mot.sql` | Rejoue l'échec au 12ᵉ mot en SQL |
+| `db/demo/contraintes.sql` | Six violations refusées, avec le nom de la contrainte |
+| `api/requirements.txt` | Ajoute `wordfreq` : rang de chaque mot par fréquence |
+| `api/app/linguistique.py` | Règle du mot connu, rang, première phrase de chaque mot |
+| `api/app/ia.py` | Traduit une liste en un appel, écarte les noms propres |
+| `api/app/depots/pages.py`, `api/app/depots/mots.py` | SQL de la page et de ses mots |
+| `api/app/routes/pages.py` | `POST /pages` : choix des mots, Claude, puis transaction |
+| `api/app/main.py` | Déclare la route, messages des nouveaux champs |
+| `extension/manifest.json` | Déclare le script `article.js` |
+| `extension/page/article.js` | Texte de l'article, à la demande du popup |
+| `extension/page/texte.js`, `extension/page/surlignage.js` | Liste commune des éléments non lus |
+| `extension/fond/service-worker.js` | Action `apprendrePage` |
+| `extension/popup/popup.html`, `popup.css`, `popup.js` | Bouton, attente, mots ajoutés, erreurs |
 
-**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur)
+**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur), `api/tests/test_f05_regressions.py` (article en cours d'écriture)
 
 ## Journal
 
@@ -77,3 +90,5 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 - 2026-12-16 : fiche validée par le propriétaire.
 - 2026-12-16 : tests validés par le propriétaire, avant le code.
 - 2026-12-16 : limite connue, acceptée par le propriétaire. Les noms propres écartés ne sont pas mémorisés : un nouveau clic les renvoie à Claude, et ils prennent des places parmi les 30.
+- 2026-12-16 : Claude a 28 secondes pour répondre, sans second essai, car Chrome peut couper une demande du service worker après 30 secondes. « Réessayer » relance.
+- 2026-12-16 : les mots d'une seule lettre sont ignorés. Si tous les mots sont des noms propres, aucune page n'est écrite.

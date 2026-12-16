@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F04 sont codées. `db/demo/` n'existe pas encore.
+Ce document décrit la structure **prévue**. F01 à F05 sont codées.
 
 ## Vue d'ensemble
 

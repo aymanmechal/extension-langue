@@ -1,6 +1,6 @@
 # API
 
-Reçoit les demandes de l'extension, applique les règles métier, lit et écrit dans PostgreSQL, et appelle Claude. F01 à F04 sont codées. Les mots supposés connus de `linguistique.py` arrivent avec F05.
+Reçoit les demandes de l'extension, applique les règles métier, lit et écrit dans PostgreSQL, et appelle Claude. F01 à F05 sont codées.
 
 ## Structure
 

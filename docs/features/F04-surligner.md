@@ -36,14 +36,14 @@ Lecture seule de `mots` et `mots_utilisateur`.
 
 ## Critères d'acceptation
 
-- [ ] CA1 : Étant donné `run` à apprendre, quand j'analyse `run`, `Running` et `cat`, alors je reçois `run` et `Running`.
-- [ ] CA2 : Étant donné un mot marqué connu, alors il n'est pas renvoyé.
-- [ ] CA3 : Étant donné un mot de l'utilisateur A, quand B analyse la même page, alors il n'est pas renvoyé à B.
-- [ ] CA4 : Étant donné un mot espagnol enregistré, quand j'analyse la même forme en anglais, alors il n'est pas renvoyé.
-- [ ] CA5 : Étant donné une page contenant `running`, quand j'enregistre `run` depuis la bulle, alors `running` est surligné sans recharger.
-- [ ] CA6 : Étant donné une page surlignée, alors le HTML de son `body` est identique à celui d'avant, bulle mise à part.
-- [ ] CA7 : Étant donné un paragraphe ajouté après le chargement, alors ses mots à apprendre sont surlignés.
-- [ ] CA8 : Étant donné 5 001 formes dans une demande, alors je reçois 422.
+- [x] CA1 : Étant donné `run` à apprendre, quand j'analyse `run`, `Running` et `cat`, alors je reçois `run` et `Running`.
+- [x] CA2 : Étant donné un mot marqué connu, alors il n'est pas renvoyé.
+- [x] CA3 : Étant donné un mot de l'utilisateur A, quand B analyse la même page, alors il n'est pas renvoyé à B.
+- [x] CA4 : Étant donné un mot espagnol enregistré, quand j'analyse la même forme en anglais, alors il n'est pas renvoyé.
+- [x] CA5 : Étant donné une page contenant `running`, quand j'enregistre `run` depuis la bulle, alors `running` est surligné sans recharger.
+- [x] CA6 : Étant donné une page surlignée, alors le HTML de son `body` est identique à celui d'avant, bulle mise à part.
+- [x] CA7 : Étant donné un paragraphe ajouté après le chargement, alors ses mots à apprendre sont surlignés.
+- [x] CA8 : Étant donné 5 001 formes dans une demande, alors je reçois 422.
 
 ## Cas d'erreur
 
@@ -82,3 +82,4 @@ Lecture seule de `mots` et `mots_utilisateur`.
 - 2026-12-16 : limite connue, un mot enregistré dans un onglet n'est surligné dans les autres qu'après rechargement.
 - 2026-12-16 : contrôle indépendant « KO », corrigé avec des tests : une page entièrement modifiable était lue, un échec en retard annulait un surlignage valide, une forme vide donnait 500. Les grandes pages animées sont aussi relues moins souvent.
 - 2026-12-16 : limite connue, un script du site peut lire la liste des mots surlignés dans sa page. Cela vient de l'API CSS Custom Highlight.
+- 2026-12-16 : second contrôle indépendant « OK ». Fonctionnalité close. Sur une page animée de 30 000 éléments, un nouveau mot peut mettre quelques secondes à être surligné.

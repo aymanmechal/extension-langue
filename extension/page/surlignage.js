@@ -4,8 +4,8 @@ const NOM_SURLIGNAGE = "mots-a-apprendre";
 const FORMES_PAR_DEMANDE = 5000; // Limite de l'API.
 const LONGUEUR_FORME = 60; // Limite de l'API.
 const DELAI = 400; // Regroupe les changements rapprochés, en millisecondes.
-const PART_DU_TEMPS = 20; // Une grande page animée est relue moins souvent : 1/20 du temps au plus.
-const NON_LUS = "script, style, noscript, template, pre, code";
+const REPOS = 20; // Une grande page animée est relue moins souvent : 20 fois la durée de lecture...
+const DELAI_MAX = 10_000; // ... sans dépasser 10 secondes.
 
 // Forme du texte -> true si elle est à surligner. Évite de redemander les mêmes formes.
 let formesConnues = new Map();
@@ -96,7 +96,7 @@ new MutationObserver(() => {
   attente ??= setTimeout(() => {
     attente = null;
     surligner();
-  }, Math.max(DELAI, dureeLecture * PART_DU_TEMPS));
+  }, Math.min(DELAI_MAX, Math.max(DELAI, dureeLecture * REPOS)));
 }).observe(document.documentElement, { childList: true, characterData: true, subtree: true });
 
 surligner();

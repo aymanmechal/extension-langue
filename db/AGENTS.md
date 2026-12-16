@@ -1,6 +1,6 @@
 # Base de données
 
-Schéma PostgreSQL et scripts de démonstration pour l'oral. Le détail de chaque table est dans `docs/donnees.md`. Les tables de F01 et F03 existent : une partie de la structure ci-dessous est encore prévue.
+Schéma PostgreSQL et scripts de démonstration pour l'oral. Le détail de chaque table est dans `docs/donnees.md`. Les tables de F01, F03 et F05 existent.
 
 ## Structure
 
