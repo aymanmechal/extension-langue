@@ -56,15 +56,19 @@ Le test et l'estimation ne lisent ni n'écrivent rien en base. `niveaux` n'est �
 
 ## Carte du code
 
-<!-- Rempli pendant l'implémentation. Une ligne par fichier : chemin, rôle. -->
-
 | Fichier | Rôle |
 |---|---|
-| | |
+| `api/app/estimation.py` | Les 36 mots du test (6 par tranche, 6 inventés) et le calcul du niveau proposé |
+| `api/app/routes/tests_vocabulaire.py` | `GET` et `POST /tests-vocabulaire/{langue}` : la liste, puis l'estimation, sans rien écrire |
+| `api/app/main.py` | Branche la route |
+| `extension/fond/service-worker.js` | Actions `testVocabulaire` et `estimerNiveau` |
+| `extension/options/options.js` | Bouton « Faire le test de vocabulaire », cases à cocher, proposition, « Choisir » ou « Garder mon niveau » |
+| `extension/options/options.css` | Grille des mots, résultat, avertissement des mots inventés ; cinq niveaux sur une ligne |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f08_test_de_vocabulaire.py` (API), `api/tests/test_f08_options.py` (page des options dans Chromium)
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : interface, règle de calcul et listes de mots fixées, fiche validée par délégation du propriétaire absent (« fais tout sans moi »), à relire.
+- 2026-12-16 : codée. 14 tests d'API et 4 tests dans Chromium passent. À contrôler.

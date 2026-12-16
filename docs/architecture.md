@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F07 sont codées.
+Ce document décrit la structure **prévue**. F01 à F08 sont codées.
 
 ## Vue d'ensemble
 
@@ -46,6 +46,7 @@ docker-compose.yml      services db, api, db-tests (base jetable) et tests
 .env.example            variables à remplir, sans secret
 api/app/routes/         une route HTTP = validation, puis appel au métier
 api/app/linguistique.py découpage en mots, forme de base, mots supposés connus
+api/app/estimation.py   mots du test de vocabulaire et niveau proposé (F08)
 api/app/ia.py           seul fichier qui appelle Claude
 api/app/depots/         seul dossier qui contient du SQL
 api/tests/              tests pytest
@@ -55,7 +56,7 @@ extension/manifest.json permissions et points d'entrée
 extension/fond/         service worker : appels à l'API, jeton
 extension/page/         content script : bulle et surlignage
 extension/popup/        connexion, « Apprendre cette page », révision
-extension/options/      niveau par langue, liens vers les tests
+extension/options/      niveau par langue, test de vocabulaire, liens vers les tests
 extension/lecture/      vue de lecture d'un article réécrit (F07)
 extension/langues.js    langues, niveaux et liens affichés
 db/init.sql             schéma complet
@@ -73,7 +74,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F05-apprendre-cette-page | `db/`, `api/`, `extension/` | `POST /pages` |
 | F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
-| F08-test-de-vocabulaire | `api/`, `extension/` | À décider |
+| F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
 
 ## Flux principaux
 
@@ -104,6 +105,12 @@ db/demo/                violations de contraintes et échec de transaction
 3. Claude reçoit le niveau, le texte et les mots inconnus (ni connus, ni à apprendre). Le titre ne part pas.
 4. L'API calcule elle-même les deux pourcentages avec la règle unique (`linguistique.part_connue`).
 5. Le service worker range la réponse dans `chrome.storage.session` et ouvre `lecture/lecture.html` à côté de l'article. La page d'origine n'est jamais modifiée.
+
+### Test de vocabulaire (F08)
+
+1. Dans les options, « Faire le test de vocabulaire » demande `GET /tests-vocabulaire/{langue}` : 36 mots dans l'ordre alphabétique.
+2. « Voir mon niveau » envoie les mots cochés à `POST /tests-vocabulaire/{langue}`. L'API calcule le niveau proposé et n'écrit rien.
+3. « Choisir » enregistre ce niveau par le `PUT /niveaux/{langue}` de F01. « Garder mon niveau » ou « Annuler » ne change rien.
 
 ## Mot connu : la règle unique
 
