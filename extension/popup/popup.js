@@ -82,6 +82,24 @@ async function apprendrePage() {
   $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
 }
 
+async function lireAMonNiveau() {
+  const [onglet] = await chrome.tabs.query({ active: true, currentWindow: true });
+  $("a-mon-niveau").disabled = true;
+  $("reessayer").hidden = true;
+  $("message").textContent = "";
+  $("etat").textContent = "Réécriture en cours…";
+  const resultat = await chrome.runtime.sendMessage({ action: "aMonNiveau", onglet: onglet.id });
+  $("a-mon-niveau").disabled = false;
+  $("etat").textContent = "";
+  if (resultat.ok) return; // La vue de lecture s'est ouverte dans un nouvel onglet.
+  if (resultat.code === 401) return actualiser();
+  $("message").textContent = resultat.detail;
+  aReessayer = lireAMonNiveau;
+  $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
+}
+
+$("a-mon-niveau").addEventListener("click", lireAMonNiveau);
+
 let aReviser = []; // Mots du jour restants, le premier est sur la carte.
 
 async function chargerRevisions() {

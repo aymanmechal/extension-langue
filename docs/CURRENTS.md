@@ -1,6 +1,6 @@
 # État du projet
 
-Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée, à contrôler. F06 (réviser) est codée, à contrôler. F07 et F08 n'ont ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
+Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée, à contrôler. F06 (réviser) et F07 (à mon niveau) sont codées, à contrôler. F08 n'a ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
 
 ## Reprise
 
@@ -10,6 +10,8 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - Environnement constaté le 2026-12-16 : WSL 2, Docker 28.2.2, Docker Compose 2.40.3. Dépôt Git local créé l'après-midi. Chrome est installé côté Windows.
 
 ### Décisions
+
+- 2026-12-16 : F07, réécriture limitée à 5 000 caractères (refus clair au-delà, jamais de coupe), pourcentages comptés sur chaque occurrence de mot, vue de lecture dans un onglet de l'extension plutôt que dans la page. Raison : Chrome coupe une demande après 30 secondes ; un onglet séparé laisse la page d'origine intacte. Prise par l'agent, à relire par le propriétaire.
 
 - 2026-12-16 : F06, fiche validée et interface du popup choisie (compteur, bouton « Réviser », carte, « Voir la réponse »). `GET /revisions` mélange les deux langues, les plus en retard d'abord ; un mot pas encore dû peut être révisé. Après « Je ne savais pas », l'étape 0 revient le lendemain (intervalles 1, 1, 3, 7, 14, 30 jours pour les étapes 0 à 5). Raison : fiche suivie au plus simple. Prise par l'agent, à relire par le propriétaire.
 - 2026-12-16 : sans Docker, chaque agent lance les tests sur sa propre base `*_test` du PostgreSQL local : deux suites sur la même base se vident mutuellement leurs comptes. Prise par l'agent, à relire par le propriétaire.

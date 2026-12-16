@@ -37,10 +37,10 @@ Lecture seule. La réécriture n'est pas conservée.
 
 ## Critères d'acceptation
 
-- [ ] CA1 : Étant donné un article, alors Claude reçoit le niveau et les mots inconnus, sans les mots à apprendre.
-- [ ] CA2 : Étant donné une réponse de Claude fixe, alors les deux pourcentages correspondent au calcul de l'API.
-- [ ] CA3 : Étant donné une réécriture affichée, quand je la ferme, alors la page d'origine est intacte.
-- [ ] CA4 : Étant donné une réponse de Claude coupée ou refusée, alors je reçois 502 et aucun texte partiel n'est affiché.
+- [x] CA1 : Étant donné un article, alors Claude reçoit le niveau et les mots inconnus, sans les mots à apprendre.
+- [x] CA2 : Étant donné une réponse de Claude fixe, alors les deux pourcentages correspondent au calcul de l'API.
+- [x] CA3 : Étant donné une réécriture affichée, quand je la ferme, alors la page d'origine est intacte.
+- [x] CA4 : Étant donné une réponse de Claude coupée ou refusée, alors je reçois 502 et aucun texte partiel n'est affiché.
 
 ## Cas d'erreur
 
@@ -58,11 +58,18 @@ Lecture seule. La réécriture n'est pas conservée.
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `api/app/routes/reecritures.py` | `POST /reecritures` : longueur, niveau, mots inconnus, pourcentages |
+| `api/app/linguistique.py` | `part_connue` : pourcentage de mots connus d'un texte |
+| `api/app/ia.py` | `reecrire` : demande à Claude, réponse `{"paragraphes": [...]}` |
+| `api/app/main.py` | branche la route |
+| `extension/fond/service-worker.js` | action `aMonNiveau` : lit la page, appelle l'API, ouvre la vue de lecture |
+| `extension/popup/popup.html`, `popup.js` | bouton « À mon niveau » et messages d'erreur |
+| `extension/lecture/lecture.html`, `lecture.js` | vue de lecture : titre, pourcentages, avertissement IA, retour |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f07_a_mon_niveau.py` (API), `api/tests/test_f07_lecture.py` (popup et vue de lecture dans Chromium)
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : longueur maximale et interface choisies, fiche validée par délégation du propriétaire absent, à relire.
+- 2026-12-16 : codée, à contrôler. Deux erreurs de mes tests navigateur corrigées avant tout contrôle : un pourcentage attendu mal calculé (88 au lieu de 90) et une attente de fermeture d'onglet qui manquait l'évènement.

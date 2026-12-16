@@ -42,8 +42,9 @@ async function ouvrirSession(route, { email, motDePasse }) {
   return { ok: true };
 }
 
-async function apprendrePage({ onglet }) {
-  const illisible = (detail) => ({ ok: false, code: 422, detail });
+// Le texte de l'article de l'onglet, ou une erreur à afficher.
+async function lirePage(onglet) {
+  const illisible = (detail) => ({ erreur: { ok: false, code: 422, detail } });
   let page;
   try {
     page = await chrome.tabs.sendMessage(onglet, { action: "lirePage" });
@@ -52,6 +53,24 @@ async function apprendrePage({ onglet }) {
   }
   if (!page.langue) return illisible("Cette page n'est ni en anglais ni en espagnol.");
   if (!page.texte) return illisible("Cette page ne contient pas de texte à lire.");
+  return { page };
+}
+
+async function aMonNiveau({ onglet }) {
+  const { page, erreur } = await lirePage(onglet);
+  if (erreur) return erreur;
+  const { langue, titre, texte } = page;
+  const resultat = await appeler("POST", "/reecritures", { langue, titre, texte });
+  if (!resultat.ok) return resultat;
+  // Réservé aux pages de l'extension : une page web ne peut pas le lire.
+  await chrome.storage.session.set({ lecture: { ...resultat.donnees, langue, titre, onglet } });
+  await chrome.tabs.create({ url: chrome.runtime.getURL("lecture/lecture.html") });
+  return { ok: true };
+}
+
+async function apprendrePage({ onglet }) {
+  const { page, erreur } = await lirePage(onglet);
+  if (erreur) return erreur;
 
   const resultat = await appeler("POST", "/pages", page);
   // L'onglet a pu être fermé entre-temps.
@@ -61,6 +80,7 @@ async function apprendrePage({ onglet }) {
 
 const actions = {
   apprendrePage,
+  aMonNiveau,
   inscription: (message) => ouvrirSession("/inscription", message),
   connexion: (message) => ouvrirSession("/connexion", message),
   async deconnexion() {

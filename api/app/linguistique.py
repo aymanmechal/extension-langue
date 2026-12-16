@@ -71,3 +71,12 @@ def _couper(phrase: str, mot: str, longueur: int = 500) -> str:
     """Garde au plus `longueur` caractères, autour du mot."""
     debut = max(0, min(phrase.find(mot) - longueur // 2, len(phrase) - longueur))
     return phrase[debut : debut + longueur]
+
+
+def part_connue(texte: str, langue: Langue, niveau: str, statuts: dict[str, str]) -> int | None:
+    """Pourcentage arrondi des mots du texte qui sont connus. Chaque occurrence compte."""
+    lemmes = [lemme(mot, langue) for mot in mots(texte)]
+    if not lemmes:
+        return None
+    connus = sum(est_connu(m, langue, niveau, statuts.get(m)) for m in lemmes)
+    return round(100 * connus / len(lemmes))
