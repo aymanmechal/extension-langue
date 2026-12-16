@@ -86,6 +86,7 @@ async function apprendrePage() {
   $("etat").textContent = resumer(resultat.donnees);
   $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
   $("ajoutes").hidden = !ajoutes.length;
+  await chargerRevisions(); // Les mots ajoutés sont à réviser dès aujourd'hui.
 }
 
 async function reecrire() {
@@ -102,6 +103,7 @@ async function chargerRevisions() {
   aReviser = resultat.ok ? resultat.donnees : [];
   $("carte").hidden = true;
   afficherRevisions();
+  if (!resultat.ok && resultat.code !== 401) $("a-reviser").textContent = resultat.detail;
 }
 
 function afficherRevisions() {
@@ -138,7 +140,8 @@ async function repondre(reussie) {
   if (!resultat.ok) {
     if (resultat.code === 401) return actualiser();
     $("message").textContent = resultat.detail;
-    return;
+    // Un mot retiré entre-temps (404) ne doit pas bloquer la carte : on passe au suivant.
+    if (resultat.code !== 404) return;
   }
   aReviser.shift();
   if (aReviser.length) montrerCarte();
