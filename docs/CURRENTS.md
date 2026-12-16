@@ -1,6 +1,6 @@
 # État du projet
 
-Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page), F06 (réviser), F07 (à mon niveau) et F08 (test de vocabulaire) sont codées, à contrôler. Le test de F07 qui semblait faux est corrigé (voir Imprévus). Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
+Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) et F06 (réviser) sont closes. F07 (à mon niveau) et F08 (test de vocabulaire) sont codées, à contrôler. Le test de F07 qui semblait faux est corrigé (voir Imprévus). Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
 
 ## Reprise
 
@@ -35,6 +35,8 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 - 2026-12-16 : logo AyTrad **proposé**, pas adopté : le A commun et une bulle de dialogue corail au cœur (traduire dans la phrase). Fichiers dans `extension/icones/`. La DA exige qu'Ayman valide l'élément corail. Prise par l'agent, à relire par le propriétaire.
 
 ### Imprévus
+
+- 2026-12-17 : contrôle indépendant de F05 et F06 : OK pour les deux. Remarques mineures corrigées dans `popup.js` : le compteur de révisions se met à jour après « Apprendre cette page », une erreur de `GET /revisions` s'affiche, et un mot retiré entre-temps (404) ne bloque plus la carte. Précision dans `docs/donnees.md`.
 
 - 2026-12-16 : `test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article` (F07) semble faux, donc non modifié. Il attend « 88 % » alors que « b » de la balise `<b>` affichée en clair compte comme un mot connu (90 %), et il attend la fermeture de l'onglet après qu'elle a eu lieu. Avec « 90 % » et `expect_event("close")` autour du clic, il passe (essai sur une copie). Corrigé le 2026-12-17, après la demande du propriétaire de finir l'extension (prise par l'agent pour un accord, à confirmer). Détail dans la fiche F07.
 
