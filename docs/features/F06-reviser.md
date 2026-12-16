@@ -32,11 +32,11 @@ Popup : sous « Apprendre cette page », une ligne « N mots à réviser » et u
 
 ## Critères d'acceptation
 
-- [ ] CA1 : Étant donné un mot dû aujourd'hui et un mot dû demain, alors seul le premier est proposé.
-- [ ] CA2 : Étant donné un mot à l'étape 1, quand je savais, alors il passe à l'étape 2 et revient dans 3 jours.
-- [ ] CA3 : Étant donné un mot à l'étape 4, quand je ne savais pas, alors il passe à l'étape 0 et revient demain.
-- [ ] CA4 : Étant donné une erreur après l'écriture de la révision, alors ni l'historique ni la date ne changent.
-- [ ] CA5 : Étant donné le mot d'un autre utilisateur, quand je le révise, alors je reçois 404.
+- [x] CA1 : Étant donné un mot dû aujourd'hui et un mot dû demain, alors seul le premier est proposé.
+- [x] CA2 : Étant donné un mot à l'étape 1, quand je savais, alors il passe à l'étape 2 et revient dans 3 jours.
+- [x] CA3 : Étant donné un mot à l'étape 4, quand je ne savais pas, alors il passe à l'étape 0 et revient demain.
+- [x] CA4 : Étant donné une erreur après l'écriture de la révision, alors ni l'historique ni la date ne changent.
+- [x] CA5 : Étant donné le mot d'un autre utilisateur, quand je le révise, alors je reçois 404.
 
 ## Cas d'erreur
 
@@ -53,11 +53,17 @@ Popup : sous « Apprendre cette page », une ligne « N mots à réviser » et u
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `db/init.sql` | table `revisions`, contrainte `revisions_mot_utilisateur_fk` |
+| `api/app/depots/revisions.py` | SQL : mots du jour, écriture de la révision puis de la prochaine date |
+| `api/app/routes/revisions.py` | `GET /revisions` et `POST /revisions`, une transaction |
+| `api/app/main.py` | branche la route |
+| `extension/fond/service-worker.js` | actions `revisions` et `reviser` |
+| `extension/popup/popup.html`, `popup.js` | compteur, carte de révision, réponses |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f06_reviser.py` (API et base), `api/tests/test_f06_popup.py` (popup dans Chromium)
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : interface précisée et fiche validée par délégation du propriétaire absent, à relire.
+- 2026-12-16 : codée, à contrôler.

@@ -35,6 +35,7 @@ async function actualiser() {
   aReessayer = actualiser;
   if (!resultat.ok) return;
 
+  await chargerRevisions();
   $("niveaux").replaceChildren(
     ...Object.entries(LANGUES).flatMap(([code, { nom }]) =>
       ligne(nom, resultat.donnees[code] ?? "À choisir"),
@@ -80,6 +81,66 @@ async function apprendrePage() {
   aReessayer = apprendrePage;
   $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
 }
+
+let aReviser = []; // Mots du jour restants, le premier est sur la carte.
+
+async function chargerRevisions() {
+  const resultat = await chrome.runtime.sendMessage({ action: "revisions" });
+  aReviser = resultat.ok ? resultat.donnees : [];
+  $("carte").hidden = true;
+  afficherRevisions();
+}
+
+function afficherRevisions() {
+  const n = aReviser.length;
+  $("a-reviser").textContent = n
+    ? `${n} mot${n > 1 ? "s" : ""} à réviser`
+    : "Aucun mot à réviser aujourd'hui.";
+  $("reviser").hidden = !n || !$("carte").hidden;
+  if (!n) $("carte").hidden = true;
+}
+
+function montrerCarte() {
+  const [mot] = aReviser;
+  $("carte-mot").textContent = mot.lemme;
+  $("carte-mot").lang = mot.langue;
+  $("carte-phrase").textContent = mot.phrase ?? "";
+  // La réponse n'est écrite qu'à la demande.
+  $("carte-traduction").textContent = "";
+  $("carte-traduction").hidden = true;
+  $("reponses").hidden = true;
+  $("montrer").hidden = false;
+  $("carte").hidden = false;
+  afficherRevisions();
+}
+
+async function repondre(reussie) {
+  $("savais").disabled = $("savais-pas").disabled = true;
+  const resultat = await chrome.runtime.sendMessage({
+    action: "reviser",
+    motId: aReviser[0].mot_id,
+    reussie,
+  });
+  $("savais").disabled = $("savais-pas").disabled = false;
+  if (!resultat.ok) {
+    if (resultat.code === 401) return actualiser();
+    $("message").textContent = resultat.detail;
+    return;
+  }
+  aReviser.shift();
+  if (aReviser.length) montrerCarte();
+  else afficherRevisions();
+}
+
+$("reviser").addEventListener("click", montrerCarte);
+$("montrer").addEventListener("click", () => {
+  $("montrer").hidden = true;
+  $("carte-traduction").textContent = aReviser[0].traduction;
+  $("carte-traduction").hidden = false;
+  $("reponses").hidden = false;
+});
+$("savais").addEventListener("click", () => repondre(true));
+$("savais-pas").addEventListener("click", () => repondre(false));
 
 $("acces").addEventListener("submit", async (evenement) => {
   evenement.preventDefault();

@@ -88,3 +88,16 @@ CREATE TABLE mots_utilisateur (
     CONSTRAINT mots_utilisateur_revision_si_a_apprendre
         CHECK ((statut = 'a_apprendre') = (prochaine_revision IS NOT NULL))
 );
+
+-- F06 : historique des révisions
+
+CREATE TABLE revisions (
+    id             bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT revisions_pk PRIMARY KEY,
+    utilisateur_id bigint NOT NULL,
+    mot_id         bigint NOT NULL,
+    reussie        boolean NOT NULL,
+    faite_le       timestamptz NOT NULL DEFAULT now(),
+    -- On ne révise qu'un mot qu'on a soi-même enregistré.
+    CONSTRAINT revisions_mot_utilisateur_fk FOREIGN KEY (utilisateur_id, mot_id)
+        REFERENCES mots_utilisateur (utilisateur_id, mot_id) ON DELETE CASCADE
+);

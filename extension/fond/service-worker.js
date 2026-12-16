@@ -78,6 +78,8 @@ const actions = {
     const { jeton } = await chrome.storage.local.get("jeton");
     return jeton ? appeler("POST", "/analyses", { langue, formes }) : { ok: false, code: 401 };
   },
+  revisions: () => appeler("GET", "/revisions"),
+  reviser: ({ motId, reussie }) => appeler("POST", "/revisions", { mot_id: motId, reussie }),
   enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
 };

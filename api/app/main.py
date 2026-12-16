@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from psycopg import DataError
 
 from app import ia
-from app.routes import analyses, comptes, mots, niveaux, pages, traductions
+from app.routes import analyses, comptes, mots, niveaux, pages, revisions, traductions
 
 journal = logging.getLogger(__name__)
 
@@ -18,6 +18,7 @@ app.include_router(comptes.router)
 app.include_router(mots.router)
 app.include_router(niveaux.router)
 app.include_router(pages.router)
+app.include_router(revisions.router)
 app.include_router(traductions.router)
 
 MESSAGES = {

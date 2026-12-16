@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F05 sont codées.
+Ce document décrit la structure **prévue**. F01 à F06 sont codées.
 
 ## Vue d'ensemble
 
@@ -90,6 +90,11 @@ db/demo/                violations de contraintes et échec de transaction
 3. Elle demande les traductions à Claude en un appel, **avant** d'ouvrir la transaction.
 4. Dans une seule transaction, elle écrit la page, les mots et leurs liens avec l'utilisateur.
 5. Une erreur annule tout.
+
+### Réviser (F06)
+
+1. Le popup demande `GET /revisions` : les mots `a_apprendre` dont la date est passée.
+2. Chaque réponse appelle `POST /revisions`. Dans une transaction, l'API écrit la ligne de `revisions`, puis l'étape et la prochaine date (1, 3, 7, 14 ou 30 jours ; le lendemain après un échec).
 
 ## Mot connu : la règle unique
 
