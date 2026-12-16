@@ -14,11 +14,17 @@ from app.linguistique import Langue
 MODELE = "claude-opus-5-5"
 NOMS_DES_LANGUES: dict[Langue, str] = {"en": "anglais", "es": "espagnol"}
 
+MESSAGE_CLE_MANQUANTE = "Traduction indisponible : clé Claude manquante dans .env."
+
 journal = logging.getLogger(__name__)
 
 
 class ClaudeIndisponible(Exception):
     """Claude n'a pas pu être joint, ou refuse de nous servir."""
+
+
+class CleManquante(ClaudeIndisponible):
+    """Aucune clé dans .env : le reste de l'application fonctionne sans Claude."""
 
 
 class ReponseInutilisable(Exception):
@@ -58,7 +64,7 @@ class ListeTraduite(BaseModel):
 def _client() -> anthropic.Anthropic:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         journal.error("ANTHROPIC_API_KEY est vide : remplir le fichier .env")
-        raise ClaudeIndisponible
+        raise CleManquante
     return anthropic.Anthropic(timeout=20, max_retries=1)
 
 

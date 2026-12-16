@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StringConstraints
 
 from app import ia, linguistique
@@ -27,15 +28,24 @@ class Reponse(BaseModel):
     statut: str | None
 
 
-@router.post("/traductions")
-def traduire(demande: Demande, utilisateur_id: Utilisateur) -> Reponse:
+@router.post("/traductions", response_model=Reponse)
+def traduire(demande: Demande, utilisateur_id: Utilisateur) -> Reponse | JSONResponse:
     if demande.mot not in linguistique.mots(demande.phrase):
         raise HTTPException(422, "Ce mot n'apparaît pas dans la phrase.")
-    resultat = ia.traduire(demande.langue, demande.mot, demande.phrase)
+    try:
+        resultat = ia.traduire(demande.langue, demande.mot, demande.phrase)
+    except ia.CleManquante:
+        resultat = None
     lemme = linguistique.lemme(demande.mot, demande.langue)
     # Après la réponse de Claude : aucune transaction ne reste ouverte pendant l'appel.
     with transaction() as bd:
-        statut = mots.statut(bd, utilisateur_id, demande.langue, lemme)
+        statut, enregistree = mots.trouver(bd, utilisateur_id, demande.langue, lemme)
+    if resultat is None:
+        # Sans Claude, la bulle montre ce que l'utilisateur a déjà, ou lui laisse traduire.
+        sans_cle = {"lemme": lemme, "statut": statut, "traduction": enregistree}
+        return JSONResponse(
+            {"detail": ia.MESSAGE_CLE_MANQUANTE, "sans_cle": sans_cle}, status_code=503
+        )
     return Reponse(
         mot=demande.mot,
         lemme=lemme,

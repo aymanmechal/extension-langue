@@ -82,3 +82,4 @@ L'utilisateur garde un mot à apprendre avec sa phrase, ou indique qu'il le conn
 - 2026-12-16 : refaire la même action ne change rien, pas même la traduction ou la phrase. Changer de statut remet l'étape à 0.
 - 2026-12-16 : contrôle indépendant « OK avec réserves ». Corrigé ensuite avec un test : un script de la page pouvait traduire et enregistrer un mot. Fonctionnalité close.
 - 2026-12-16 : limites connues. La page peut lire le contenu de la bulle (shadow DOM ouvert). La bulle est en fin de page pour la touche Tab. « don't » a pour forme de base « do ». Supprimer un mot laisse sa ligne dans `mots`, partagée et sans donnée personnelle.
+- 2026-12-16 : clé Claude facultative, à la demande du propriétaire. Sans clé, la bulle propose un champ « Ta traduction », car un mot à apprendre doit en avoir une.

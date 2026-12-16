@@ -13,7 +13,7 @@ Chaque utilisateur a un compte et ne voit que ses mots.
 
 - Docker avec Docker Compose 2
 - Chrome 123 ou plus récent
-- Une clé API Claude avec du crédit, pour traduire ([console.anthropic.com](https://console.anthropic.com/)). Le reste fonctionne sans clé.
+- Facultatif : une clé API Claude avec du crédit, pour les traductions ([console.anthropic.com](https://console.anthropic.com/))
 
 ## Configurer
 
@@ -26,7 +26,13 @@ Puis remplir `.env`, qui n'est jamais commité :
 | Variable | Valeur |
 |---|---|
 | `POSTGRES_PASSWORD` | Mot de passe de la base locale, au choix. Lettres et chiffres seulement |
-| `ANTHROPIC_API_KEY` | Clé API Claude |
+| `ANTHROPIC_API_KEY` | Clé API Claude. Peut rester vide |
+
+### Sans clé Claude
+
+L'extension affiche « clé Claude manquante dans .env » à la place de la traduction. Les comptes, l'enregistrement et le surlignage fonctionnent : la bulle propose un champ pour écrire sa propre traduction, ou le bouton « Je connais ». « Apprendre cette page » a besoin de la clé.
+
+Après avoir ajouté la clé, relancer `docker compose up -d`.
 
 ## Lancer
 

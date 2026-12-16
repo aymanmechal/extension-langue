@@ -31,6 +31,7 @@ async function appeler(methode, route, corps) {
     code: reponse.status,
     detail: donnees.detail ?? "Une erreur est survenue.",
     champs: donnees.champs ?? {},
+    sansCle: donnees.sans_cle, // Présent si l'API n'a pas de clé Claude.
   };
 }
 

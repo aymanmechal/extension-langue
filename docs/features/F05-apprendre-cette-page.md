@@ -92,3 +92,4 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 - 2026-12-16 : limite connue, acceptée par le propriétaire. Les noms propres écartés ne sont pas mémorisés : un nouveau clic les renvoie à Claude, et ils prennent des places parmi les 30.
 - 2026-12-16 : Claude a 28 secondes pour répondre, sans second essai, car Chrome peut couper une demande du service worker après 30 secondes. « Réessayer » relance.
 - 2026-12-16 : les mots d'une seule lettre sont ignorés. Si tous les mots sont des noms propres, aucune page n'est écrite.
+- 2026-12-16 : clé Claude facultative, à la demande du propriétaire. Sans clé, « Apprendre cette page » affiche que la clé manque et n'écrit rien.

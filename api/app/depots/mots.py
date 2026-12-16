@@ -83,13 +83,16 @@ def lister(bd: Connection, utilisateur_id: int, langue: str) -> list[dict]:
     )
 
 
-def statut(bd: Connection, utilisateur_id: int, langue: str, lemme: str) -> str | None:
+def trouver(
+    bd: Connection, utilisateur_id: int, langue: str, lemme: str
+) -> tuple[str | None, str | None]:
+    """Statut et traduction enregistrés par l'utilisateur, ou deux fois None."""
     ligne = bd.execute(
-        "SELECT u.statut FROM mots_utilisateur u JOIN mots m ON m.id = u.mot_id"
+        "SELECT u.statut, u.traduction FROM mots_utilisateur u JOIN mots m ON m.id = u.mot_id"
         " WHERE u.utilisateur_id = %s AND m.langue = %s AND m.lemme = %s",
         (utilisateur_id, langue, lemme),
     ).fetchone()
-    return ligne[0] if ligne else None
+    return ligne or (None, None)
 
 
 def supprimer(bd: Connection, utilisateur_id: int, mot_id: int) -> bool:

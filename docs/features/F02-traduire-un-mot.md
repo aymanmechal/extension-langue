@@ -92,3 +92,4 @@ Aucune écriture.
 - 2026-12-16 : quatrième contrôle « OK avec réserves ». Corrigé ensuite avec un test : une zone rendue modifiable par `-webkit-user-modify` était lue.
 - 2026-12-16 : limites connues. Sans attribut `lang`, la détection de la langue, faite dans Chrome, lit aussi les éditeurs : un long brouillon en français peut empêcher la bulle. Un éditeur qui recopie la saisie dans du texte ordinaire ne peut pas être reconnu.
 - 2026-12-16 : `test_f02_phrase.py` validé par le propriétaire, qui accepte l'absence d'historique Git. Fonctionnalité close.
+- 2026-12-16 : clé Claude facultative, à la demande du propriétaire. Sans clé, `POST /traductions` répond 503 avec un message clair et `sans_cle` : forme de base, statut et traduction déjà enregistrés. Tests : `api/tests/test_sans_cle_claude.py`.

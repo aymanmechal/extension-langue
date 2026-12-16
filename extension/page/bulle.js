@@ -11,10 +11,12 @@ STYLE_BULLE.replaceSync(`
   p { margin: 0; overflow-wrap: anywhere; }
   .traduction { font-size: 1.15rem; font-weight: 600; }
   .discret { margin-top: 2px; color: light-dark(#5d636d, #a9adb5); font-size: 0.87rem; }
+  input { display: block; box-sizing: border-box; width: 100%; margin-top: 10px; padding: 7px 9px; border: 1px solid light-dark(#cfccc3, #4a4e55);
+    border-radius: 6px; background: transparent; color: inherit; font: inherit; }
   button { margin: 10px 8px 0 0; padding: 6px 12px; border: 1px solid light-dark(#17624f, #7fd1b9); border-radius: 6px;
     background: none; color: light-dark(#17624f, #7fd1b9); font: inherit; cursor: pointer; }
   button:disabled { opacity: 0.5; cursor: default; }
-  button:focus-visible { outline: 2px solid light-dark(#17624f, #7fd1b9); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible { outline: 2px solid light-dark(#17624f, #7fd1b9); outline-offset: 2px; }
 `);
 
 const STATUTS = { a_apprendre: "À apprendre", connu: "Connu" };
@@ -80,31 +82,56 @@ async function envoyer(message) {
   }
 }
 
+// Champ pour traduire soi-même, quand l'API n'a pas de clé Claude.
+function champTraduction(valeur, valider) {
+  const champ = document.createElement("input");
+  champ.value = valeur;
+  champ.maxLength = 500; // Limite de l'API.
+  champ.placeholder = "Ta traduction";
+  champ.setAttribute("aria-label", "Ta traduction");
+  champ.addEventListener("keydown", (evenement) => {
+    evenement.stopPropagation(); // Sinon le site prendrait les lettres pour des raccourcis.
+    if (evenement.key === "Enter" && evenement.isTrusted && !evenement.isComposing) valider();
+  });
+  return champ;
+}
+
 // Traduction, statut du mot et boutons pour le changer. `erreur` explique un échec.
 function afficherMot(cible, demande, mot, erreur = "") {
+  const choisir = (statut) => {
+    const traduction = mot.traduction || champ.value.trim();
+    if (statut === "a_apprendre" && !traduction) return champ.focus();
+    for (const b of boutons) b.disabled = true;
+    enregistrer(cible, demande, { ...mot, saisie: champ?.value }, statut, traduction);
+  };
   const boutons = [
-    bouton("Apprendre", () => enregistrer(cible, demande, mot, "a_apprendre", boutons)),
-    bouton("Je connais", () => enregistrer(cible, demande, mot, "connu", boutons)),
+    bouton("Apprendre", () => choisir("a_apprendre")),
+    bouton("Je connais", () => choisir("connu")),
   ];
+  const valider = () => {
+    if (!boutons[0].disabled) choisir("a_apprendre");
+  };
+  const champ = mot.traduction ? null : champTraduction(mot.saisie ?? "", valider);
+
   const elements = [
-    paragraphe(mot.traduction, "traduction"),
-    paragraphe(`${mot.lemme}, ${mot.nature}`, "discret"),
+    ...(champ ? [] : [paragraphe(mot.traduction, "traduction")]),
+    paragraphe([mot.lemme, mot.nature].filter(Boolean).join(", "), "discret"),
   ];
   if (mot.statut) elements.push(paragraphe(STATUTS[mot.statut]));
+  if (mot.avis) elements.push(paragraphe(mot.avis, "discret"));
+  if (champ) elements.push(champ);
   if (erreur) elements.push(paragraphe(erreur));
   remplirBulle(cible, ...elements, ...boutons);
   return boutons;
 }
 
-async function enregistrer(cible, demande, mot, statut, boutons) {
-  for (const b of boutons) b.disabled = true;
-  const { traduction } = mot;
+async function enregistrer(cible, demande, mot, statut, traduction) {
   const resultat = await envoyer({ action: "enregistrer", ...demande, statut, traduction });
   if (resultat.ok) actualiserSurlignage();
   if (bulle !== cible) return;
 
   const nouveaux = resultat.ok
-    ? afficherMot(cible, demande, { ...mot, statut })
+    ? afficherMot(cible, demande, { ...mot, statut, traduction })
     : afficherMot(cible, demande, mot, `Le mot n'est pas enregistré. ${resultat.detail}`);
   // Le bouton cliqué a été remplacé : redonner le focus, pour continuer au clavier.
   nouveaux[statut === "connu" ? 1 : 0].focus();
@@ -117,6 +144,8 @@ async function traduire(cible, demande) {
 
   if (resultat.ok) {
     afficherMot(cible, demande, resultat.donnees);
+  } else if (resultat.sansCle) {
+    afficherMot(cible, demande, { ...resultat.sansCle, avis: resultat.detail });
   } else if (resultat.code === 401) {
     remplirBulle(cible, paragraphe("Connecte-toi en cliquant sur l'icône de l'extension."));
   } else if (resultat.code === 422) {
