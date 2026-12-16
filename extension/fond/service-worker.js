@@ -55,6 +55,10 @@ const actions = {
   },
   choisirNiveau: ({ langue, niveau }) => appeler("PUT", `/niveaux/${langue}`, { niveau }),
   traduire: ({ langue, mot, phrase }) => appeler("POST", "/traductions", { langue, mot, phrase }),
+  async analyser({ langue, formes }) {
+    const { jeton } = await chrome.storage.local.get("jeton");
+    return jeton ? appeler("POST", "/analyses", { langue, formes }) : { ok: false, code: 401 };
+  },
   enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
 };

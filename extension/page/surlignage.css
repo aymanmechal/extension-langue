@@ -1,0 +1,5 @@
+/* Les deux couleurs sont fixées, pour rester lisibles sur un site clair ou sombre. */
+::highlight(mots-a-apprendre) {
+  background-color: #ffe28a;
+  color: #22252a;
+}

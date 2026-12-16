@@ -62,11 +62,21 @@ Lecture seule de `mots` et `mots_utilisateur`.
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `api/app/routes/analyses.py` | `POST /analyses` |
+| `api/app/depots/mots.py` | Lit les mots à apprendre |
+| `api/app/main.py` | Déclare la route, message du champ `formes` |
+| `extension/manifest.json` | Déclare le script et le style du surlignage |
+| `extension/fond/service-worker.js` | Action `analyser` |
+| `extension/page/surlignage.js` | Lecture du texte, demandes groupées, surlignage |
+| `extension/page/surlignage.css` | Couleurs |
+| `extension/page/bulle.js` | Relance le surlignage après un enregistrement |
 
-**Tests :** `api/tests/test_f04_surligner.py`, à valider par le propriétaire avant le code
+**Tests :** `api/tests/test_f04_surligner.py`
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : fiche validée par le propriétaire.
+- 2026-12-16 : tests validés par le propriétaire, avant le code.
+- 2026-12-16 : après un échec (API éteinte, non connecté), l'extension ne redemande rien jusqu'au rechargement de la page ou à l'enregistrement d'un mot, pour ne pas appeler l'API sans arrêt.
+- 2026-12-16 : limite connue, un mot enregistré dans un onglet n'est surligné dans les autres qu'après rechargement.

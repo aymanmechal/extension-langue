@@ -1,6 +1,6 @@
 # Extension
 
-Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affiche ce que renvoie l'API. Aucune règle métier ici. F01 à F03 sont codées. Le surlignage arrive avec F04.
+Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affiche ce que renvoie l'API. Aucune règle métier ici. F01 à F04 sont codées.
 
 ## Structure
 

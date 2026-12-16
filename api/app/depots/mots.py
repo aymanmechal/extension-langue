@@ -79,3 +79,12 @@ def supprimer(bd: Connection, utilisateur_id: int, mot_id: int) -> bool:
         (utilisateur_id, mot_id),
     )
     return resultat.rowcount == 1
+
+
+def lemmes_a_apprendre(bd: Connection, utilisateur_id: int, langue: str) -> set[str]:
+    lignes = bd.execute(
+        "SELECT m.lemme FROM mots_utilisateur u JOIN mots m ON m.id = u.mot_id"
+        " WHERE u.utilisateur_id = %s AND m.langue = %s AND u.statut = 'a_apprendre'",
+        (utilisateur_id, langue),
+    )
+    return {lemme for (lemme,) in lignes}

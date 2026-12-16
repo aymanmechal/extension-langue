@@ -69,9 +69,11 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 |---|---|
 | | |
 
-**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur), à valider par le propriétaire avant le code
+**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur)
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : fiche validée par le propriétaire.
+- 2026-12-16 : tests validés par le propriétaire, avant le code.
+- 2026-12-16 : limite connue, acceptée par le propriétaire. Les noms propres écartés ne sont pas mémorisés : un nouveau clic les renvoie à Claude, et ils prennent des places parmi les 30.

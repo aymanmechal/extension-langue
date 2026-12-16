@@ -8,11 +8,12 @@ from fastapi.responses import JSONResponse
 from psycopg import DataError
 
 from app import ia
-from app.routes import comptes, mots, niveaux, traductions
+from app.routes import analyses, comptes, mots, niveaux, traductions
 
 journal = logging.getLogger(__name__)
 
 app = FastAPI(title="API d'apprentissage des langues")
+app.include_router(analyses.router)
 app.include_router(comptes.router)
 app.include_router(mots.router)
 app.include_router(niveaux.router)
@@ -23,6 +24,7 @@ MESSAGES = {
     "mot_de_passe": "Le mot de passe doit faire de 10 à 128 caractères.",
     "niveau": "Le niveau doit être A1, A2, B1, B2 ou C1.",
     "langue": "Cette langue n'est pas gérée.",
+    "formes": "Il faut de 1 à 5 000 mots à analyser.",
     "mot": "Le mot doit faire de 1 à 60 caractères.",
     "statut": "Le statut doit être a_apprendre ou connu.",
     "traduction": "La traduction doit faire 500 caractères au plus.",

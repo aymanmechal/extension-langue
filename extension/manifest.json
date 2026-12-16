@@ -8,7 +8,11 @@
   "host_permissions": ["http://localhost:8000/*"],
   "background": { "service_worker": "fond/service-worker.js", "type": "module" },
   "content_scripts": [
-    { "matches": ["http://*/*", "https://*/*"], "js": ["page/texte.js", "page/bulle.js"] }
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["page/texte.js", "page/bulle.js", "page/surlignage.js"],
+      "css": ["page/surlignage.css"]
+    }
   ],
   "action": { "default_popup": "popup/popup.html" },
   "options_ui": { "page": "options/options.html", "open_in_tab": true }

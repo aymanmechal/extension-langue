@@ -100,6 +100,7 @@ async function enregistrer(cible, demande, mot, statut, boutons) {
   for (const b of boutons) b.disabled = true;
   const { traduction } = mot;
   const resultat = await envoyer({ action: "enregistrer", ...demande, statut, traduction });
+  if (resultat.ok) actualiserSurlignage();
   if (bulle !== cible) return;
 
   const nouveaux = resultat.ok
