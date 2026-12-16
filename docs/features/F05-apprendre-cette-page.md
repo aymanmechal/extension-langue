@@ -69,7 +69,7 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 |---|---|
 | | |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur), à valider par le propriétaire avant le code
 
 ## Journal
 

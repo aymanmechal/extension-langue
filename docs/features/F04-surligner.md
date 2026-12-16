@@ -64,7 +64,7 @@ Lecture seule de `mots` et `mots_utilisateur`.
 |---|---|
 | | |
 
-**Tests :** à écrire après validation de la fiche
+**Tests :** `api/tests/test_f04_surligner.py`, à valider par le propriétaire avant le code
 
 ## Journal
 
