@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "[Nom du projet]",
+  "name": "AyTrad",
   "version": "0.1.0",
   "description": "Progresser en anglais ou en espagnol en lisant le web.",
   "minimum_chrome_version": "123",
