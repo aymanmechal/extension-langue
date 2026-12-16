@@ -11,6 +11,8 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 
 ### Décisions
 
+- 2026-12-16 : sans clé Claude, les actions autres que la traduction d'un mot (« Apprendre cette page », « À mon niveau ») affichent « Claude indisponible : clé Claude manquante dans .env. ». Raison : « Traduction indisponible » ne correspondait pas à la réécriture. Prise par l'agent, à relire par le propriétaire.
+
 - 2026-12-16 : F08, liste de mots fixe calculée par l'API à partir des mêmes fréquences que la règle du mot connu (5 mots par tranche, 3 mots inventés). Tranche acquise à 4 mots sur 5 ; chaque mot inventé coché retire un niveau. Le test vit dans la page des options. Raison : interface la plus simple, sans liste à maintenir. Prise par l'agent, à relire par le propriétaire.
 
 - 2026-12-16 : F07, réécriture limitée à 5 000 caractères (refus clair au-delà, jamais de coupe), pourcentages comptés sur chaque occurrence de mot, vue de lecture dans un onglet de l'extension plutôt que dans la page. Raison : Chrome coupe une demande après 30 secondes ; un onglet séparé laisse la page d'origine intacte. Prise par l'agent, à relire par le propriétaire.

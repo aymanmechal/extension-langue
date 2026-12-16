@@ -56,12 +56,13 @@ L'utilisateur qui ignore son niveau l'obtient sans quitter l'extension. Les lien
 | `extension/fond/service-worker.js` | actions `testVocabulaire` et `estimerNiveau` |
 | `extension/options/options.js` | test sous chaque langue, proposition acceptée ou refusée |
 
-**Tests :** `api/tests/test_f08_test_de_vocabulaire.py` (API), `api/tests/test_f08_options.py` (options dans Chromium)
+**Tests :** `api/tests/test_f08_test_de_vocabulaire.py` (API), `api/tests/test_f08_options.py` (options dans Chromium), `api/tests/test_f08_regressions.py` (défauts du contrôle)
 
-**Limite connue :** les mots sont tirés des listes de fréquence sans tri manuel, d'où quelques noms propres (« beatles », « polonia »).
+**Limite connue :** les mots sont tirés des listes de fréquence sans tri manuel, d'où quelques noms propres (« beatles », « canadá ») et des graphies sans accent (« tambien »). Seules les formes de base présentes telles quelles dans la liste de fréquence sont gardées.
 
 ## Journal
 
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : interface choisie, la plus simple : liste fixe calculée par l'API à partir des fréquences déjà utilisées. Fiche validée par délégation du propriétaire absent, à relire.
 - 2026-12-16 : codée, à contrôler.
+- 2026-12-16 : contrôle KO, des formes de base inventées par simplemma (« jamar », « vivar ») empêchaient d'atteindre B1 en espagnol. Corrigé : seuls les mots présents dans la liste de fréquence sont gardés. Test de régression ajouté.

@@ -95,8 +95,11 @@ def _tranches(langue: Langue) -> dict[str, list[str]]:
     """Pour chaque niveau, des mots répartis dans sa tranche de fréquence. Toujours les mêmes."""
     debut, tranches = 0, {}
     lemmes = list(_rangs(langue))
+    # simplemma fabrique parfois une forme de base qui n'existe pas (« jamar ») : on ne garde
+    # que celles qui apparaissent telles quelles dans la liste de fréquence.
+    reels = set(top_n_list(langue, 30_000))
     for niveau, fin in MOTS_CONNUS.items():
-        candidats = [m for m in lemmes[debut:fin] if m.isalpha() and len(m) > 2]
+        candidats = [m for m in lemmes[debut:fin] if m.isalpha() and len(m) > 2 and m in reels]
         pas = len(candidats) // MOTS_PAR_TRANCHE
         tranches[niveau] = [candidats[i * pas + pas // 2] for i in range(MOTS_PAR_TRANCHE)]
         debut = fin

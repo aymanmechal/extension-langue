@@ -68,7 +68,9 @@ def valeur_refusee(_: Request, erreur: DataError) -> JSONResponse:
 
 @app.exception_handler(ia.CleManquante)
 def cle_manquante(_: Request, __: ia.CleManquante) -> JSONResponse:
-    return JSONResponse({"detail": ia.MESSAGE_CLE_MANQUANTE}, status_code=503)
+    return JSONResponse(
+        {"detail": "Claude indisponible : clé Claude manquante dans .env."}, status_code=503
+    )
 
 
 @app.exception_handler(ia.ClaudeIndisponible)
