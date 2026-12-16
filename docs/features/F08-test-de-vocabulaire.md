@@ -1,6 +1,6 @@
 # F08 : Test de vocabulaire intégré
 
-**Statut :** brouillon
+**Statut :** validée
 **Priorité :** P3
 **Dépend de :** F01
 
@@ -26,7 +26,10 @@ L'utilisateur qui ignore son niveau l'obtient sans quitter l'extension. Les lien
 
 ## Interface
 
-À décider.
+- `GET /tests-vocabulaire/{langue}` renvoie `{"mots": [...]}` : 5 mots par tranche de fréquence (A1 : rangs 0 à 499, A2 : 500 à 999, B1 : 1 000 à 1 999, B2 : 2 000 à 3 999, C1 : 4 000 à 7 999, les seuils de la règle du mot connu), plus 3 mots inventés, triés par ordre alphabétique. La liste est fixe : la même à chaque fois.
+- `POST /tests-vocabulaire/{langue}` reçoit `{"connus": [...]}` et renvoie `{"niveau": ...}`. Rien n'est écrit : accepter passe par `PUT /niveaux/{langue}` (F01).
+- Calcul : une tranche est acquise si au moins 4 de ses 5 mots sont cochés. Le niveau est la dernière tranche acquise sans trou depuis A1, ou A1 si aucune. Chaque mot inventé coché retire un niveau, sans descendre sous A1. Un mot hors du test est ignoré.
+- Options : sous chaque langue, un bouton « Faire le test », une case par mot, « Voir mon niveau », puis « Niveau estimé : B1 », avec « Choisir ce niveau » et « Garder mon niveau ».
 
 ## Critères d'acceptation
 
@@ -54,3 +57,4 @@ L'utilisateur qui ignore son niveau l'obtient sans quitter l'extension. Les lien
 ## Journal
 
 - 2026-12-16 : fiche créée.
+- 2026-12-16 : interface choisie, la plus simple : liste fixe calculée par l'API à partir des fréquences déjà utilisées. Fiche validée par délégation du propriétaire absent, à relire.
