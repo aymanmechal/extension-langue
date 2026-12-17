@@ -14,7 +14,7 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 
 ## Prochaines étapes
 
-Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider. Lot 3 : récapitulatif prêt dans [a-relire.md](a-relire.md), le reste attend le propriétaire.
+Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider. Lot 3 : récapitulatif prêt dans [a-relire.md](a-relire.md), le reste attend le propriétaire. Lot 4 : en cours (retrouver les deux remarques des contrôles F12 et F13). Lot 5 : fiches F15 (supprimer mon compte) et F16 (limite d'appels à Claude par jour) en brouillon, politique de confidentialité et textes du Store écrits, à relire.
 
 ## TODO
 
@@ -24,6 +24,7 @@ Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus hau
 - [ ] Propriétaire : remplacer la clé Claude, elle a circulé dans une conversation (PLAN, lot 1). L'ancienne n'est ni dans le dépôt ni dans l'historique Git (vérifié le 2026-12-18).
 - [ ] Propriétaire : créer la base Neon et le service Render, puis donner l'adresse HTTPS (PLAN, lot 2)
 - [ ] Propriétaire : valider la fiche F14 et répondre à ses deux questions (PLAN, lot 2)
+- [ ] Propriétaire : valider les fiches F15 et F16 (valeur de la limite), relire [confidentialite.md](confidentialite.md) et [chrome-web-store.md](chrome-web-store.md) (PLAN, lot 5)
 - [ ] Propriétaire : répondre au récapitulatif [a-relire.md](a-relire.md) : tests F06 à F09 validés par délégation, décisions « à relire », deux précisions de la fiche F09 (PLAN, lot 3)
 - [ ] Propriétaire : renommer le dossier local `AyTrad` (bloqué le 2026-12-18, dossier ouvert dans Claake Code)
 

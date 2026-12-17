@@ -42,6 +42,7 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 |---|---|---|---|
 | F01 Compte et niveau (A1 à C1 par langue, liens vers des tests gratuits) | [F01-compte-et-niveau.md](features/F01-compte-et-niveau.md) | P1 | close |
 | F08 Test de vocabulaire (36 mots, dont 6 inventés ; niveau proposé, enregistré seulement si accepté) | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | P3 | close |
+| F15 Supprimer mon compte et toutes ses données, après avoir redonné son mot de passe | [F15-supprimer-mon-compte.md](features/F15-supprimer-mon-compte.md) | P2 | brouillon |
 
 - **Données :** `utilisateurs`, `sessions`, `niveaux`. F08 n'écrit rien elle-même : le niveau accepté passe par la route de F01.
 - **Routes :** `POST /inscription`, `POST /connexion`, `POST /deconnexion`, `GET /niveaux`, `PUT /niveaux/{langue}`, `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}`.
@@ -58,6 +59,7 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | F07 À mon niveau : article réécrit avec des mots connus, pourcentage de mots connus avant et après | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | P2 | close |
 | F10 Ma clé Claude, mon budget, plus de vitesse : cache des traductions, modèle rapide pour un mot, clé personnelle chiffrée, budget mensuel estimé | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | P2 | close |
 | F12 Agir sur une sélection : menu « À mon niveau » et « Traduire » sur une sélection de plusieurs mots | [F12-agir-sur-une-selection.md](features/F12-agir-sur-une-selection.md) | P2 | close |
+| F16 Limite d'appels à Claude par utilisateur et par jour (clé du serveur seulement) | [F16-limite-claude-par-jour.md](features/F16-limite-claude-par-jour.md) | P2 | brouillon |
 
 - **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). La réécriture n'est pas conservée. Depuis F10, la traduction d'un mot est gardée dans `traductions_cache` et chaque appel à Claude est noté dans `consommations_claude`.
 - **Routes :** `POST /traductions`, `POST /analyses`, `POST /reecritures`.
@@ -194,6 +196,8 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F11 | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | `test_f11_tableau.py`, `test_f11_tableau_page.py` |
 | F13 | [F13-mots-acquis.md](features/F13-mots-acquis.md) | `test_f13_acquis.py`, `test_f13_acquis_page.py` |
 | F14 | [F14-api-en-ligne.md](features/F14-api-en-ligne.md) | à écrire après validation de la fiche |
+| F15 | [F15-supprimer-mon-compte.md](features/F15-supprimer-mon-compte.md) | à écrire après validation de la fiche |
+| F16 | [F16-limite-claude-par-jour.md](features/F16-limite-claude-par-jour.md) | à écrire après validation de la fiche |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 
 Les fichiers `*_regressions.py` et `*_controle.py` ajoutent des tests pour des défauts trouvés à l'essai ou au contrôle indépendant ; les tests validés avant le code n'ont pas été modifiés, sauf les cas acceptés par le propriétaire et notés dans [journal.md](journal.md). Chaque test cite son critère d'acceptation (CA) quand il en couvre un. Les fichiers de code de chaque fonctionnalité sont dans la section « Carte du code » de sa fiche.

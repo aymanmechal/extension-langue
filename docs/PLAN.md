@@ -55,10 +55,10 @@ Source : rapports du vérificateur, résumés dans `CURRENTS.md` (gel avant l'or
 
 Procédure : [publication.md](publication.md), sections 3 à 5. Chaque point de code demande sa fiche.
 
-- [ ] Suppression de compte : une route et un bouton dans les options (droit de suppression).
-- [ ] Limite d'appels à Claude par utilisateur dans l'API.
-- [ ] Rédiger la politique de confidentialité à partir de `publication.md`, section 4.
-- [ ] Rédiger la justification de chaque permission et la description de la fiche du Store.
+- [ ] Suppression de compte : une route et un bouton dans les options (droit de suppression). Fiche brouillon : [F15-supprimer-mon-compte.md](features/F15-supprimer-mon-compte.md), à valider.
+- [ ] Limite d'appels à Claude par utilisateur dans l'API. Fiche brouillon : [F16-limite-claude-par-jour.md](features/F16-limite-claude-par-jour.md), à valider (valeur de la limite).
+- [x] Rédiger la politique de confidentialité à partir de `publication.md`, section 4. Brouillon : [confidentialite.md](confidentialite.md), à relire ; région Neon et contact à compléter.
+- [x] Rédiger la justification de chaque permission et la description de la fiche du Store : [chrome-web-store.md](chrome-web-store.md), à relire.
 - [ ] **[propriétaire]** Créer le compte développeur, faire les captures d'écran, envoyer le zip de `extension/`.
 
 ## Lot 6 : plus tard

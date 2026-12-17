@@ -25,18 +25,18 @@ Choix fait (voir `docs/journal.md`) : API sur **Render** (offre gratuite, fichie
 
 - Compte développeur Chrome Web Store (frais d'inscription unique).
 - Paquet zip du dossier `extension/`, captures d'écran, description, icônes (déjà en 16, 32, 48 et 128 px).
-- Justifier chaque permission : `storage`, l'accès à l'API, et le content script sur toutes les pages http et https (bulle et surlignage).
+- Justifier chaque permission : `storage`, l'accès à l'API, et le content script sur toutes les pages http et https (bulle et surlignage). Textes prêts : [chrome-web-store.md](chrome-web-store.md).
 
 ## 4. Politique de confidentialité
 
-Obligatoire pour le Chrome Web Store, car l'extension lit les pages et envoie des données.
+Obligatoire pour le Chrome Web Store, car l'extension lit les pages et envoie des données. Brouillon : [confidentialite.md](confidentialite.md).
 
 - Données gardées : email, mot de passe haché, niveaux, mots enregistrés avec leur phrase, adresse et titre des pages apprises, historique des révisions. Pas l'historique de navigation.
 - Données envoyées à Claude (Anthropic) : le mot et sa phrase, le texte d'un article pour « Apprendre cette page » et « À mon niveau ».
-- Droit de suppression : supprimer un compte supprime ses données (`ON DELETE CASCADE`, voir [donnees.md](donnees.md)). Il faudra une route et un bouton pour le faire.
+- Droit de suppression : supprimer un compte supprime ses données (`ON DELETE CASCADE`, voir [donnees.md](donnees.md)). Il faudra une route et un bouton pour le faire : fiche [F15](features/F15-supprimer-mon-compte.md).
 
 ## 5. Coûts Claude
 
 - Avec Claude Haiku 5.5, un lecteur régulier coûte de l'ordre de 0,12 $ par mois. Calcul : [cle-api.md](cle-api.md).
-- Fixer une limite de dépense dans la console Anthropic, et une limite d'appels par utilisateur dans l'API.
+- Fixer une limite de dépense dans la console Anthropic, et une limite d'appels par utilisateur dans l'API : fiche [F16](features/F16-limite-claude-par-jour.md).
 - Si l'usage grandit : « Apporte ta clé », où chaque utilisateur paie son propre fournisseur ([cle-api.md](cle-api.md)).
