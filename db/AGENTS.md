@@ -5,6 +5,7 @@ Schéma PostgreSQL et scripts de démonstration pour l'oral. Le détail de chaqu
 ## Structure
 
 - `init.sql` : schéma complet et langues de départ. Pas de données de test ici.
+- `maj/` : scripts datés qui mettent à jour une base existante sans l'effacer (depuis F09).
 - `demo/` : scripts lancés avec `psql` pour montrer les refus de PostgreSQL et l'annulation d'une transaction.
 
 ## Règles

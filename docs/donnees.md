@@ -11,6 +11,7 @@ utilisateurs 1--n pages            n--1 langues
 utilisateurs 1--n mots_utilisateur n--1 mots n--1 langues
 pages        1--n mots_utilisateur
 mots_utilisateur 1--n revisions    (F06)
+utilisateurs 1--n parties          n--1 langues (F09)
 ```
 
 ## Schéma
@@ -90,6 +91,21 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | `reussie` | boolean | non nul | |
 | `faite_le` | timestamptz | non nul, maintenant par défaut | |
 
+### parties (F09)
+
+Une partie de quiz terminée. Le meilleur score se calcule avec `max(score)`, sans colonne à tenir à jour.
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `id` | bigint | clé primaire, générée | |
+| `utilisateur_id` | bigint | non nul, FK `parties_utilisateur_fk`, `ON DELETE CASCADE` | Les parties suivent le compte |
+| `langue` | text | non nul, FK `parties_langue_fk` | Le record est propre à chaque langue |
+| `nb_questions` | smallint | non nul, `parties_nb_questions_ck` 1 à 10 | Une partie compte 10 questions au plus |
+| `score` | integer | non nul, `parties_score_ck` de 0 à 30 × `nb_questions` | Une question rapporte 30 points au plus (10 plus un bonus de série plafonné à 20) |
+| `jouee_le` | timestamptz | non nul, maintenant par défaut | |
+
+Index `parties_utilisateur_langue_idx (utilisateur_id, langue)` : lecture du meilleur score.
+
 ## Relations
 
 - `sessions`, `niveaux`, `pages` et `mots_utilisateur` → `utilisateurs`, `ON DELETE CASCADE` : supprimer un compte supprime ses données.
@@ -106,6 +122,7 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | Enregistrer un mot (F03) | `mots`, `mots_utilisateur` | Pas de mot orphelin |
 | Apprendre cette page (F05) | `pages`, `mots`, `mots_utilisateur`, jusqu'à 61 lignes | Une page « apprise » avec la moitié de ses mots serait fausse, sans que l'utilisateur le sache |
 | Réviser (F06) | `revisions`, `mots_utilisateur` | L'historique et la prochaine date doivent raconter la même chose |
+| Finir un quiz (F09) | `parties`, puis `revisions` et `mots_utilisateur` pour chaque réponse, jusqu'à 21 écritures | Une partie enregistrée dont une partie des mots n'aurait pas avancé mentirait sur les révisions et le record. Test : `test_ca7_…` dans `api/tests/test_f09_quiz.py` |
 
 Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`, page dans `api/app/routes/pages.py`, révision dans `api/app/routes/revisions.py` (SQL dans `api/app/depots/revisions.py`).
 
@@ -114,3 +131,4 @@ Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot
 - Emplacement : `db/init.sql`, exécuté par PostgreSQL à la création du volume.
 - Pas d'outil de migration : aucune donnée réelle n'existe et le projet dure un jour.
 - Après un changement de schéma, recréer la base avec `docker compose down -v`, **ce qui efface les données locales**.
+- Pour garder une base existante, lancer le script daté de `db/maj/`, par exemple `docker compose exec -T db psql -U app -d app -v ON_ERROR_STOP=1 < db/maj/2026-12-17-parties.sql` (F09).

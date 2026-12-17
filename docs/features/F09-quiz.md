@@ -26,7 +26,8 @@ L'utilisateur joue avec ses propres mots à apprendre : une partie courte, rapid
   - `mot` : la traduction est affichée, on choisit le mot. Consigne « Quel est le mot ? » ;
   - `ecoute` : le mot est prononcé mais pas écrit, on choisit la traduction. Consigne « Écoute : quelle est la traduction ? ».
 - Les 3 mauvais choix viennent des autres mots à apprendre de l'utilisateur dans la langue. Les 4 choix sont différents et mélangés.
-- Prononciation : synthèse vocale du navigateur (`speechSynthesis`), voix `en-US` ou `es-ES`, sans bibliothèque. Un bouton « Écouter » est présent sur chaque question ; la question `ecoute` est prononcée dès qu'elle s'affiche.
+- Prononciation : synthèse vocale du navigateur (`speechSynthesis`), voix `en-US` ou `es-ES`, sans bibliothèque. Un bouton « Écouter » est présent sur chaque question ; la question `ecoute` est prononcée dès qu'elle s'affiche. Sur une question `mot`, le bouton n'apparaît qu'après la réponse, sinon il la donnerait.
+- Après la réponse, la page montre le mot, sa phrase et le bouton « Écouter », quel que soit le type. Les touches 1 à 4 choisissent une réponse.
 - Barème : une bonne réponse vaut 10 points, plus 5 points par bonne réponse d'affilée déjà obtenue juste avant elle (la série), bonus plafonné à 20. Donc 10, 15, 20, 25, 30, 30… Une erreur rapporte 0 et remet la série à 0. Une question vaut donc 30 points au plus.
 - Le score enregistré est calculé par l'API à partir des réponses, dans l'ordre reçu : le client ne peut pas envoyer un score inventé. L'extension calcule le même score pour l'afficher en direct, avec le barème envoyé par l'API.
 - Fin de partie : l'API enregistre la partie et applique à chaque mot la règle de révision de F06 (bonne réponse = « Je savais », mauvaise = « Je ne savais pas »), avec le même code.
@@ -92,7 +93,16 @@ Extension : bouton « Jouer » dans le popup, sous la révision (deux boutons «
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `db/init.sql` | table `parties`, contraintes `parties_score_ck`, `parties_nb_questions_ck`, `parties_utilisateur_fk`, index `parties_utilisateur_langue_idx` |
+| `db/maj/2026-12-17-parties.sql` | ajoute `parties` à une base existante, sans effacer les données |
+| `api/app/quiz.py` | fonctions pures : choix des mots, types, mauvais choix, barème et score |
+| `api/app/depots/quiz.py` | SQL : mots à apprendre d'une langue, vérification des mots, meilleur score, écriture de la partie |
+| `api/app/routes/quiz.py` | `GET /quiz/{langue}` et `POST /quiz/{langue}/parties` (une transaction, réutilise `depots/revisions.noter`) |
+| `api/app/main.py` | branche la route |
+| `extension/fond/service-worker.js` | actions `mots`, `quiz` et `finirQuiz` |
+| `extension/popup/popup.html`, `popup.js`, `popup.css` | bouton « Jouer », ou un bouton par langue, qui ouvre le quiz dans un onglet |
+| `extension/quiz/quiz.html`, `quiz.js`, `quiz.css` | page du quiz : questions, retour immédiat, série, barre, écran final |
+| `extension/langues.js` | voix de synthèse par langue (`voix`) |
 
 **Tests :** `api/tests/test_f09_quiz.py` (API et base), `api/tests/test_f09_quiz_page.py` (popup et page du quiz dans Chromium)
 
@@ -104,3 +114,4 @@ Extension : bouton « Jouer » dans le popup, sous la révision (deux boutons «
 - 2026-12-17 : décision : 409 quand il manque des mots, comme une demande impossible dans l'état actuel du compte.
 - 2026-12-17 : décision : le popup sait dans quelles langues il y a des mots par `GET /mots?langue=` (F03), sans nouvelle route.
 - 2026-12-17 : test corrigé avec l'accord du parent (délégation du propriétaire) : dans `question` de `api/tests/test_f09_quiz_page.py`, Playwright appelait avec `null` l'expression `"speechSynthesis.speak = (u) => {…}"`, car elle vaut une fonction. Diff exact : `"speechSynthesis.speak = (u) => { window.dits = [...(window.dits ?? []), u.text]; }"` devient `"() => { speechSynthesis.speak = (u) => { window.dits = [...(window.dits ?? []), u.text]; }; }"`. Même faux `speak`, aucune assertion ni valeur attendue changée.
+- 2026-12-17 : codée, à contrôler. Le bouton « Écouter » n'apparaît qu'après la réponse sur une question `mot` (sinon il donnerait la réponse).

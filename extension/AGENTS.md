@@ -9,6 +9,7 @@ Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affich
 - `popup/` : connexion, « Apprendre cette page », révision.
 - `options/` : niveau par langue, test de vocabulaire (F08) et liens vers les tests.
 - `lecture/` : vue de lecture d'un article réécrit (F07).
+- `quiz/` : page du quiz (F09), ouverte depuis le popup.
 
 ## Règles
 

@@ -58,6 +58,9 @@ extension/page/         content script : bulle et surlignage
 extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, test de vocabulaire, liens vers les tests
 extension/lecture/      vue de lecture d'un article réécrit (F07)
+extension/quiz/         page du quiz (F09)
+api/app/quiz.py         composition d'une partie et barème du quiz (F09)
+db/maj/                 scripts pour mettre à jour une base existante
 extension/langues.js    langues, niveaux et liens affichés
 db/init.sql             schéma complet
 db/demo/                violations de contraintes et échec de transaction
@@ -75,6 +78,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
 | F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
+| F09-quiz | `db/`, `api/`, `extension/` | `GET /quiz/{langue}`, `POST /quiz/{langue}/parties` |
 
 ## Flux principaux
 
@@ -111,6 +115,13 @@ db/demo/                violations de contraintes et échec de transaction
 1. Dans les options, « Faire le test de vocabulaire » demande `GET /tests-vocabulaire/{langue}` : 36 mots dans l'ordre alphabétique.
 2. « Voir mon niveau » envoie les mots cochés à `POST /tests-vocabulaire/{langue}`. L'API calcule le niveau proposé et n'écrit rien.
 3. « Choisir » enregistre ce niveau par le `PUT /niveaux/{langue}` de F01. « Garder mon niveau » ou « Annuler » ne change rien.
+
+### Quiz (F09)
+
+1. Le popup lit `GET /mots?langue=` pour chaque langue et affiche « Jouer », ou un bouton par langue. Le quiz s'ouvre dans `quiz/quiz.html?langue=xx`.
+2. `GET /quiz/{langue}` lit les mots à apprendre et le meilleur score, sans rien écrire. `app/quiz.py` choisit jusqu'à 10 mots (dus d'abord), les types et les mauvais choix. La bonne réponse part avec la question : c'est un jeu.
+3. La page joue la partie et prononce les mots avec `speechSynthesis`, sans appel réseau.
+4. À la fin, `POST /quiz/{langue}/parties` reçoit les réponses dans l'ordre. L'API recalcule le score, puis, dans une transaction, écrit la partie et applique à chaque mot la règle de F06 (`depots/revisions.noter`). Une erreur annule tout.
 
 ## Mot connu : la règle unique
 

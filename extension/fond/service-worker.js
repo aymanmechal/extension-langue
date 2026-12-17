@@ -109,6 +109,10 @@ const actions = {
   estimerNiveau: ({ langue, coches }) => appeler("POST", `/tests-vocabulaire/${langue}`, { coches }),
   revisions: () => appeler("GET", "/revisions"),
   reviser: ({ motId, reussie }) => appeler("POST", "/revisions", { mot_id: motId, reussie }),
+  mots: ({ langue }) => appeler("GET", `/mots?langue=${encodeURIComponent(langue)}`),
+  quiz: ({ langue }) => appeler("GET", `/quiz/${encodeURIComponent(langue)}`),
+  finirQuiz: ({ langue, reponses }) =>
+    appeler("POST", `/quiz/${encodeURIComponent(langue)}/parties`, { reponses }),
   enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
 };
