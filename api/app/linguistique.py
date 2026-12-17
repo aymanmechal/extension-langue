@@ -6,7 +6,7 @@ from functools import cache
 from typing import Literal
 
 import simplemma
-from wordfreq import top_n_list
+from wordfreq import top_n_list, zipf_frequency
 
 # Ajouter une langue : ici, dans la table « langues » et dans extension/langues.js.
 Langue = Literal["en", "es"]
@@ -46,6 +46,12 @@ def _rangs(langue: Langue) -> dict[str, int]:
 
 def rang(forme_de_base: str, langue: Langue) -> float:
     return _rangs(langue).get(forme_de_base, math.inf)
+
+
+def ordre_de_frequence(forme_de_base: str, langue: Langue) -> tuple[float, float]:
+    """Clé de tri, du plus fréquent au plus rare. Au-delà des mots classés, la fréquence
+    départage les mots que le rang laisse à égalité."""
+    return rang(forme_de_base, langue), -zipf_frequency(forme_de_base, langue)
 
 
 def est_connu(forme_de_base: str, langue: Langue, niveau: str, statut: str | None) -> bool:

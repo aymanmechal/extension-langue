@@ -88,7 +88,7 @@ db/demo/                violations de contraintes et échec de transaction
 ### Apprendre cette page (F05)
 
 1. Le popup demande le texte de l'article au content script, puis le service worker appelle `POST /pages`.
-2. L'API découpe le texte, retire les mots connus ou déjà enregistrés et garde les 30 plus fréquents.
+2. L'API découpe le texte, retire les mots connus ou déjà enregistrés et garde les 30 plus fréquents : par rang, puis par fréquence `wordfreq` pour les mots au-delà des 30 000 classés.
 3. Elle demande les traductions à Claude en un appel, **avant** d'ouvrir la transaction.
 4. Dans une seule transaction, elle écrit la page, les mots et leurs liens avec l'utilisateur.
 5. Une erreur annule tout.

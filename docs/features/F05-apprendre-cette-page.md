@@ -17,7 +17,7 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 
 ## Règles métier
 
-- Le texte vient de l'élément `article`, sinon `main`, sinon `body`. Il est limité à 100 000 caractères.
+- Le texte vient du premier élément `article` visible, sinon `main` visible, sinon `body`. Il est limité à 100 000 caractères.
 - Les mots inconnus sont définis par la règle unique de `docs/architecture.md`. Les mots déjà enregistrés sont exclus.
 - On garde au plus 30 mots par clic, les plus fréquents de la langue d'abord, car ce sont les plus utiles.
 - Pour chaque mot, l'API garde la première phrase où il apparaît. Seuls ces mots et ces phrases partent vers Claude, en un seul appel.
@@ -71,18 +71,20 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 | `db/demo/echec_12e_mot.sql` | Rejoue l'échec au 12ᵉ mot en SQL |
 | `db/demo/contraintes.sql` | Six violations refusées, avec le nom de la contrainte |
 | `api/requirements.txt` | Ajoute `wordfreq` : rang de chaque mot par fréquence |
-| `api/app/linguistique.py` | Règle du mot connu, rang, première phrase de chaque mot |
+| `api/app/linguistique.py` | Règle du mot connu, rang et ordre de fréquence, première phrase de chaque mot |
 | `api/app/ia.py` | Traduit une liste en un appel, écarte les noms propres |
 | `api/app/depots/pages.py`, `api/app/depots/mots.py` | SQL de la page et de ses mots |
 | `api/app/routes/pages.py` | `POST /pages` : choix des mots, Claude, puis transaction |
 | `api/app/main.py` | Déclare la route, messages des nouveaux champs |
 | `extension/manifest.json` | Déclare le script `article.js` |
-| `extension/page/article.js` | Texte de l'article, à la demande du popup |
-| `extension/page/texte.js`, `extension/page/surlignage.js` | Liste commune des éléments non lus |
+| `extension/page/article.js` | Texte du premier `article` ou `main` visible, à la demande du popup |
+| `extension/page/texte.js` | Liste commune des éléments non lus |
+| `extension/page/surlignage.js` | Lit des passages entiers, comme `article.js`, pour surligner un mot coupé par une balise |
 | `extension/fond/service-worker.js` | Action `apprendrePage` |
-| `extension/popup/popup.html`, `popup.css`, `popup.js` | Bouton, attente, mots ajoutés, erreurs |
+| `extension/popup/popup.html`, `popup.css`, `popup.js` | Bouton, attente, mots ajoutés (effacés au changement de compte), erreurs |
+| `README.md`, `docs/architecture.md`, `docs/donnees.md`, `docs/CURRENTS.md` | Documentation de la fonctionnalité et de la démonstration |
 
-**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur), `api/tests/test_f05_regressions.py` (article en cours d'écriture)
+**Tests :** `api/tests/test_f05_apprendre_cette_page.py` (API et base), `api/tests/test_f05_popup.py` (navigateur), `api/tests/test_f05_regressions.py` (article en cours d'écriture), `api/tests/test_f05_controle.py` (défauts du contrôle du 2026-12-17), `api/tests/test_sans_cle_claude.py` (sans clé Claude)
 
 ## Journal
 
@@ -93,3 +95,4 @@ L'utilisateur ajoute d'un seul clic les mots inconnus d'un article. C'est aussi 
 - 2026-12-16 : Claude a 28 secondes pour répondre, sans second essai, car Chrome peut couper une demande du service worker après 30 secondes. « Réessayer » relance.
 - 2026-12-16 : les mots d'une seule lettre sont ignorés. Si tous les mots sont des noms propres, aucune page n'est écrite.
 - 2026-12-16 : clé Claude facultative, à la demande du propriétaire. Sans clé, « Apprendre cette page » affiche que la clé manque et n'écrit rien.
+- 2026-12-17 : contrôle indépendant KO, quatre défauts corrigés avec leurs tests de régression. Les mots ajoutés disparaissent du popup au changement de compte, même si la réponse arrive en retard. Un `article` caché n'est pas lu. Au-delà des 30 000 mots classés, la fréquence `wordfreq` départage les mots. Un mot coupé par une balise en ligne est surligné entier.

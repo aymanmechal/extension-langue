@@ -4,7 +4,10 @@ const LONGUEUR_ARTICLE = 100_000; // Limite de l'API.
 
 // Un bloc par ligne, pour que l'API ne mélange pas un titre et la phrase qui suit.
 function texteDeLArticle() {
-  const article = document.querySelector("article") ?? document.querySelector("main") ?? document.body;
+  // Un élément caché (modèle, fenêtre fermée) n'est pas ce que l'utilisateur lit.
+  const visible = (selecteur) =>
+    [...document.querySelectorAll(selecteur)].find((e) => e.checkVisibility({ visibilityProperty: true }));
+  const article = visible("article") ?? visible("main") ?? document.body;
   if (estDansUneZoneDeSaisie(article)) return ""; // Un brouillon n'est pas un article.
   let texte = "";
   (function parcourir(parent) {

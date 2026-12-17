@@ -58,7 +58,7 @@ def apprendre(demande: Demande, utilisateur_id: Utilisateur) -> Reponse:
         for mot in phrases
         if mot not in statuts and not linguistique.est_connu(mot, langue, niveau, None)
     ]
-    inconnus.sort(key=lambda mot: linguistique.rang(mot, langue))
+    inconnus.sort(key=lambda mot: linguistique.ordre_de_frequence(mot, langue))
     choisis = inconnus[:MOTS_PAR_CLIC]
     restants = len(inconnus) - len(choisis)
     if not choisis:

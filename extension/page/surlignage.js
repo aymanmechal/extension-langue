@@ -16,16 +16,44 @@ let enCours = false;
 let aRefaire = false;
 let enPanne = false; // API éteinte ou utilisateur non connecté : ne plus rien demander.
 
-function* textesDeLaPage() {
+// Passages lus d'un seul tenant, comme dans article.js : une balise en ligne (« wal<b>nut</b> »)
+// ne coupe pas un mot, un bloc ou un séparateur si. Chaque passage garde ses nœuds de texte,
+// avec leur position dans le passage, pour placer le surlignage.
+function* passagesDeLaPage() {
   if (estDansUneZoneDeSaisie(document.body)) return; // Page entièrement modifiable.
-  const filtre = (noeud) => {
-    if (noeud.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
-    const ignorer = noeud.matches(NON_LUS) || estZoneDeSaisie(noeud);
-    return ignorer ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
-  };
-  const types = NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT;
-  const parcours = document.createTreeWalker(document.body, types, filtre);
-  while (parcours.nextNode()) yield parcours.currentNode;
+  let passage = { texte: "", noeuds: [] };
+  function* couper() {
+    if (passage.noeuds.length) yield passage;
+    passage = { texte: "", noeuds: [] };
+  }
+  function* parcourir(parent) {
+    for (const noeud of parent.childNodes) {
+      if (noeud.nodeType === Node.TEXT_NODE) {
+        passage.noeuds.push({ noeud, debut: passage.texte.length });
+        passage.texte += noeud.data;
+      }
+      if (noeud.nodeType !== Node.ELEMENT_NODE) continue;
+      if (noeud.matches(NON_LUS) || estZoneDeSaisie(noeud)) {
+        yield* couper();
+        continue;
+      }
+      // Un élément caché reste lu : il peut apparaître sans que le texte de la page change.
+      const enLigne =
+        !noeud.matches(SEPARATEURS) && /^(inline|contents|ruby)/.test(getComputedStyle(noeud).display);
+      if (!enLigne) yield* couper();
+      yield* parcourir(noeud);
+      if (!enLigne) yield* couper();
+    }
+  }
+  yield* parcourir(document.body);
+  yield* couper();
+}
+
+// Nœud et position d'un caractère du passage. `fin` : le caractère peut terminer un nœud.
+function point({ noeuds }, index, fin) {
+  let i = noeuds.length - 1;
+  while (i > 0 && (fin ? noeuds[i].debut >= index : noeuds[i].debut > index)) i--;
+  return [noeuds[i].noeud, index - noeuds[i].debut];
 }
 
 // Même découpage que linguistique.py.
@@ -34,8 +62,8 @@ const formesDuTexte = (texte) => texte.matchAll(/\p{L}+(?:['’]\p{L}+)*/gu);
 async function demanderNouvellesFormes() {
   const connues = formesConnues; // Remplacée si un mot change : une réponse en retard est perdue.
   const nouvelles = new Set();
-  for (const noeud of textesDeLaPage()) {
-    for (const [forme] of formesDuTexte(noeud.data)) {
+  for (const passage of passagesDeLaPage()) {
+    for (const [forme] of formesDuTexte(passage.texte)) {
       if (forme.length <= LONGUEUR_FORME && !connues.has(forme)) nouvelles.add(forme);
     }
   }
@@ -53,12 +81,12 @@ async function demanderNouvellesFormes() {
 function appliquerSurlignage() {
   const debut = performance.now();
   const surlignage = new Highlight();
-  for (const noeud of textesDeLaPage()) {
-    for (const { 0: forme, index } of formesDuTexte(noeud.data)) {
+  for (const passage of passagesDeLaPage()) {
+    for (const { 0: forme, index } of formesDuTexte(passage.texte)) {
       if (!formesConnues.get(forme)) continue;
       const plage = document.createRange();
-      plage.setStart(noeud, index);
-      plage.setEnd(noeud, index + forme.length);
+      plage.setStart(...point(passage, index, false));
+      plage.setEnd(...point(passage, index + forme.length, true));
       surlignage.add(plage);
     }
   }

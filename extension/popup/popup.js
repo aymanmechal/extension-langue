@@ -4,6 +4,15 @@ const $ = (id) => document.getElementById(id);
 const CHAMPS = { email: "email", mot_de_passe: "mot-de-passe" };
 let mode = "connexion";
 let aReessayer = actualiser; // Ce que relance le bouton « Réessayer ».
+let session = 0; // Change à chaque connexion ou déconnexion.
+
+// Les mots ajoutés appartiennent au compte connecté : ils disparaissent avec lui.
+function changerDeSession() {
+  session += 1;
+  $("etat").textContent = "";
+  $("ajoutes").replaceChildren();
+  $("ajoutes").hidden = true;
+}
 
 function choisirMode(nouveau) {
   mode = nouveau;
@@ -67,8 +76,10 @@ async function agirSurLaPage(action, attente) {
   $("message").textContent = "";
   $("ajoutes").hidden = true;
   $("etat").textContent = attente;
+  const demandeur = session;
   const resultat = await chrome.runtime.sendMessage({ action, onglet: onglet.id });
   for (const b of boutons) b.disabled = false;
+  if (demandeur !== session) return null; // Réponse destinée au compte précédent.
   $("etat").textContent = "";
   if (resultat.ok || resultat.code === 401) return resultat;
   $("message").textContent = resultat.detail;
@@ -80,6 +91,7 @@ async function agirSurLaPage(action, attente) {
 
 async function apprendrePage() {
   const resultat = await agirSurLaPage("apprendrePage", "Ajout des mots en cours…");
+  if (!resultat) return;
   if (resultat.code === 401) return actualiser();
   if (!resultat.ok) return;
   const { ajoutes } = resultat.donnees;
@@ -92,6 +104,7 @@ async function apprendrePage() {
 async function reecrire() {
   const attente = "Réécriture en cours, jusqu'à 30 secondes…";
   const resultat = await agirSurLaPage("reecrire", attente);
+  if (!resultat) return;
   if (resultat.code === 401) return actualiser();
   // En cas de réussite, la lecture s'ouvre dans un nouvel onglet et ce popup se ferme.
 }
@@ -169,6 +182,7 @@ $("acces").addEventListener("submit", async (evenement) => {
   $("valider").disabled = false;
   if (!resultat.ok) return afficherErreurs(resultat);
   $("acces").reset();
+  changerDeSession();
   if (mode === "inscription") await chrome.runtime.openOptionsPage();
   await actualiser();
 });
@@ -183,6 +197,7 @@ $("reessayer").addEventListener("click", () => aReessayer());
 $("deconnexion").addEventListener("click", async () => {
   const resultat = await chrome.runtime.sendMessage({ action: "deconnexion" });
   if (!resultat.ok && resultat.code !== 401) return afficherErreurs(resultat);
+  changerDeSession();
   choisirMode("connexion");
   await actualiser();
 });

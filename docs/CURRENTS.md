@@ -43,12 +43,13 @@ Le produit s'appelle **Mot à mot** (avant : AyTrad). Toutes les fonctionnalité
 
 ### Imprévus
 
+- 2026-12-17 : premier contrôle de F05 KO, avec 188 tests verts. Quatre défauts non couverts : mots d'un compte visibles par le suivant dans le popup, `article` caché lu, mots rares hors des 30 000 classés triés dans l'ordre du texte, mot coupé par une balise non surligné. Corrigés avec des tests ajoutés, sans toucher aux tests validés. La fiche précise désormais « `article` visible ».
+
 - 2026-12-17 : contrôle indépendant de F07 et F08 (session neuve, les sous-agents bloquaient ou manquaient de quota) : OK pour les deux. Remarques corrigées : tri alphabétique du test espagnol sans les accents (`estimation.py`), message « clé manquante » qui ne parle plus de traduction pour « Apprendre cette page » et « À mon niveau » (`main.py`). Non corrigé : pour un 409, le popup renvoie aux options par le bouton « Régler mes niveaux » déjà présent, pas automatiquement. Le propriétaire doit confirmer son accord pour la correction du test de F07.
 
 - 2026-12-17 : contrôle indépendant de F05 et F06 : OK pour les deux. Remarques mineures corrigées dans `popup.js` : le compteur de révisions se met à jour après « Apprendre cette page », une erreur de `GET /revisions` s'affiche, et un mot retiré entre-temps (404) ne bloque plus la carte. Précision dans `docs/donnees.md`.
 
 - 2026-12-16 : `test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article` (F07) semble faux, donc non modifié. Il attend « 88 % » alors que « b » de la balise `<b>` affichée en clair compte comme un mot connu (90 %), et il attend la fermeture de l'onglet après qu'elle a eu lieu. Avec « 90 % » et `expect_event("close")` autour du clic, il passe (essai sur une copie). Corrigé le 2026-12-17, après la demande du propriétaire de finir l'extension (prise par l'agent pour un accord, à confirmer). Détail dans la fiche F07.
-
 - 2026-12-16 : un test ajouté par l'agent échoue, `test_une_image_ou_un_bouton_separe_les_mots` (cas SVG). Son attente est fausse : sans espace autour de l'icône, Chromium sélectionne « bankopens ». Le propriétaire a accepté d'ajouter une espace après l'icône.
 - 2026-12-16 : la fiche F03 ajoute `statut` à `POST /traductions`, mais `test_ca1_claude_recoit_le_mot_et_sa_phrase` (F02) exige exactement quatre champs. Le propriétaire accepte d'ajouter `"statut": None` à ce résultat attendu, avec F03.
 - 2026-12-16 : l'image `python:3.12-slim` n'a pas `libatomic1`, exigée par Playwright. Ajoutée dans `api/Dockerfile`.
