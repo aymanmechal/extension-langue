@@ -62,7 +62,7 @@ def question(quiz, mots):
     if texte.startswith("Écoute"):
         expect(quiz.locator("#invite")).to_be_hidden()
         quiz.evaluate(
-            "speechSynthesis.speak = (u) => { window.dits = [...(window.dits ?? []), u.text]; }"
+            "() => { speechSynthesis.speak = (u) => { window.dits = [...(window.dits ?? []), u.text]; }; }"
         )
         quiz.get_by_role("button", name="Écouter").click()
         mot = quiz.evaluate("window.dits.at(-1)")
