@@ -1,0 +1,26 @@
+# Mise en ligne de l'API sur Render (offre gratuite). Voir docs/publication.md.
+# La base PostgreSQL est chez Neon (gratuite, sans date d'expiration) : son adresse
+# est demandée à la création (DATABASE_URL), jamais écrite ici.
+services:
+  - type: web
+    name: mot-a-mot-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /docs
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CLAUDE_MODELE
+        value: claude-haiku-5-5
+      - key: CLAUDE_MODELE_MOT
+        value: claude-haiku-5-5
+      - key: CLE_CHIFFREMENT
+        generateValue: true

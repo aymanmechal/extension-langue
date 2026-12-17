@@ -4,6 +4,13 @@ Plan seulement : rien n'est codé. Aujourd'hui, l'API et PostgreSQL tournent sur
 
 ## 1. Héberger l'API
 
+Choix fait (voir `docs/journal.md`) : API sur **Render** (offre gratuite, fichier `render.yaml`), base sur **Neon** (PostgreSQL gratuit, sans date d'expiration). Cloudflare a été écarté : faire tourner un conteneur Python y coûte 5 $/mois, et Cloudflare n'héberge pas PostgreSQL.
+
+1. Neon : créer un projet, coller le contenu de `db/init.sql` dans l'éditeur SQL et l'exécuter, puis copier l'adresse de connexion.
+2. Render : New > Blueprint, choisir ce dépôt. Render lit `render.yaml` et demande `DATABASE_URL` (l'adresse Neon) et `ANTHROPIC_API_KEY`.
+3. L'offre gratuite s'endort après 15 minutes sans visite : la première demande suivante prend environ une minute.
+
+À faire plus tard :
 - Mettre l'API et PostgreSQL chez un hébergeur, derrière **HTTPS** (certificat, par exemple Let's Encrypt). Le jeton de session ne doit jamais circuler en clair.
 - Garder les secrets (`POSTGRES_PASSWORD`, `ANTHROPIC_API_KEY`) dans les variables de l'hébergeur, jamais dans le dépôt.
 - Sauvegarder la base. Remplacer `db/init.sql` par un outil de migration : il y aura alors des données réelles à garder.
