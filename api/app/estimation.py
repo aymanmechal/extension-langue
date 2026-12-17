@@ -10,18 +10,18 @@ NIVEAUX = list(MOTS_CONNUS)  # A1 à C1, du plus facile au plus difficile.
 
 MOTS: dict[Langue, dict[str, list[str]]] = {
     "en": {
-        "A1": ["friend", "mother", "money", "street", "watch", "short"],
-        "A2": ["spend", "truth", "floor", "river", "agree", "clean"],
-        "B1": ["proud", "advice", "shape", "carry", "useful", "treat"],
-        "B2": ["beneath", "fence", "nerve", "leather", "fever", "midnight"],
-        "C1": ["greedy", "crawl", "sober", "frost", "spear", "peanut"],
+        "A1": ["friend", "mother", "house", "street", "watch", "short"],
+        "A2": ["spend", "truth", "floor", "door", "forget", "clean"],
+        "B1": ["proud", "busy", "shape", "carry", "useful", "cheap"],
+        "B2": ["beneath", "fence", "knee", "leather", "wheel", "midnight"],
+        "C1": ["greedy", "crawl", "ladder", "frost", "spear", "peanut"],
     },
     "es": {
-        "A1": ["hombre", "lugar", "amigo", "camino", "llegar", "palabra"],
-        "A2": ["aprender", "escuchar", "domingo", "lunes", "lejos", "carne"],
-        "B1": ["pierna", "menudo", "mirada", "primavera", "estrella", "preguntar"],
-        "B2": ["soledad", "pedazo", "ladrón", "borde", "cuidar", "buque"],
-        "C1": ["chaqueta", "hongo", "fingir", "envolver", "abono", "donar"],
+        "A1": ["hombre", "lugar", "cosa", "camino", "llegar", "palabra"],
+        "A2": ["perro", "escuchar", "pelo", "quedar", "lejos", "sueño"],
+        "B1": ["pierna", "menudo", "mirada", "hoja", "cuello", "preguntar"],
+        "B2": ["hueso", "pedazo", "hilo", "sucio", "cuidar", "buque"],
+        "C1": ["almohada", "hongo", "mejilla", "alfombra", "abono", "ceja"],
     },
 }
 

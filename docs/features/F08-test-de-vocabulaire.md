@@ -64,6 +64,7 @@ Options : un bouton « Faire le test » par langue, une liste de cases à cocher
 | `extension/fond/service-worker.js` | Actions `testVocabulaire` et `proposerNiveau` |
 | `extension/options/options.js`, `options.css` | Bouton du test, cases à cocher, proposition acceptée ou refusée |
 | `docs/architecture.md` | Flux du test |
+| `README.md` | Test de vocabulaire et mise à jour d'une base existante |
 
 **Tests :** `api/tests/test_f08_test_de_vocabulaire.py` (API, liste des mots et options dans le navigateur)
 
@@ -72,3 +73,4 @@ Options : un bouton « Faire le test » par langue, une liste de cases à cocher
 - 2026-12-16 : fiche créée.
 - 2026-12-17 : le propriétaire, absent, a demandé de finir le projet : interface décidée et fiche validée par délégation, à relire. Choix : liste fixe de 35 mots, correction par les mots inventés, suite de tranches sans trou. Ajouts : CA3 à CA6.
 - 2026-12-17 : tests écrits avant le code, puis code.
+- 2026-12-17 : contrôle KO, des mots se devinaient depuis le français (amigo, aprender, lunes, soledad, money, river…). Remplacés par des mots de la même tranche, sans parenté visible.
