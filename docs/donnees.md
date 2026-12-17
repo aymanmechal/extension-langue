@@ -2,16 +2,39 @@
 
 <!-- Le schéma et la raison de chaque contrainte. -->
 
-Schéma complet visé, écrit dans `db/init.sql` au fil des fonctionnalités. Existent : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots`, `pages`, `mots_utilisateur` et `revisions`. Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture.
+Le schéma est dans `db/init.sql`, exécuté par PostgreSQL à la création du volume. Huit tables : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots`, `pages`, `mots_utilisateur` et `revisions`. Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture. Le même schéma en diagramme Mermaid est dans le [README](../README.md#schéma-relationnel).
+
+## Schéma relationnel
+
+Clé primaire notée `PK`, clé étrangère par `FK -> table`.
+
+```text
+langues            (code PK, nom)
+utilisateurs       (id PK, email UNIQUE, mot_de_passe_hash, cree_le)
+sessions           (jeton_hash PK, utilisateur_id FK -> utilisateurs, expire_le)
+niveaux            (utilisateur_id PK FK -> utilisateurs, langue PK FK -> langues, niveau)
+mots               (id PK, langue FK -> langues, lemme)                  UNIQUE (langue, lemme)
+pages              (id PK, utilisateur_id FK -> utilisateurs, url, titre,
+                    langue FK -> langues, apprise_le)                    UNIQUE (utilisateur_id, url), UNIQUE (id, utilisateur_id)
+mots_utilisateur   (utilisateur_id PK FK -> utilisateurs, mot_id PK FK -> mots,
+                    page_id, statut, traduction, phrase, etape, prochaine_revision)
+                    FK (page_id, utilisateur_id) -> pages (id, utilisateur_id)
+revisions          (id PK, utilisateur_id, mot_id, reussie, faite_le)
+                    FK (utilisateur_id, mot_id) -> mots_utilisateur
+```
+
+Cardinalités :
 
 ```text
 utilisateurs 1--n sessions
 utilisateurs 1--n niveaux          n--1 langues
 utilisateurs 1--n pages            n--1 langues
 utilisateurs 1--n mots_utilisateur n--1 mots n--1 langues
-pages        1--n mots_utilisateur
-mots_utilisateur 1--n revisions    (F06)
+pages        1--n mots_utilisateur   (page_id facultatif)
+mots_utilisateur 1--n revisions
 ```
+
+`mots` est partagé entre les utilisateurs et ne contient rien de personnel. Tout ce qui est personnel est rattaché à `utilisateurs`, et les clés étrangères composites (`mots_utilisateur_page_fk`, `revisions_mot_utilisateur_fk`) empêchent de mélanger les données de deux comptes, même directement en SQL.
 
 ## Schéma
 
@@ -89,6 +112,27 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | `utilisateur_id`, `mot_id` | bigint | non nuls, FK composite `revisions_mot_utilisateur_fk` vers `mots_utilisateur` | On ne révise qu'un mot qu'on a enregistré |
 | `reussie` | boolean | non nul | |
 | `faite_le` | timestamptz | non nul, maintenant par défaut | |
+
+## Contraintes qui portent une règle
+
+Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent le même nommage. Les règles métier :
+
+| Contrainte | Règle | Montrée par `db/demo/contraintes.sql` |
+|---|---|---|
+| `utilisateurs_email_unique` | Un compte par email | 1 |
+| `utilisateurs_email_minuscules` | Email stocké en minuscules | |
+| `niveaux_pk` | Un seul niveau par utilisateur et par langue | |
+| `niveaux_niveau_valide` | Niveau A1, A2, B1, B2 ou C1 | 2 |
+| `mots_langue_lemme_unique` | Un mot n'existe qu'une fois par langue | 3 |
+| `mots_lemme_valide` | Forme de base non vide, en minuscules | |
+| `pages_utilisateur_url_unique` | Une page apprise deux fois reste une seule ligne | |
+| `mots_utilisateur_pk` | Un mot n'est enregistré qu'une fois par personne | |
+| `mots_utilisateur_statut_valide` | Statut `a_apprendre` ou `connu` | |
+| `mots_utilisateur_etape_valide` | Étape de révision de 0 à 5 | |
+| `mots_utilisateur_traduction_si_a_apprendre` | Pas de mot à apprendre sans traduction | 4 |
+| `mots_utilisateur_revision_si_a_apprendre` | Date de révision si et seulement si le mot est à apprendre | 5 |
+| `mots_utilisateur_page_fk` | Son mot ne se rattache qu'à sa propre page | 6 |
+| `revisions_mot_utilisateur_fk` | On ne révise qu'un mot qu'on a enregistré | |
 
 ## Relations
 

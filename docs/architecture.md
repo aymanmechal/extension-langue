@@ -3,17 +3,43 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F08 sont codées.
+Le plan du code tel qu'il est : F01 à F08 sont codées. Les specs sont dans [specifications.md](specifications.md), le schéma dans [donnees.md](donnees.md).
 
 ## Vue d'ensemble
 
 ```text
-[Page web + content script] --messages--> [Service worker] --HTTP/JSON--> [API FastAPI] --SQL--> [PostgreSQL]
-[Popup, options]            --messages-->        |                              |
-                                                                                \--HTTPS--> [Claude]
+ Chrome (extension/, Manifest V3, sans compilation)                    Docker Compose
+ ┌─────────────────────────────────────────────────┐                   ┌────────────────────────────────────┐
+ │ page/  content script, dans chaque page web     │                   │ api  FastAPI, 127.0.0.1:8000       │
+ │   bulle (F02, F03), surlignage (F04),           │                   │   routes/   validation, une route  │
+ │   lecture de l'article (F05, F07)               │                   │             = un point d'entrée    │
+ │        │ chrome.runtime messages                │                   │   securite  Argon2, jeton, session │
+ │        v                                        │  HTTP/JSON        │   linguistique, estimation         │
+ │ fond/  service worker ── seul à lire le jeton ──┼─ Bearer jeton ───>│   depots/   seul dossier avec SQL  │──SQL──> db  PostgreSQL 17
+ │        ^                et à appeler l'API      │                   │   bd        transactions           │         (schéma : db/init.sql)
+ │        │ chrome.runtime messages                │                   │   ia        seul appel à Claude ───┼──HTTPS──> Claude (Anthropic)
+ │ popup/   connexion, apprendre cette page (F05), │                   └────────────────────────────────────┘
+ │          révision (F06), à mon niveau (F07)     │
+ │ options/ niveaux (F01), test (F08)              │                   Tests : service tests (pytest, Playwright, Chromium)
+ │ lecture/ article réécrit (F07)                  │                   + db-tests (PostgreSQL jetable) + faux Claude
+ └─────────────────────────────────────────────────┘
 ```
 
-Le service worker est le seul à parler à l'API et à lire le jeton de session. Une page web ne peut donc pas le voler.
+Le service worker est le seul à parler à l'API et à lire le jeton de session. Une page web ne peut donc pas le voler. La clé Claude ne quitte jamais l'API.
+
+### Flux en une ligne
+
+| Action de l'utilisateur | Chemin | Écrit en base |
+|---|---|---|
+| S'inscrire, se connecter (F01) | popup → service worker → `POST /inscription`, `POST /connexion` | `utilisateurs`, `sessions` |
+| Choisir son niveau (F01, F08) | options → service worker → `PUT /niveaux/{langue}` | `niveaux` |
+| Double-cliquer sur un mot (F02) | page → service worker → `POST /traductions` → Claude | rien |
+| « Apprendre » ou « Je connais » (F03) | bulle → service worker → `PUT /mots` | `mots`, `mots_utilisateur` |
+| Ouvrir une page (F04) | page → service worker → `POST /analyses` | rien |
+| « Apprendre cette page » (F05) | popup → page (texte) → service worker → `POST /pages` → Claude, puis transaction | `pages`, `mots`, `mots_utilisateur` |
+| Réviser (F06) | popup → service worker → `GET /revisions`, `POST /revisions` | `revisions`, `mots_utilisateur` |
+| « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → onglet `lecture/` | rien |
+| Test de vocabulaire (F08) | options → service worker → `GET`, `POST /tests-vocabulaire/{langue}` | rien |
 
 ## Stack
 
@@ -44,12 +70,14 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 ```text
 docker-compose.yml      services db, api, db-tests (base jetable) et tests
 .env.example            variables à remplir, sans secret
+api/app/main.py         application, branchement des routes, format des erreurs
 api/app/routes/         une route HTTP = validation, puis appel au métier
 api/app/linguistique.py découpage en mots, forme de base, mots supposés connus
 api/app/estimation.py   mots du test de vocabulaire et niveau proposé (F08)
 api/app/ia.py           seul fichier qui appelle Claude
 api/app/depots/         seul dossier qui contient du SQL
-api/tests/              tests pytest
+api/tests/              tests pytest, un fichier par fonctionnalité et par sujet
+api/conftest.py         faux Claude, API lancée, Chromium
 api/app/bd.py           transactions PostgreSQL
 api/app/securite.py     mots de passe, jetons, utilisateur connecté
 extension/manifest.json permissions et points d'entrée
@@ -59,6 +87,8 @@ extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, test de vocabulaire, liens vers les tests
 extension/lecture/      vue de lecture d'un article réécrit (F07)
 extension/langues.js    langues, niveaux et liens affichés
+extension/commun.css    jetons de la DA et composants communs
+extension/polices/, icones/  polices embarquées et logo
 db/init.sql             schéma complet
 db/demo/                violations de contraintes et échec de transaction
 ```
@@ -84,6 +114,12 @@ db/demo/                violations de contraintes et échec de transaction
 2. Le service worker appelle `POST /traductions` avec le jeton.
 3. L'API calcule la forme de base, interroge Claude et renvoie la traduction. Rien n'est écrit en base.
 4. Au clic sur « Apprendre », `PUT /mots` écrit le mot. Le content script relance le surlignage.
+
+### Surligner (F04)
+
+1. Le content script lit le texte de la page et envoie ses formes, par paquets de 5 000 au plus, au service worker, qui appelle `POST /analyses`.
+2. L'API ramène chaque forme à sa forme de base et renvoie celles qui correspondent à un mot `a_apprendre` de l'utilisateur. Rien n'est écrit.
+3. Le content script les colore avec l'API CSS Custom Highlight, sans modifier la page.
 
 ### Apprendre cette page (F05)
 
