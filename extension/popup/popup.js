@@ -221,6 +221,9 @@ $("basculer").addEventListener("click", () =>
   choisirMode(mode === "connexion" ? "inscription" : "connexion"),
 );
 $("regler").addEventListener("click", () => chrome.runtime.openOptionsPage());
+$("ouvrir-tableau").addEventListener("click", () =>
+  chrome.tabs.create({ url: chrome.runtime.getURL("tableau/tableau.html") }),
+);
 $("apprendre").addEventListener("click", apprendrePage);
 $("a-mon-niveau").addEventListener("click", reecrire);
 $("reessayer").addEventListener("click", () => aReessayer());

@@ -115,6 +115,9 @@ const actions = {
     appeler("POST", `/quiz/${encodeURIComponent(langue)}/parties`, { reponses }),
   enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
+  tableau: () => appeler("GET", "/tableau"),
+  supprimerMot: ({ motId }) => appeler("DELETE", `/mots/${encodeURIComponent(motId)}`),
+  compteClaude: () => appeler("GET", "/claude/compte"),
 };
 
 chrome.runtime.onMessage.addListener((message, _expediteur, repondre) => {

@@ -87,6 +87,7 @@ extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, test de vocabulaire, liens vers les tests
 extension/lecture/      vue de lecture d'un article réécrit (F07)
 extension/quiz/         page du quiz (F09)
+extension/tableau/      tableau de bord : chiffres par langue, mes mots, raccourcis (F11)
 api/app/quiz.py         composition d'une partie et barème du quiz (F09)
 db/maj/                 scripts pour mettre à jour une base existante
 extension/langues.js    langues, niveaux et liens affichés
@@ -109,6 +110,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
 | F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
 | F09-quiz | `db/`, `api/`, `extension/` | `GET /quiz/{langue}`, `POST /quiz/{langue}/parties` |
+| F11-tableau-de-bord | `api/`, `extension/` | `GET /tableau` (et `GET /mots`, `PUT /mots`, `DELETE /mots/{id}` de F03) |
 
 ## Flux principaux
 
@@ -159,6 +161,14 @@ db/demo/                violations de contraintes et échec de transaction
 3. La page joue la partie et prononce les mots avec `speechSynthesis`, sans appel réseau.
 4. À la fin, `POST /quiz/{langue}/parties` reçoit les réponses dans l'ordre. L'API recalcule le score, puis, dans une transaction, écrit la partie et applique à chaque mot la règle de F06 (`depots/revisions.noter`). Une erreur annule tout.
 
+### Tableau de bord (F11)
+
+1. Le bouton « Tableau de bord » du popup ouvre `tableau/tableau.html` dans un onglet.
+2. `GET /tableau` renvoie les chiffres de chaque langue, en lecture seule : une requête par bloc (niveaux, mots, parties, révisions des 7 derniers jours), filtrée sur l'utilisateur de la session (`depots/tableau.py`).
+3. « Mes mots » lit `GET /mots?langue=` pour chaque langue, puis filtre dans la page. « Je le connais » et « À apprendre » passent par `PUT /mots`, « Retirer » par `DELETE /mots/{id}` (F03).
+4. « Réviser » ouvre le popup (`chrome.action.openPopup`) ; « Jouer » ouvre le quiz de la langue.
+5. La carte « Budget Claude » lit `GET /claude/compte` et ne s'affiche que si la route répond 200.
+
 ## Mot connu : la règle unique
 
 F05, F07 et F08 utilisent la même fonction. Un mot est **connu** si :
@@ -192,6 +202,7 @@ Ces seuils sont un point de départ réglable, pas une norme officielle.
 
 L'extension suit la DA « Ay » d'Ayman (dossier `ma-da`, hors dépôt).
 
+- Thème sombre imposé (F11) : `data-theme="dark"` sur les pages popup, options, quiz et tableau de bord ; la bulle force `color-scheme: dark`.
 - `extension/commun.css` : jetons de la section 12 de `DA.md` copiés tels quels (clair, sombre par `prefers-color-scheme`, `prefers-reduced-motion`), polices et composants communs (boutons, champs). `popup/popup.css` et `options/options.css` n'utilisent que ces jetons.
 - `extension/polices/` : Bricolage Grotesque (titres) et Instrument Sans (texte) en woff2, avec leurs licences OFL. Aucune police ni icône chargée depuis un CDN.
 - La bulle vit dans un Shadow DOM : ses styles sont dans `STYLE_BULLE` (`page/bulle.js`), avec les mêmes valeurs via `light-dark()`. Ses polices sont déclarées dans `page/surlignage.css` sous des noms propres à l'extension (`Mot-a-mot …`), chargées par `chrome-extension://__MSG_@@extension_id__/` et ouvertes aux pages par `web_accessible_resources`.

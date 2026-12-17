@@ -160,6 +160,10 @@ Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent 
 - `revisions` → `mots_utilisateur`, `ON DELETE CASCADE` : l'historique n'a pas de sens sans le mot.
 - Toute colonne `langue` → `langues.code`, `ON DELETE RESTRICT`.
 
+## Lectures agrégées
+
+- Tableau de bord (F11) : `GET /tableau` lit `niveaux`, `mots_utilisateur` et `mots`, `parties`, `revisions` (7 derniers jours), une requête par bloc, toutes filtrées sur l'utilisateur de la session. Aucune écriture, aucun changement de schéma.
+
 ## Opérations transactionnelles
 
 | Opération | Écritures | Pourquoi ensemble |

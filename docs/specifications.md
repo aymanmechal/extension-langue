@@ -83,9 +83,10 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 |---|---|---|---|
 | F06 Réviser : les mots du jour dans le popup, la réponse fixe la prochaine date | [F06-reviser.md](features/F06-reviser.md) | P2 | close |
 | F09 Quiz ludique | fiche en cours d'écriture sur une autre branche, pas encore dans `features.json` | | en cours |
+| F11 Tableau de bord : chiffres par langue, mes mots à trier, raccourcis ; thème sombre | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | P2 | en cours |
 
 - **Données :** `revisions`, `mots_utilisateur` (`etape`, `prochaine_revision`).
-- **Routes :** `GET /revisions`, `POST /revisions`.
+- **Routes :** `GET /revisions`, `POST /revisions`, `GET /tableau` (F11, lecture seule).
 - **Règle F06 :** « Je savais » avance d'une étape (au plus 5) ; la prochaine révision tombe 1, 3, 7, 14 puis 30 jours plus tard. « Je ne savais pas » remet l'étape à 0 et le mot revient le lendemain. Pas d'appel à Claude.
 
 ## 4. Exigences non fonctionnelles
@@ -171,6 +172,7 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F06 | [F06-reviser.md](features/F06-reviser.md) | `test_f06_reviser.py`, `test_f06_popup.py` |
 | F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py` |
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
+| F11 | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | `test_f11_tableau.py`, `test_f11_tableau_page.py` |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 
 Les fichiers `*_regressions.py` et `*_controle.py` ajoutent des tests pour des défauts trouvés à l'essai ou au contrôle indépendant ; les tests validés avant le code n'ont pas été modifiés, sauf les cas acceptés par le propriétaire et notés dans [journal.md](journal.md). Chaque test cite son critère d'acceptation (CA) quand il en couvre un. Les fichiers de code de chaque fonctionnalité sont dans la section « Carte du code » de sa fiche.
