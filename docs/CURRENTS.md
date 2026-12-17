@@ -18,6 +18,7 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 ## TODO
 
 - [x] Propriétaire : créer une clé API Claude avec du crédit et une limite de dépense, la mettre dans `.env` ([cle-api.md](cle-api.md))
+- [ ] Relancer les tests après la refonte du tableau de bord et le menu commun (non lancés, Docker absent) : `docker compose run --rm tests pytest tests/test_f11_tableau_page.py tests/test_f11_controle.py tests/test_f13_acquis_page.py tests/test_f09_quiz_page.py tests/test_f08_options.py tests/test_f10_options.py`, puis commiter
 - [ ] Choisir et tester l'article de la démo : un article en anglais avec un mot à double sens (« bank », « fair », « match »)
 - [ ] Faire des captures d'écran de secours : bulle, surlignage, révision, « À mon niveau », options
 - [ ] Relire `docs/oral/pitch.md`

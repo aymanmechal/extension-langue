@@ -58,3 +58,9 @@ Mentions : « prise par l'agent, à relire » signifie que le propriétaire ne l
 - **Écart de procédure** : l'adaptation du faux Claude à l'en-tête `Authorization: Bearer` du SDK 2.21 est arrivée dans le commit de code `b6b0a43` et non dans un commit de tests séparé. Elle n'affaiblit aucune assertion.
 - **Limite connue** : changer `CLE_CHIFFREMENT` rend illisibles les clés personnelles déjà enregistrées ; leurs propriétaires doivent les enregistrer de nouveau.
 - **Mot déjà dans ma liste (CA11, décision du propriétaire, 13 h 15)** : le double-clic sur un mot gardé affiche ma traduction sans appeler Claude (quelques millisecondes au lieu de 1,5 à 3,5 s). Choix assumé : ma traduction passe avant le sens exact dans la nouvelle phrase. Conséquence : l'avis « clé manquante » n'est plus exigé pour un tel mot (commit séparé `4b8b543`).
+
+## 2026-12-17 : après le gel, avant l'oral
+
+- **Décision du propriétaire** : refonte visuelle du tableau de bord (F11) et menu commun au tableau de bord, au quiz et aux options, traitée comme une retouche visuelle et non comme une nouvelle fiche : même comportement, mêmes données, tests F11 inchangés. Détail dans la fiche F11.
+- **Imprévu** : Docker et Python absents sur le poste de la session. Rendu vérifié dans Chrome avec une page d'aperçu et des données factices (supprimée ensuite) ; les tests F08, F09, F11 et F13 restent à relancer.
+- **Ajout** : support de l'oral en 7 diapositives, `docs/oral/presentation.html` et sa copie PDF.

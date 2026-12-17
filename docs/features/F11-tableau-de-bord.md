@@ -87,9 +87,11 @@ Extension : bouton « Tableau de bord » dans le popup, qui ouvre `tableau/table
 | `api/app/routes/tableau.py` | `GET /tableau` : chiffres par langue, pourcentage de réussite de la semaine |
 | `api/app/depots/tableau.py` | SQL en lecture seule, une requête par bloc, filtrée sur l'utilisateur |
 | `api/app/main.py` | enregistre la route |
-| `extension/tableau/tableau.html` | page : vue d'ensemble, mes mots, tests et niveau, réglages, emplacement « Budget Claude » |
-| `extension/tableau/tableau.js` | chargement par le service worker, filtres, changement de statut, retrait, carte budget |
+| `extension/tableau/tableau.html` | page : sommaire latéral, résumé du jour, vue d'ensemble, mes mots, niveaux, emplacement « Budget Claude » |
+| `extension/tableau/tableau.js` | chargement par le service worker, cartes par langue (répartition, jauge de la semaine), filtres avec compteurs, tri, « Afficher plus », sommaire qui suit la section visible, changement de statut, retrait, carte budget |
 | `extension/tableau/tableau.css` | mise en page, avec les jetons de `commun.css` |
+| `extension/commun.css` | barre commune `.barre` et menu `.pages` (tableau de bord, quiz, options) |
+| `extension/quiz/quiz.html`, `options/options.html` | même menu en haut de page |
 | `extension/fond/service-worker.js` | actions `tableau`, `supprimerMot`, `compteClaude` |
 | `extension/popup/popup.html`, `popup.js` | bouton « Tableau de bord », qui ouvre la page dans un onglet |
 | `extension/popup/popup.html`, `options/options.html`, `quiz/quiz.html` | `data-theme="dark"` |
@@ -104,3 +106,4 @@ Extension : bouton « Tableau de bord » dans le popup, qui ouvre `tableau/table
 - 2026-12-17, 13 h 15 : essai réel du propriétaire, « aucun mot » alors que 10 mots étaient enregistrés (l'API lancée n'avait pas encore `/tableau`). La page attendait les chiffres pour charger les mots : les trois blocs se chargent maintenant indépendamment. Test de régression commité avant le correctif.
 - 2026-12-17 : décision du propriétaire (F13) : `GET /tableau` reçoit un champ `acquis` par langue. Dans un commit séparé « décision du propriétaire », `test_ca2_…` et `test_ca3_…` de `test_f11_tableau.py` attendent `"acquis": 0` dans la réponse comparée en entier. Voir [F13](F13-mots-acquis.md).
 - 2026-12-17, 13 h 25 : à la fusion avec F10, `test_ca10_budget_cache_si_la_route_repond_404` échouait : la route existe désormais et la carte affichait « 0.00 $ dépensés sur 0.00 $ » sans budget fixé. Correctif dans le code, test inchangé : la carte est cachée sans réponse ou sans budget, comme la barre du popup (`budget.js`).
+- 2026-12-17, après-midi : refonte visuelle demandée par le propriétaire, sans changer le comportement ni les données. Menu commun (Tableau de bord, Quiz, Test de vocabulaire, Réglages) sur le tableau de bord, le quiz et les options ; sommaire latéral ; résumé du jour avec « Réviser maintenant » ; cartes par langue avec barre de répartition et jauge de réussite ; tri, compteurs dans les filtres et « Afficher plus » par 40 mots. Les filtres restent des menus déroulants et les liens « Test de vocabulaire » et « Réglages » restent uniques, comme les tests l'exigent. Pas de tri « récent » : `GET /mots` ne renvoie pas de date. Rendu vérifié dans Chrome avec des données factices ; tests non relancés (Docker absent sur ce poste).

@@ -9,9 +9,15 @@
     <script type="module" src="quiz.js"></script>
   </head>
   <body>
-    <header>
+    <header class="barre">
       <span class="marque"><img src="../icones/logo.svg" alt="" width="24" height="24" />Mot à mot</span>
       <span id="langue" class="discret"></span>
+      <nav class="pages" aria-label="Pages de Mot à mot">
+        <a href="../tableau/tableau.html">Tableau de bord</a>
+        <a href="" aria-current="page">Quiz</a>
+        <a href="../options/options.html#langues">Test de vocabulaire</a>
+        <a href="../options/options.html">Réglages</a>
+      </nav>
     </header>
     <main>
       <p id="message" class="erreur" role="alert"></p>
