@@ -58,7 +58,7 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | F07 À mon niveau : article réécrit avec des mots connus, pourcentage de mots connus avant et après | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | P2 | close |
 | F10 Ma clé Claude, mon budget, plus de vitesse : cache des traductions, modèle rapide pour un mot, clé personnelle chiffrée, budget mensuel estimé | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | P2 | codée, contrôle à faire |
 
-- **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). Ni la traduction ni la réécriture ne sont conservées.
+- **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). La réécriture n'est pas conservée. Depuis F10, la traduction d'un mot est gardée dans `traductions_cache` et chaque appel à Claude est noté dans `consommations_claude`.
 - **Routes :** `POST /traductions`, `POST /analyses`, `POST /reecritures`.
 - **Interface :** bulle dans la page (Shadow DOM), surlignage par l'API CSS Custom Highlight, bouton « À mon niveau » du popup, vue de lecture dans un onglet de l'extension.
 

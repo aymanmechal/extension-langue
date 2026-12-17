@@ -22,7 +22,7 @@ class Compte(BaseModel):
 
 
 class Budget(BaseModel):
-    budget_usd: Annotated[float, Field(gt=0, le=10_000)] | None
+    budget_usd: Annotated[float, Field(ge=0.01, le=10_000)] | None
 
 
 class Cle(BaseModel):

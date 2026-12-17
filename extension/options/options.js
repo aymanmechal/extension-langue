@@ -165,7 +165,12 @@ $("cle-enregistrer").addEventListener("click", async () => {
 });
 $("cle-supprimer").addEventListener("click", () => claude({ action: "supprimerCleClaude" }, $("cle-erreur")));
 $("budget-enregistrer").addEventListener("click", () => {
-  const valeur = $("budget-champ").value.trim();
+  const champ = $("budget-champ");
+  const valeur = champ.value.trim();
+  if (!champ.checkValidity()) {
+    $("budget-erreur").textContent = "Le budget doit être un nombre de dollars, de 0,01 à 10 000.";
+    return;
+  }
   claude({ action: "budgetClaude", budget: valeur === "" ? null : Number(valeur) }, $("budget-erreur"));
 });
 

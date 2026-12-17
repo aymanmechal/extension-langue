@@ -165,7 +165,7 @@ Clé personnelle et budget mensuel. La clé est chiffrée par `pgp_sym_encrypt` 
 | Colonne | Type | Contraintes | Pourquoi |
 |---|---|---|---|
 | `utilisateur_id` | bigint | clé primaire `comptes_claude_pk`, FK `comptes_claude_utilisateur_fk`, `ON DELETE CASCADE` | Une ligne par compte |
-| `budget_usd` | numeric(10, 2) | `comptes_claude_budget_positif` : plus de 0 et 10 000 au plus | Nul : pas de budget |
+| `budget_usd` | numeric(10, 2) | `comptes_claude_budget_positif` : plus de 0 et 10 000 au plus | Nul : pas de budget. L'API exige au moins 0,01 $, sinon l'arrondi à 2 décimales donnerait 0 |
 | `cle_chiffree` | bytea | `comptes_claude_cle_complete` avec `fin_cle` | Jamais déchiffrée hors de l'appel à Claude, jamais renvoyée |
 | `fin_cle` | text | `comptes_claude_fin_cle_4` : 4 caractères | Seule partie affichée : « se termine par …abcd » |
 

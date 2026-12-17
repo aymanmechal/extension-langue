@@ -4,7 +4,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass
-from functools import cache
+from functools import lru_cache
 from typing import Annotated, Literal
 
 import anthropic
@@ -74,7 +74,8 @@ class Consommation:
     tokens_sortie: int
 
 
-@cache
+# Un seul client gardé : une clé perso déchiffrée ne reste pas en mémoire après d'autres appels.
+@lru_cache(maxsize=1)
 def _client(cle: str | None = None) -> anthropic.Anthropic:
     """`cle` : la clé personnelle de l'utilisateur ; sinon celle du serveur, dans .env."""
     if cle:

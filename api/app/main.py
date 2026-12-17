@@ -50,7 +50,7 @@ MESSAGES = {
     "statut": "Le statut doit être a_apprendre ou connu.",
     "traduction": "La traduction doit faire 500 caractères au plus.",
     "phrase": "La phrase doit faire 500 caractères au plus.",
-    "budget_usd": "Le budget doit être un nombre de dollars, plus de 0 et 10 000 au plus.",
+    "budget_usd": "Le budget doit être un nombre de dollars, de 0,01 à 10 000.",
     "cle": "La clé doit commencer par sk-ant- et faire de 20 à 300 caractères, sans espace.",
 }
 

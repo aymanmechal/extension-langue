@@ -38,7 +38,7 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 | Ouvrir une page (F04) | page → service worker → `POST /analyses` | rien |
 | « Apprendre cette page » (F05) | popup → page (texte) → service worker → `POST /pages` → Claude, puis transaction | `pages`, `mots`, `mots_utilisateur` |
 | Réviser (F06) | popup → service worker → `GET /revisions`, `POST /revisions` | `revisions`, `mots_utilisateur` |
-| « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → onglet `lecture/` | rien |
+| « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → onglet `lecture/` | `consommations_claude` (F10) |
 | Test de vocabulaire (F08) | options → service worker → `GET`, `POST /tests-vocabulaire/{langue}` | rien |
 | Clé et budget Claude (F10) | options, popup → service worker → `GET /claude/compte`, `PUT /claude/budget`, `PUT`/`DELETE /claude/cle` | `comptes_claude` |
 | Tout appel à Claude (F02, F05, F07, F10) | budget et clé lus avant l'appel, consommation notée après, chacun dans sa courte transaction | `consommations_claude`, `traductions_cache` (F02) |
@@ -119,7 +119,7 @@ db/demo/                violations de contraintes et échec de transaction
 
 1. Le content script lit le mot double-cliqué et sa phrase, puis les envoie au service worker.
 2. Le service worker appelle `POST /traductions` avec le jeton.
-3. L'API calcule la forme de base, interroge Claude et renvoie la traduction. Rien n'est écrit en base.
+3. L'API calcule la forme de base, interroge Claude et renvoie la traduction. Depuis F10, elle la garde dans `traductions_cache` et note la consommation (voir « Vitesse, clé et budget Claude ») ; rien n'est écrit dans les mots de l'utilisateur.
 4. Au clic sur « Apprendre », `PUT /mots` écrit le mot. Le content script relance le surlignage.
 
 ### Vitesse, clé et budget Claude (F10)
