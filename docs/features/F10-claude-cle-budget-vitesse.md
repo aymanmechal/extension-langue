@@ -69,6 +69,7 @@ La traduction d'un mot arrive plus vite, et coûte moins. Chaque utilisateur peu
 - [ ] CA7 : Une clé enregistrée est chiffrée en base (le texte de la clé n'y apparaît pas), n'est jamais renvoyée par l'API, et `fin_cle` vaut ses 4 derniers caractères. Les appels de l'utilisateur partent avec sa clé ; ceux d'un autre utilisateur avec celle du serveur.
 - [ ] CA8 : Isolation : un utilisateur ne voit ni la clé, ni le budget, ni la dépense d'un autre ; supprimer sa clé ne touche pas celle d'un autre.
 - [ ] CA9 : Contraintes nommées : budget positif, tokens et coût positifs, clé et fin de clé présentes ensemble.
+- [ ] CA11 (ajouté le 2026-12-17, 13 h 15, décision du propriétaire) : Étant donné un mot déjà dans ma liste avec une traduction (quelle que soit la forme double-cliquée), quand je le double-clique, la bulle affiche ma traduction et mon statut, sans appel à Claude, même sans clé. Le mot d'un autre utilisateur ne compte pas. Choix assumé : ma traduction gardée passe avant le sens exact dans la nouvelle phrase.
 - [ ] CA10 : Options : enregistrer une clé affiche « se termine par … » sans jamais afficher la clé ; fixer un budget affiche la barre ; le popup affiche aussi la barre.
 
 ## Cas d'erreur
@@ -124,3 +125,4 @@ Les deux modèles répondent (HTTP 200). Haiku est environ 2,4 fois plus rapide 
 - 2026-12-17 : un appel dont la réponse est inutilisable (502) n'est pas compté : limite connue, l'estimation peut être un peu basse.
 - 2026-12-17 : suite complète 325 tests verts (287 avant F10, plus 38), ruff check et ruff format sans erreur. Contrôle indépendant par le `verificateur` encore à faire : `passes` reste à false.
 - 2026-12-17 : contrôle indépendant KO. Un budget de 0,001 $ donnait 500, après l'arrondi PostgreSQL à 0,00. Corrigé : test de régression `api/tests/test_f10_controle.py`, budget minimum 0,01 $ (API et options). Le client Claude n'est plus gardé que pour la dernière clé (`lru_cache(maxsize=1)`), pour qu'une clé perso déchiffrée ne reste pas en mémoire.
+- 2026-12-17, 13 h 15 : CA11 ajouté à la demande du propriétaire (« ne pas retraduire un mot déjà dans ma base »). Tests `test_f10_mot_enregistre.py` écrits avant le code.
