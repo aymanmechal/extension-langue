@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mot à mot · Présentation de l'oral</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../extension/polices/BricolageGrotesque-latin.woff2") format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Instrument Sans"; src: url("../../extension/polices/InstrumentSans-latin.woff2") format("woff2"); font-weight: 400 700; }
+:root {
+  --bg: #FBE2D3; --surface: #FFF6EF; --ink: #2B1B14; --muted: #6E5446; --line: #E8C2AC;
+  --accent: #FF6B45; --accent-ink: #A4381A; --soft: #FFD2BF;
+  --ok: #2E7A4C; --ok-soft: #D9EEDC; --ko: #B8321A; --ko-soft: #FBD3C8;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --titre: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --texte: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #1C1512; color: var(--ink); font-family: var(--texte); overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; background: var(--bg); overflow: hidden; border-radius: 6px; }
+.slide { position: absolute; inset: 0; padding: 42px 64px 58px; display: none; flex-direction: column; gap: 16px; }
+.slide.active { display: flex; }
+.slide.active > * { animation: entree .35s ease both; }
+.slide.active > *:nth-child(2) { animation-delay: .05s; } .slide.active > *:nth-child(3) { animation-delay: .1s; } .slide.active > *:nth-child(4) { animation-delay: .15s; }
+@keyframes entree { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+h1, h2, h3, h4 { font-family: var(--titre); margin: 0; letter-spacing: -0.015em; }
+h2 { font-size: 38px; line-height: 1.08; font-weight: 700; }
+h3 { font-size: 20px; line-height: 1.15; font-weight: 700; }
+h4 { font-size: 16px; font-weight: 700; }
+p { margin: 0; }
+.kicker { font: 700 13px/1 var(--texte); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+.lead { font-size: 20px; line-height: 1.4; color: var(--muted); max-width: 1080px; }
+.small { font-size: 14px; color: var(--muted); line-height: 1.4; }
+code { font-family: var(--mono); font-size: .86em; background: var(--soft); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.tete { display: flex; flex-direction: column; gap: 8px; }
+.clair { background: var(--surface); border-left: 6px solid var(--accent); border-radius: 12px; padding: 12px 18px; font-size: 17px; line-height: 1.45; margin-top: auto; }
+.clair::before { content: "En clair"; display: block; font: 700 11px/1 var(--texte); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 5px; }
+.clair.analogie::before { content: "Analogie"; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px 17px; display: flex; flex-direction: column; gap: 8px; }
+.card p { font-size: 15.5px; line-height: 1.42; }
+.card.accent { border: 2px solid var(--accent); }
+.card.sombre { background: var(--ink); color: #F4E9DE; border-color: var(--ink); }
+.card.sombre .small { color: #D9C6B8; }
+.card.sombre code { background: #3A2C25; color: #FFD2BF; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); }
+.flex { display: flex; gap: 14px; } .col { display: flex; flex-direction: column; gap: 12px; }
+.grow { flex: 1; min-height: 0; }
+.num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #2A1004; font: 800 15px/1 var(--titre); flex: none; }
+.chip { display: inline-block; font: 600 12.5px/1 var(--texte); padding: 6px 10px; border-radius: 99px; background: var(--soft); color: var(--accent-ink); align-self: flex-start; }
+.chip.sombre { background: var(--ink); color: var(--bg); }
+.chip.ok { background: var(--ok-soft); color: var(--ok); } .chip.ko { background: var(--ko-soft); color: var(--ko); }
+.label { font: 700 11px/1 var(--texte); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+.term { background: #1E1410; color: #F4E9DE; font-family: var(--mono); font-size: 13.5px; line-height: 1.55; border-radius: 14px; padding: 14px 18px; white-space: pre-wrap; margin: 0; }
+.term .c { color: #A8917F; } .term .e { color: #FF9A7A; } .term .o { color: #9BD3A8; } .term .t { color: #fff; font-weight: 700; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font: 700 12.5px/1.2 var(--texte); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+td.oui { color: var(--ok); font-weight: 700; } td.non { color: var(--ko); font-weight: 700; } td.moy { color: var(--muted); }
+.mam { background: var(--surface); } th.mam { color: var(--accent-ink); }
+.pied { position: absolute; left: 64px; right: 64px; bottom: 18px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.pied b { font-family: var(--titre); color: var(--accent-ink); }
+
+/* Titre */
+.titre { justify-content: center; padding-left: 96px; }
+.titre h1 { font-size: 96px; line-height: .95; font-weight: 800; letter-spacing: -0.03em; }
+.slogan { font: 700 32px/1.2 var(--titre); color: var(--accent-ink); margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chips span { font-size: 15px; padding: 7px 12px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); }
+/* Sommaire */
+.som h3 { color: var(--accent-ink); font-size: 18px; }
+.som ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; }
+.som li::marker { font: 800 15px var(--titre); color: var(--accent); }
+/* Maquettes produit */
+.maquette { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: Georgia, serif; font-size: 15px; line-height: 1.5; color: #222; }
+.hl { background: #FFD2BF; color: #2B1B14; border-radius: 3px; padding: 0 2px; }
+.sel { background: #B6D3FF; padding: 0 2px; }
+.bulle { position: relative; background: #2B1B14; color: #F4E9DE; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+.bulle::before { content: ""; position: absolute; top: -7px; left: 40px; border: 7px solid transparent; border-top: 0; border-bottom-color: #2B1B14; }
+.bulle .tr { font: 700 19px/1.2 var(--titre); color: #FFB49C; }
+.bulle .btns { display: flex; gap: 6px; margin-top: 8px; }
+.bulle .btns span { font-size: 12px; padding: 5px 9px; border-radius: 8px; background: #3A2C25; }
+.bulle .btns span.p { background: var(--accent); color: #2A1004; font-weight: 700; }
+.etape { display: flex; flex-direction: column; gap: 10px; }
+.etape h3 { display: flex; gap: 10px; align-items: center; }
+/* Fonctionnalités */
+.feat { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.f { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; display: flex; flex-direction: column; gap: 3px; }
+.f .id { font: 800 13px/1 var(--titre); color: var(--accent-ink); }
+.f b { font-size: 15.5px; line-height: 1.2; }
+.f span:last-child { font-size: 13px; color: var(--muted); line-height: 1.3; }
+.groupe { display: flex; gap: 10px; align-items: center; margin: 10px 0 6px; }
+/* Lexique */
+.lex .card { padding: 12px 14px; gap: 5px; }
+.lex h4 { font-size: 17px; color: var(--accent-ink); }
+.lex p { font-size: 14px; }
+/* Diagrammes */
+.diag { position: relative; }
+.diag svg.fleches { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.zone { position: absolute; border: 2px dashed var(--accent); border-radius: 18px; }
+.zone .zt { position: absolute; top: -12px; left: 16px; background: var(--bg); padding: 0 8px; font: 700 13px/22px var(--texte); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
+.noeud { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.noeud h4 { font-size: 17px; margin-bottom: 3px; }
+.noeud p, .noeud ul { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.noeud ul { margin: 6px 0 0; padding-left: 16px; }
+.noeud.fort { background: var(--ink); border-color: var(--ink); color: #F4E9DE; }
+.noeud.fort p, .noeud.fort ul { color: #E2D1C4; } .noeud.fort h4 { color: #FFB49C; }
+.etiq { position: absolute; font: 600 12.5px/1.25 var(--texte); color: var(--accent-ink); background: var(--bg); padding: 2px 6px; border-radius: 6px; text-align: center; }
+/* Flux */
+.flux { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.flux .s, .cycle .s { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 7px; position: relative; }
+.flux .s:not(:last-child)::after, .cycle .s:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 13px; font: 800 18px/1 var(--titre); color: var(--accent); }
+.flux .s p { font-size: 13.5px; line-height: 1.38; }
+/* API en étages */
+.etages { display: flex; flex-direction: column; gap: 7px; }
+.etage { display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 9px 14px; }
+.etage .nom { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--accent-ink); }
+.etage p { font-size: 14.5px; line-height: 1.35; }
+.etage.fort { background: var(--ink); color: #F4E9DE; border-color: var(--ink); }
+.etage.fort .nom { color: #FFB49C; }
+/* Mini-tables */
+.mini { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.mini .mt { background: var(--ink); color: #F4E9DE; font: 700 14px/1 var(--mono); padding: 9px 12px; }
+.mini table { font-size: 14px; } .mini th, .mini td { padding: 6px 10px; } .mini th { font-size: 11px; }
+.mini td.k { font-family: var(--mono); color: var(--accent-ink); font-weight: 700; }
+.mini tr.vise td { background: var(--soft); }
+/* Transaction */
+.cases { display: flex; gap: 7px; align-items: center; }
+.case { width: 64px; height: 52px; border-radius: 10px; display: grid; place-items: center; font: 700 13px/1.1 var(--texte); text-align: center; flex: none; }
+.case.p { background: var(--ink); color: var(--bg); }
+.case.v { background: var(--ok-soft); color: var(--ok); border: 2px solid var(--ok); }
+.case.r { background: var(--ko-soft); color: var(--ko); border: 2px solid var(--ko); }
+.case.x { color: var(--muted); border: 2px dashed var(--line); }
+.slide.active .cases .case { animation: pop .3s ease both; }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+.lt { display: grid; grid-template-columns: 210px 1fr; align-items: center; gap: 14px; }
+.lt .t { font: 700 16px/1.25 var(--titre); }
+/* SDD */
+.cycle { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.cycle .s h4 { font-size: 15.5px; }
+.cycle .s p { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.cycle .s.cle { background: var(--ink); color: #F4E9DE; border-color: var(--ink); }
+.cycle .s.cle p { color: #D9C6B8; }
+.arbo div { display: grid; grid-template-columns: 300px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.arbo div span:first-child { font-family: var(--mono); font-size: 14px; color: var(--accent-ink); font-weight: 700; }
+.arbo div span:last-child { font-size: 15px; }
+.impr .card { gap: 6px; padding: 13px 15px; }
+.impr .q { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.impr .r { font-size: 14px; line-height: 1.38; color: var(--muted); }
+.impr .r::before { content: "→ "; color: var(--accent); font-weight: 800; }
+.gros { font: 800 72px/0.9 var(--titre); color: var(--accent); letter-spacing: -0.03em; }
+.regle { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--ko); border-radius: 12px; padding: 11px 14px; }
+.regle .tent { font-size: 16.5px; font-weight: 600; }
+.regle .non { font: 700 14px/1.6 var(--texte); color: var(--ko); }
+.regle code { grid-column: 1 / -1; justify-self: start; font-size: 12.5px; }
+.idee { padding: 22px 22px; gap: 12px; } .idee h3 { font-size: 25px; } .idee p { font-size: 18.5px; line-height: 1.45; } .idee .ex { font-size: 16px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: auto; }
+.ico { font-size: 40px; line-height: 1; }
+.liste { margin: 6px 0 4px; padding-left: 22px; display: flex; flex-direction: column; gap: 14px; font-size: 20px; }
+/* Contrôles et notes */
+#nav:not(:hover) { opacity: .25; }
+#nav { position: fixed; right: 14px; bottom: 12px; transition: opacity .2s; display: flex; gap: 6px; align-items: center; font: 13px var(--texte); color: #B5A193; z-index: 10; }
+#nav button { background: #2B201B; color: #F4E9DE; border: 1px solid #3A2C25; border-radius: 8px; padding: 6px 11px; font: inherit; cursor: pointer; }
+#barre { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); transition: width .25s; z-index: 10; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40vh; overflow: auto; background: rgba(28,21,18,.97); color: #F4E9DE; padding: 16px 24px 50px; font-size: 17px; line-height: 1.5; display: none; z-index: 9; border-top: 3px solid var(--accent); }
+#notes.ouvert { display: block; }
+#notes p { margin: 0 0 8px; }
+#notes code { background: #3A2C25; color: #FFD2BF; }
+aside.notes { display: none; }
+@media (prefers-reduced-motion: reduce) { .slide.active > *, .slide.active .cases .case { animation: none !important; } }
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  body { background: none; overflow: visible; }
+  #stage { position: static; transform: none !important; width: 1280px; height: auto; border-radius: 0; overflow: visible; background: none; }
+  .slide { display: flex !important; position: relative; width: 1280px; height: 720px; break-after: page; background: var(--bg); overflow: hidden; }
+  .slide > *, .case { animation: none !important; }
+  #nav, #notes, #barre { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="barre"></div>
+<div id="stage">
+
+<!-- 1. TITRE -->
+<section class="slide titre">
+  <div class="flex" style="align-items:center;gap:48px">
+    <svg width="200" height="200" viewBox="0 0 256 256" aria-label="Logo Mot à mot">
+      <rect width="256" height="256" rx="58" fill="#2B1B14"/>
+      <path d="M66 178 Q78 96 128 56 Q178 96 190 178" fill="none" stroke="#FBE2D3" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M106 118 H150 Q162 118 162 130 V146 Q162 158 150 158 H130 L114 172 V158 H106 Q94 158 94 146 V130 Q94 118 106 118 Z" fill="#FF6B45"/>
+    </svg>
+    <div>
+      <div class="kicker">Projet · Extension Chrome et base de données</div>
+      <h1 style="margin-top:12px">Mot à mot</h1>
+      <p class="slogan">Lis en VO. Garde les mots.</p>
+      <p class="lead" style="margin-top:14px;max-width:760px">Une extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà.</p>
+      <div class="chips"><span>Extension Chrome</span><span>API Python · FastAPI</span><span>PostgreSQL 17</span><span>IA Claude</span><span>Docker Compose</span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Démo d'abord, puis les points demandés : architecture, modèle relationnel, intégrité et transactions, sécurité et persistance, pourquoi une base relationnelle, résumé.</p></aside>
+</section>
+
+<!-- 10. ARCHITECTURE -->
+<section class="slide">
+  <div class="tete"><div class="kicker">1 · L'architecture</div><h2>L'architecture en gros : qui parle à qui</h2></div>
+  <div class="diag grow">
+    <div class="zone" style="left:0;top:14px;width:380px;height:430px"><span class="zt">Chrome · l'extension</span></div>
+    <div class="noeud" style="left:20px;top:40px;width:340px"><h4>Dans la page web</h4><p>« content script » : bulle, surlignage, lecture de l'article, menu de sélection</p></div>
+    <div class="noeud fort" style="left:20px;top:178px;width:340px"><h4>Service worker</h4><p>Le coursier. <b style="color:#FFD2BF">Seul à parler à l'API, seul à garder le jeton.</b></p></div>
+    <div class="noeud" style="left:20px;top:318px;width:340px"><h4>Pages de l'extension</h4><p>popup, options, quiz, tableau de bord</p></div>
+
+    <div class="zone" style="left:520px;top:14px;width:632px;height:300px"><span class="zt">Docker Compose · sur ta machine</span></div>
+    <div class="noeud fort" style="left:546px;top:44px;width:264px;height:246px"><h4>API · FastAPI</h4><p>127.0.0.1:8000</p>
+      <ul><li>vérifie chaque demande</li><li>sait qui est connecté</li><li>applique les règles métier</li><li>seule à écrire le SQL</li><li>seule à appeler Claude</li></ul></div>
+    <div class="noeud" style="left:890px;top:44px;width:240px;height:246px;text-align:center">
+      <svg width="74" height="84" viewBox="0 0 74 84" style="margin:4px auto 6px;display:block"><ellipse cx="37" cy="12" rx="34" ry="10" fill="#FFD2BF" stroke="#A4381A" stroke-width="2"/><path d="M3 12 V70 A34 10 0 0 0 71 70 V12" fill="#FFD2BF" stroke="#A4381A" stroke-width="2"/><path d="M3 32 A34 10 0 0 0 71 32 M3 51 A34 10 0 0 0 71 51" fill="none" stroke="#A4381A" stroke-width="2"/></svg>
+      <h4>PostgreSQL 17</h4><p>12 tables, contraintes nommées.<br>Données gardées dans un <b>volume</b> Docker.</p></div>
+    <div class="noeud" style="left:546px;top:366px;width:264px;border:2px solid var(--accent)"><h4>Claude · Anthropic</h4><p>Sur Internet. La clé reste dans l'API.</p></div>
+    <div class="noeud" style="left:890px;top:366px;width:240px;background:transparent;border-style:dashed"><h4 style="font-size:15px">Pour les tests</h4><p>base jetable + agent de test (imite Claude)</p></div>
+    <svg class="fleches" viewBox="0 0 1152 470" width="1152" height="470">
+      <defs><marker id="pt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FF6B45"/></marker></defs>
+      <g stroke="#FF6B45" stroke-width="3" fill="none" marker-start="url(#pt)" marker-end="url(#pt)">
+        <path d="M190 124 V172"/><path d="M190 264 V312"/><path d="M364 220 H540"/><path d="M814 166 H884"/><path d="M678 294 V360"/>
+      </g>
+    </svg>
+    <div class="etiq" style="left:200px;top:138px">messages internes</div>
+    <div class="etiq" style="left:200px;top:278px">messages internes</div>
+    <div class="etiq" style="left:390px;top:178px;width:130px">HTTP + JSON<br>+ jeton</div>
+    <div class="etiq" style="left:830px;top:136px">SQL</div>
+    <div class="etiq" style="left:690px;top:318px">HTTPS</div>
+  </div>
+  <div class="clair">Trois mondes séparés : le navigateur, le serveur (API + base, lancés par Docker), et l'IA sur Internet. Chaque flèche est une frontière contrôlée.</div>
+  <aside class="notes"><p>À gauche, l'extension dans Chrome, en trois parties. Au centre, l'API ; à droite, la base PostgreSQL ; les deux tournent dans Docker et n'écoutent que sur la machine locale. En bas, Claude.</p><p>À retenir : un seul composant de l'extension parle à l'API (le service worker), et un seul fichier de l'API parle à Claude. La clé de Claude ne sort jamais de l'API.</p></aside>
+</section>
+
+<!-- 3. SCHÉMA -->
+<section class="slide">
+  <div class="tete"><div class="kicker">2 · Le modèle relationnel</div><h2>12 tables PostgreSQL, reliées par des clés</h2></div>
+  <div><svg id="erd" viewBox="0 0 1152 468" width="1152" height="468" style="display:block"></svg></div>
+  <p style="font-size:16px;line-height:1.4"><b>mots</b> = dictionnaire commun, sans rien de personnel · <b>mots_utilisateur</b> = le carnet de chacun (traduction, phrase, révision) · une <b>clé étrangère composite</b> empêche de rattacher son mot à la page d'un autre.</p>
+  <aside class="notes"><p>Au centre, mots_utilisateur relie un utilisateur à un mot. Supprimer un compte supprime ses données (CASCADE) ; un mot utilisé ne peut pas être supprimé (RESTRICT).</p></aside>
+</section>
+
+<!-- 4. INTÉGRITÉ ET TRANSACTIONS -->
+<section class="slide">
+  <div class="tete"><div class="kicker">3 · Intégrité et transactions</div><h2>La base de données refuse les bêtises</h2></div>
+  <div class="grid g2 grow" style="align-items:start;gap:28px">
+    <div class="col">
+      <h3>Intégrité : des règles écrites dans la base</h3>
+      <p class="small">Même en tapant du SQL à la main, sans passer par l'API, PostgreSQL dit non et donne le nom de la règle.</p>
+      <div class="regle"><span class="tent">Créer deux comptes avec le même email</span><span class="non">✗ refusé</span><code>utilisateurs_email_unique</code></div>
+      <div class="regle"><span class="tent">Mettre le niveau « Z9 », qui n'existe pas</span><span class="non">✗ refusé</span><code>niveaux_niveau_valide</code></div>
+      <div class="regle"><span class="tent">Ranger mon mot dans la page de quelqu'un d'autre</span><span class="non">✗ refusé</span><code>mots_utilisateur_page_fk</code></div>
+    </div>
+    <div class="col">
+      <h3>Transaction : tout ou rien</h3>
+      <p class="small">« Apprendre cette page » enregistre la page et ses 30 mots <b>d'un seul coup</b>.</p>
+      <div class="card" style="gap:12px">
+        <span class="label">Si le 12ᵉ mot plante…</span>
+        <div class="cases"><div class="case v">page</div><div class="case v">mot 1</div><div class="case v">…</div><div class="case v">mot 11</div><div class="case r">mot 12<br>✗</div></div>
+        <span class="label" style="color:var(--ok)">… tout est annulé</span>
+        <div class="cases"><div class="case x">page</div><div class="case x">mot 1</div><div class="case x">…</div><div class="case x">mot 11</div><div class="case x">mot 12</div></div>
+        <p>Résultat : <b>0 page, 0 mot</b>. Jamais une page à moitié enregistrée.</p>
+      </div>
+    </div>
+  </div>
+  <div class="clair analogie"><b>Intégrité</b> = le videur à l'entrée : il applique le règlement à tout le monde, même à ceux qui passent par la porte de derrière. <b>Transaction</b> = un virement bancaire : l'argent part ET arrive, ou rien ne bouge.</div>
+  <aside class="notes"><p><b>À dire :</b> « Les règles ne sont pas seulement dans notre code, elles sont dans la base elle-même. Si quelqu'un contourne l'appli et écrit directement dans la base, elle refuse quand même, et elle dit quelle règle est violée. »</p><p>« Quand on apprend une page, on enregistre la page et 30 mots. C'est une transaction : soit tout passe, soit rien. Si le 12ᵉ mot échoue, la base annule les 11 premiers. »</p><p>Démo possible : <code>docker compose exec -T db psql -U app &lt; db/demo/contraintes.sql</code> puis <code>echec_12e_mot.sql</code>.</p></aside>
+</section>
+
+<!-- 5. SÉCURITÉ ET PERSISTANCE -->
+<section class="slide">
+  <div class="tete"><div class="kicker">4 · Sécurité et persistance</div><h2>Chacun ses mots, et rien ne se perd</h2></div>
+  <div class="grid g3 grow" style="gap:18px;margin-bottom:6px">
+    <div class="card idee"><div class="ico">🔑</div><h3>Chacun ses mots</h3><p>À la connexion, on reçoit un <b>badge</b> (le jeton). Le serveur regarde le badge pour savoir qui tu es : il ne croit jamais ce que tu affirmes.</p><p class="ex">Ana demande un mot de Bob → <b>introuvable</b> (404).</p></div>
+    <div class="card idee"><div class="ico">🔒</div><h3>Les secrets restent cachés</h3><p>Mots de passe <b>brouillés</b> (hachés) : même nous, on ne peut pas les lire. La clé de l'IA reste sur le serveur, jamais dans l'extension.</p><p class="ex">Le badge est gardé par le service worker, hors de portée des sites web.</p></div>
+    <div class="card idee"><div class="ico">🛡️</div><h3>Pas de piège dans le texte</h3><p>Ce qu'on tape est toujours traité comme du <b>texte</b>, jamais comme une commande. Ni pour la base (injection SQL), ni dans la page.</p><p class="ex">Un mot piégé reste un simple mot.</p></div>
+  </div>
+  <div class="card sombre" style="flex-direction:row;align-items:center;gap:30px;margin-top:auto">
+    <div class="cases" style="flex:none">
+      <div class="case p" style="width:130px;background:#3A2C25">🖥️ conteneur<br><span style="font-weight:500;font-size:11px">on peut le jeter</span></div>
+      <span style="font:800 22px/1 var(--titre);color:var(--accent)">⇄</span>
+      <div class="case v" style="width:130px">💾 volume<br><span style="font-weight:500;font-size:11px">les données</span></div>
+    </div>
+    <div><span class="label" style="color:#FFB49C">Persistance</span><p style="font-size:18px;margin-top:6px">On éteint tout, on rallume : <b>le compte et les mots sont toujours là</b>. Les données sont rangées à part, comme sur un disque dur externe.</p></div>
+  </div>
+  <aside class="notes"><p><b>À dire :</b> « Quand on se connecte, le serveur donne un badge. Ensuite il identifie la personne grâce au badge, pas grâce à ce qu'elle envoie. Donc Ana ne peut jamais voir les mots de Bob : pour elle, ils n'existent pas. »</p><p>« Les mots de passe sont brouillés de façon irréversible. La clé de l'IA ne quitte jamais le serveur. »</p><p>« La base tourne dans un conteneur Docker, mais les données sont sur un volume à part : on peut arrêter et relancer, rien ne se perd. » Démo : <code>docker compose down</code> puis <code>up</code>, les mots sont toujours là.</p></aside>
+</section>
+
+<!-- 6. POURQUOI RELATIONNEL -->
+<section class="slide">
+  <div class="tete"><div class="kicker">5 · Le choix de la base</div><h2>Pourquoi une base relationnelle ?</h2><p class="lead">Nos données sont <b>reliées entre elles</b> : un utilisateur a des mots, un mot vient d'une page, un mot a des révisions.</p></div>
+  <div class="grid g2" style="gap:22px">
+    <div class="card"><span class="chip ko">Juste stocker dans le navigateur</span>
+      <ul class="liste"><li>Tout disparaît si on désinstalle l'extension</li><li>Aucune règle : doublons et erreurs possibles</li><li>Pas d'écriture « tout ou rien »</li><li>Compter, trier, filtrer : à faire à la main</li></ul></div>
+    <div class="card accent"><span class="chip ok">PostgreSQL</span>
+      <ul class="liste"><li>Données sur le serveur, à l'abri</li><li>Règles imposées : email unique, liens obligatoires</li><li>Transactions : tout ou rien</li><li>Statistiques du tableau de bord en une requête</li></ul></div>
+  </div>
+  <div class="card" style="flex-direction:row;align-items:center;gap:20px">
+    <div class="ico" style="font-size:40px">📖</div>
+    <p style="font-size:19px;line-height:1.45">Exemple : le mot « <b>run</b> » est rangé <b>une seule fois</b> dans le dictionnaire commun (<code>mots</code>). Chaque utilisateur a sa propre fiche dessus (<code>mots_utilisateur</code>) : sa traduction, sa phrase, ses révisions. Pas de copie, pas d'incohérence.</p>
+  </div>
+  <div class="clair analogie">Un tableur dont les onglets sont reliés entre eux, et qui refuse toute ligne qui casse les règles.</div>
+  <aside class="notes"><p><b>À dire :</b> « On aurait pu tout garder dans le navigateur, mais nos données sont liées : utilisateurs, mots, pages, révisions. Une base relationnelle relie ces données avec des clés, impose des règles et permet le tout ou rien. Et les stats du tableau de bord sont juste des requêtes SQL. »</p></aside>
+</section>
+
+<!-- 7. RÉSUMÉ ET QUESTIONS -->
+<section class="slide">
+  <div class="tete"><div class="kicker">En résumé</div><h2>Ce qu'il faut retenir</h2></div>
+  <div class="grid g4" style="gap:14px">
+    <div class="card idee"><div class="ico">🧩</div><h3>Architecture</h3><p>Extension → API → PostgreSQL, le tout lancé par Docker.</p></div>
+    <div class="card idee"><div class="ico">🗂️</div><h3>Données</h3><p>12 tables reliées, des règles dans la base.</p></div>
+    <div class="card idee"><div class="ico">🔒</div><h3>Sécurité</h3><p>Chacun ne voit que ses mots, les secrets restent sur le serveur.</p></div>
+    <div class="card idee"><div class="ico">✅</div><h3>Tests</h3><p>Écrits <b>avant</b> le code, depuis les specs. L'IA n'a jamais le droit de les modifier.</p></div>
+  </div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:14px">
+    <h2 style="font-size:54px;line-height:1.05">On <span style="color:var(--accent-ink)">(Claude et moi)</span> vous remercie<br>d'avoir écouté !</h2>
+    <p class="slogan" style="font-size:24px;margin:0">Mot à mot · Lis en VO. Garde les mots.</p>
+  </div>
+  <aside class="notes"><p><b>Tests et IA, en une phrase :</b> « Pour chaque fonctionnalité, on a écrit la fiche, puis les tests, puis l'IA a codé. Elle n'a jamais le droit de changer un test pour le faire passer. Un agent de test, qui imite Claude, remplace l'IA dans les tests : ils sont gratuits et donnent toujours le même résultat. »</p><p>Questions probables : coût (environ 10 centimes par mois avec Haiku), erreur de l'IA (on peut corriger la traduction soi-même), données gardées (le mot, la phrase, l'adresse et le titre de la page, pas l'historique).</p></aside>
+</section>
+
+</div>
+
+<div id="notes"></div>
+<div id="nav">
+  <button id="prec" title="Diapo précédente (←)">←</button>
+  <button id="suiv" title="Diapo suivante (→)">→</button>
+  <button id="btn-notes" title="Notes de l'orateur (N)">Notes</button>
+  <button id="btn-plein" title="Plein écran (F)">Plein écran</button>
+</div>
+
+<script>
+// Schéma relationnel, dessiné en SVG.
+(function () {
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("erd");
+  const el = (nom, attrs, texte) => { const e = document.createElementNS(NS, nom); for (const k in attrs) e.setAttribute(k, attrs[k]); if (texte) e.textContent = texte; svg.appendChild(e); return e; };
+  const H = 26, L = 18;
+  const tables = [
+    ["sessions", 10, 0, 210, [["jeton_hash", "PK"], ["utilisateur_id", "FK"], ["expire_le", ""]]],
+    ["utilisateurs", 10, 104, 210, [["id", "PK"], ["email", "U CK"], ["mot_de_passe_hash", ""], ["cree_le", ""]]],
+    ["niveaux", 10, 228, 210, [["utilisateur_id", "PK FK"], ["langue", "PK FK"], ["niveau", "CK"]]],
+    ["parties", 10, 334, 210, [["id", "PK"], ["utilisateur_id", "FK"], ["langue", "FK"], ["nb_questions", "CK"], ["score", "CK"]]],
+    ["pages", 290, 0, 240, [["id", "PK"], ["utilisateur_id", "FK"], ["url", "U"], ["titre", ""], ["langue", "FK"], ["apprise_le", ""]]],
+    ["mots_utilisateur", 290, 170, 270, [["utilisateur_id", "PK FK"], ["mot_id", "PK FK"], ["page_id", "FK composite"], ["statut", "CK"], ["traduction", "CK"], ["phrase", ""], ["etape", "CK"], ["prochaine_revision", "CK"], ["acquis_le", "CK"]], true],
+    ["revisions", 600, 350, 230, [["id", "PK"], ["(utilisateur_id, mot_id)", "FK"], ["reussie", ""], ["faite_le", ""]]],
+    ["langues", 620, 20, 190, [["code", "PK"], ["nom", ""]]],
+    ["mots", 620, 170, 190, [["id", "PK"], ["langue", "FK"], ["lemme", "U CK"]]],
+    ["comptes_claude", 890, 32, 252, [["utilisateur_id", "PK FK"], ["budget_usd", "CK"], ["cle_chiffree", "chiffrée"], ["fin_cle", "CK"]]],
+    ["consommations_claude", 890, 150, 252, [["id", "PK"], ["utilisateur_id", "FK"], ["modele", ""], ["tokens_entree, _sortie", "CK"], ["cout_usd", "CK"]]],
+    ["traductions_cache", 890, 286, 252, [["langue, lemme, phrase", "PK"], ["traduction", "CK"], ["nature", ""]]],
+  ];
+  el("rect", { x: 878, y: 12, width: 272, height: 368, rx: 16, fill: "none", stroke: "#FF6B45", "stroke-width": 2, "stroke-dasharray": "6 5" });
+  el("rect", { x: 894, y: 4, width: 244, height: 18, fill: "#FBE2D3" });
+  el("text", { x: 900, y: 18, "font-family": "Instrument Sans, sans-serif", "font-size": 11, "font-weight": 700, fill: "#A4381A" }, "F10 · COÛT DE L'IA · FK → UTILISATEURS");
+  const defs = el("defs", {});
+  defs.innerHTML = '<marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#FF6B45"/></marker>';
+  const liens = ["M115 86 V104", "M115 228 V208", "M220 395 H250 V190 H220", "M290 60 H268 V130 H220", "M290 200 H262 V160 H220",
+    "M400 170 V140", "M560 213 H620", "M600 402 H425 V364", "M715 170 V88", "M530 54 H620"];
+  for (const d of liens) el("path", { d, fill: "none", stroke: "#FF6B45", "stroke-width": 2.5, "marker-end": "url(#fl)" });
+  for (const [nom, x, y, w, cols, fort] of tables) {
+    const h = H + cols.length * L + 6;
+    el("rect", { x, y, width: w, height: h, rx: 10, fill: fort ? "#FFD2BF" : "#FFF6EF", stroke: fort ? "#FF6B45" : "#E8C2AC", "stroke-width": fort ? 2.5 : 1 });
+    el("path", { d: `M${x} ${y + H} V${y + 10} Q${x} ${y} ${x + 10} ${y} H${x + w - 10} Q${x + w} ${y} ${x + w} ${y + 10} V${y + H} Z`, fill: "#2B1B14" });
+    el("text", { x: x + 10, y: y + 18, "font-family": "Cascadia Mono, Consolas, monospace", "font-size": 13.5, "font-weight": 700, fill: fort ? "#FFB49C" : "#F4E9DE" }, nom);
+    cols.forEach(([c, tag], i) => {
+      const ty = y + H + 14 + i * L;
+      el("text", { x: x + 10, y: ty, "font-family": "Cascadia Mono, Consolas, monospace", "font-size": 12, fill: "#2B1B14" }, c);
+      if (tag) el("text", { x: x + w - 8, y: ty, "text-anchor": "end", "font-family": "Instrument Sans, sans-serif", "font-size": 11, "font-weight": 700, fill: "#A4381A" }, tag);
+    });
+  }
+})();
+
+// Navigation, mise à l'échelle et notes de l'orateur.
+(function () {
+  const stage = document.getElementById("stage"), slides = [...document.querySelectorAll(".slide")];
+  const notes = document.getElementById("notes"), barre = document.getElementById("barre");
+  slides.forEach((s, i) => { if (i > 0 && i < slides.length - 1) { const p = document.createElement("div"); p.className = "pied"; p.innerHTML = `<b>Mot à mot</b><span>${i + 1} / ${slides.length}</span>`; s.appendChild(p); } });
+  let n = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+  function ajuster() { const k = Math.min(innerWidth / 1280, innerHeight / 720) * (document.fullscreenElement ? 1 : 0.97); stage.style.transform = `translate(-50%, -50%) scale(${k})`; }
+  function montrer(i) {
+    n = Math.min(Math.max(i, 0), slides.length - 1);
+    slides.forEach((s, j) => s.classList.toggle("active", j === n));
+    const a = slides[n].querySelector("aside.notes");
+    notes.innerHTML = `<span class="label">Notes · diapo ${n + 1}</span>` + (a ? a.innerHTML : "");
+    barre.style.width = `${((n + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${n + 1}`);
+  }
+  function plein() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); montrer(n + 1); }
+    else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); montrer(n - 1); }
+    else if (e.key === "Home") montrer(0);
+    else if (e.key === "End") montrer(slides.length - 1);
+    else if (e.key.toLowerCase() === "n") notes.classList.toggle("ouvert");
+    else if (e.key.toLowerCase() === "f") plein();
+  });
+  document.getElementById("prec").onclick = () => montrer(n - 1);
+  document.getElementById("suiv").onclick = () => montrer(n + 1);
+  document.getElementById("btn-notes").onclick = () => notes.classList.toggle("ouvert");
+  document.getElementById("btn-plein").onclick = plein;
+  addEventListener("resize", ajuster);
+  document.addEventListener("fullscreenchange", ajuster);
+  ajuster(); montrer(n);
+})();
+</script>
+</body>
+</html>
