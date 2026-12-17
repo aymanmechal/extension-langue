@@ -71,13 +71,15 @@ Lecture seule. La réécriture n'est pas conservée.
 |---|---|
 | `api/app/routes/reecritures.py` | `POST /reecritures` : longueur, niveau, mots inconnus, appel à Claude puis pourcentages |
 | `api/app/linguistique.py` | `part_connue` : pourcentage des mots connus d'un texte, avec la règle unique |
-| `api/app/ia.py` | `reecrire` : consigne et format de réponse `{"paragraphes": [...]}` |
+| `api/app/ia.py` | `reecrire` : consigne (un paragraphe par ligne, donc par bloc) et format de réponse `{"paragraphes": [...]}` |
 | `api/app/main.py` | Branche la route |
-| `extension/popup/popup.html`, `popup.js` | Bouton « À mon niveau », attente, erreurs et « Réessayer » |
-| `extension/fond/service-worker.js` | Action `reecrire` : lit l'article, appelle l'API, garde le résultat dans `storage.session` et ouvre l'onglet de lecture |
-| `extension/lecture/lecture.html`, `lecture.js`, `lecture.css` | Vue de lecture : titre, deux pourcentages, avertissement IA, « Revenir à l'article » |
+| `extension/popup/popup.html`, `popup.js` | Bouton « À mon niveau », attente, « Texte réécrit dans la page », erreurs et « Réessayer » |
+| `extension/fond/service-worker.js` | Action `reecrire` : lit l'article (texte original), appelle l'API, envoie le résultat à l'onglet (`afficherReecriture`) |
+| `extension/page/article.js` | `blocsDeLArticle` : blocs lus (texte et nœuds de texte), un par ligne du texte envoyé ; garde les derniers blocs lus |
+| `extension/page/reecriture.js` | Remplace le texte des blocs d'un coup, bandeau (Shadow DOM, pourcentages, avertissement IA), « Revenir au texte original » |
+| `extension/manifest.json` | Charge `page/reecriture.js` |
 
-**Tests :** `api/tests/test_f07_a_mon_niveau.py` (API, Claude simulé) et `api/tests/test_f07_lecture.py` (popup et vue de lecture dans Chromium).
+**Tests :** `api/tests/test_f07_a_mon_niveau.py` (API, Claude simulé) , `api/tests/test_f07_lecture.py` (erreurs dans le popup) et `api/tests/test_f07_dans_la_page.py` (texte remplacé, retour, bulle et surlignage, dans Chromium).
 
 ## Journal
 
@@ -90,3 +92,4 @@ Lecture seule. La réécriture n'est pas conservée.
   Avec « 90 % » et `with lecture.expect_event("close"):` autour du clic, le test passe (essai sur une copie, supprimée ensuite).
 - 2026-12-17 : le propriétaire demande de finir l'extension ; l'agent prend cette demande pour l'accord de corriger le test signalé (« 90 % », `expect_event("close")` autour du clic). Aucun autre test ni résultat attendu n'est touché.
 - 2026-12-17, 12 h 45 : **décision du propriétaire** : la réécriture remplace le texte dans la page, au lieu d'ouvrir l'onglet `lecture/`, avec un bandeau pour revenir au texte original ; le texte réécrit se traduit, s'apprend et se surligne comme le reste de la page. Conséquence : `test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article` (onglet de lecture) devient faux et est retiré dans un commit séparé « décision du propriétaire », avant le code. Ses vérifications (75 % et 90 %, balise en clair, page intacte au retour) passent dans `test_f07_dans_la_page.py`. Les tests d'API de F07 ne changent pas. `extension/lecture/` est supprimé.
+- 2026-12-17 : codée. `extension/lecture/` supprimé. La consigne de Claude précise « un paragraphe par ligne » : c'est ce qui permet de remettre chaque paragraphe dans son bloc. Aucune route ni donnée ne change.

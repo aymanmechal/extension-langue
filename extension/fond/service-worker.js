@@ -43,11 +43,11 @@ async function ouvrirSession(route, { email, motDePasse }) {
 }
 
 // Le texte de l'article affiché dans l'onglet, ou une erreur à montrer telle quelle.
-async function lirePage(onglet) {
+async function lirePage(onglet, original = false) {
   const illisible = (detail) => ({ erreur: { ok: false, code: 422, detail } });
   let page;
   try {
-    page = await chrome.tabs.sendMessage(onglet, { action: "lirePage" });
+    page = await chrome.tabs.sendMessage(onglet, { action: "lirePage", original });
   } catch {
     return illisible("Cette page ne peut pas être lue. Recharge-la, ou ouvre un article.");
   }
@@ -65,23 +65,18 @@ async function apprendrePage({ onglet }) {
   return resultat;
 }
 
-// La réécriture s'ouvre dans un onglet de l'extension : la page d'origine n'est jamais modifiée.
+// La réécriture remplace le texte de l'article dans son onglet.
 async function reecrire({ onglet }) {
-  const { page, erreur } = await lirePage(onglet);
+  const { page, erreur } = await lirePage(onglet, true);
   if (erreur) return erreur;
   const { langue, titre, texte } = page;
   const resultat = await appeler("POST", "/reecritures", { langue, titre, texte });
   if (!resultat.ok) return resultat;
-
-  // storage.session reste en mémoire et n'est lisible que par l'extension.
-  const id = crypto.randomUUID();
-  await chrome.storage.session.set({ [`lecture-${id}`]: { langue, titre, ...resultat.donnees } });
-  const { index } = await chrome.tabs.get(onglet);
-  await chrome.tabs.create({
-    url: chrome.runtime.getURL(`lecture/lecture.html?id=${id}`),
-    index: index + 1,
-    openerTabId: onglet, // Fermer la lecture ramène à l'article.
-  });
+  try {
+    await chrome.tabs.sendMessage(onglet, { action: "afficherReecriture", ...resultat.donnees });
+  } catch {
+    return { ok: false, code: 422, detail: "L'onglet a été fermé ou rechargé entre-temps." };
+  }
   return { ok: true };
 }
 

@@ -12,7 +12,8 @@ Le plan du code tel qu'il est : F01 à F08 sont codées. Les specs sont dans [sp
  ┌─────────────────────────────────────────────────┐                   ┌────────────────────────────────────┐
  │ page/  content script, dans chaque page web     │                   │ api  FastAPI, 127.0.0.1:8000       │
  │   bulle (F02, F03), surlignage (F04),           │                   │   routes/   validation, une route  │
- │   lecture de l'article (F05, F07)               │                   │             = un point d'entrée    │
+ │   lecture de l'article (F05, F07),              │
+ │   texte réécrit dans la page (F07)              │                   │             = un point d'entrée    │
  │        │ chrome.runtime messages                │                   │   securite  Argon2, jeton, session │
  │        v                                        │  HTTP/JSON        │   linguistique, estimation         │
  │ fond/  service worker ── seul à lire le jeton ──┼─ Bearer jeton ───>│   depots/   seul dossier avec SQL  │──SQL──> db  PostgreSQL 17
@@ -21,7 +22,7 @@ Le plan du code tel qu'il est : F01 à F08 sont codées. Les specs sont dans [sp
  │ popup/   connexion, apprendre cette page (F05), │                   └────────────────────────────────────┘
  │          révision (F06), à mon niveau (F07)     │
  │ options/ niveaux (F01), test (F08)              │                   Tests : service tests (pytest, Playwright, Chromium)
- │ lecture/ article réécrit (F07)                  │                   + db-tests (PostgreSQL jetable) + faux Claude
+ │ quiz/    page du quiz (F09)                     │                   + db-tests (PostgreSQL jetable) + faux Claude
  └─────────────────────────────────────────────────┘
 ```
 
@@ -38,7 +39,7 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 | Ouvrir une page (F04) | page → service worker → `POST /analyses` | rien |
 | « Apprendre cette page » (F05) | popup → page (texte) → service worker → `POST /pages` → Claude, puis transaction | `pages`, `mots`, `mots_utilisateur` |
 | Réviser (F06) | popup → service worker → `GET /revisions`, `POST /revisions` | `revisions`, `mots_utilisateur` |
-| « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → onglet `lecture/` | rien |
+| « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → content script : texte remplacé dans la page | rien |
 | Test de vocabulaire (F08) | options → service worker → `GET`, `POST /tests-vocabulaire/{langue}` | rien |
 
 ## Stack
@@ -85,7 +86,6 @@ extension/fond/         service worker : appels à l'API, jeton
 extension/page/         content script : bulle et surlignage
 extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, test de vocabulaire, liens vers les tests
-extension/lecture/      vue de lecture d'un article réécrit (F07)
 extension/quiz/         page du quiz (F09)
 api/app/quiz.py         composition d'une partie et barème du quiz (F09)
 db/maj/                 scripts pour mettre à jour une base existante
@@ -144,7 +144,8 @@ db/demo/                violations de contraintes et échec de transaction
 2. L'API refuse un texte de plus de 5 000 caractères, sans appeler Claude. Elle lit le niveau et les statuts, sans rien écrire.
 3. Claude reçoit le niveau, le texte et les mots inconnus (ni connus, ni à apprendre). Le titre ne part pas.
 4. L'API calcule elle-même les deux pourcentages avec la règle unique (`linguistique.part_connue`).
-5. Le service worker range la réponse dans `chrome.storage.session` et ouvre `lecture/lecture.html` à côté de l'article. La page d'origine n'est jamais modifiée.
+5. Le service worker envoie la réponse au content script de l'onglet (`afficherReecriture`). `page/reecriture.js` met le paragraphe *i* dans le premier nœud de texte du bloc *i* lu par `article.js`, vide les autres nœuds du bloc, et garde leurs valeurs d'origine. Les éléments ne changent pas. Un bandeau fixe (Shadow DOM) affiche les deux pourcentages et « Revenir au texte original », qui remet chaque nœud à sa valeur.
+6. Le texte réécrit est fait de nœuds de texte ordinaires : la bulle (F02, F03) et le surlignage (F04) s'y appliquent sans code propre à F07.
 
 ### Test de vocabulaire (F08)
 

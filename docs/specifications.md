@@ -59,7 +59,7 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 
 - **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). Ni la traduction ni la réécriture ne sont conservées.
 - **Routes :** `POST /traductions`, `POST /analyses`, `POST /reecritures`.
-- **Interface :** bulle dans la page (Shadow DOM), surlignage par l'API CSS Custom Highlight, bouton « À mon niveau » du popup, vue de lecture dans un onglet de l'extension.
+- **Interface :** bulle dans la page (Shadow DOM), surlignage par l'API CSS Custom Highlight, bouton « À mon niveau » du popup, texte réécrit à la place de l'article avec un bandeau pour revenir au texte original.
 
 ### Périmètre 3 : Vocabulaire
 
@@ -169,7 +169,7 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F04 | [F04-surligner.md](features/F04-surligner.md) | `test_f04_surligner.py`, `test_f04_regressions.py` |
 | F05 | [F05-apprendre-cette-page.md](features/F05-apprendre-cette-page.md) | `test_f05_apprendre_cette_page.py`, `test_f05_popup.py`, `test_f05_regressions.py`, `test_f05_controle.py` |
 | F06 | [F06-reviser.md](features/F06-reviser.md) | `test_f06_reviser.py`, `test_f06_popup.py` |
-| F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py` |
+| F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py`, `test_f07_dans_la_page.py` |
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 
