@@ -1,4 +1,4 @@
-# Projet : AyTrad
+# Projet : Mot à mot
 
 <!-- Référence produit. Le détail d'une fonctionnalité va dans sa fiche docs/features/Fxx-*.md. -->
 

@@ -1,4 +1,4 @@
-# AyTrad
+# Mot à mot
 
 <!-- Notes pour les humains (les commentaires HTML ne sont pas envoyés à l'agent).
 Ce fichier est une CARTE, pas un manuel : environ 100 lignes, 200 au maximum.
@@ -9,7 +9,7 @@ Ce fichier est une CARTE, pas un manuel : environ 100 lignes, 200 au maximum.
 - Une règle qui ne doit JAMAIS être enfreinte doit aussi être imposée par un outil (test, hook, CI). -->
 
 Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà. On double-clique sur un mot pour le traduire dans sa phrase, on l'enregistre, il est surligné partout, puis on le révise.
-Stack : extension Manifest V3 en JavaScript sans compilation, API FastAPI, PostgreSQL, Claude Opus 5.5, Docker Compose.
+Stack : extension Manifest V3 en JavaScript sans compilation, API FastAPI, PostgreSQL, Claude (Opus 5.5 par défaut dans le code, Haiku 5.5 conseillé dans `.env` par `CLAUDE_MODELE`), Docker Compose.
 
 ## Lire le minimum : routage par tâche
 

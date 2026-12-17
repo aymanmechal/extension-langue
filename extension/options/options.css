@@ -37,3 +37,10 @@ legend + * { clear: both; }
 .resultat { margin-bottom: var(--s-1); font-size: var(--text-lg); }
 .resultat strong { font-family: var(--font-display); font-size: var(--title-sm); letter-spacing: -.02em; }
 .attention { color: var(--warn); }
+
+/* Comment ça marche : une liste à filets, pas des cartes. */
+.comment h2 { margin-bottom: var(--s-3); }
+.comment ol { margin: 0; padding: 0; list-style: none; counter-reset: etape; }
+.comment li { position: relative; padding: var(--s-3) 0 var(--s-3) 2em; border-top: 1px solid var(--line); counter-increment: etape; }
+.comment li::before { content: counter(etape); position: absolute; left: 0; font-family: var(--font-display); font-weight: 700; color: var(--accent-ink); }
+.comment li:last-child { border-bottom: 1px solid var(--line); }

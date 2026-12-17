@@ -1,6 +1,20 @@
-# AyTrad
+# Mot à mot
 
-Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà.
+**Lis en VO. Garde les mots.** Extension Chrome pour progresser en anglais ou en espagnol avec les articles que tu lis déjà.
+
+## Pourquoi pas Google Traduction ?
+
+Google Traduction traduit la page : tu lis en français, et tu n'apprends rien. Il oublie aussi tout ce que tu as cherché. Mot à mot laisse la page en VO et t'aide seulement sur le mot qui te bloque, puis le garde pour toi.
+
+| | Google Traduction | Mot à mot |
+|---|---|---|
+| Ce que tu lis | La page en français | La page en VO, avec une aide mot par mot |
+| Sens d'un mot | Liste de sens, ou phrase entière traduite | Le sens du mot **dans cette phrase** |
+| Après la traduction | Rien n'est gardé | Le mot est gardé avec sa phrase |
+| Sur les autres sites | Rien | Le mot est surligné partout, même conjugué ou au pluriel |
+| Mémoriser | À faire seul | Révision au bon moment, dans la phrase où tu l'as lu |
+| Article trop dur | Tout traduire | Le réécrire avec des mots que tu connais |
+| Ton niveau | Inconnu | Les mots déjà connus à ton niveau ne sont pas proposés |
 
 - **Traduire :** un double-clic sur un mot donne sa traduction dans la phrase.
 - **Enregistrer :** « Apprendre » ou « Je connais » range le mot dans sa liste.
@@ -16,7 +30,7 @@ Chaque utilisateur a un compte et ne voit que ses mots.
 
 - Docker avec Docker Compose 2
 - Chrome 123 ou plus récent
-- Facultatif : une clé API Claude avec du crédit, pour les traductions ([console.anthropic.com](https://console.anthropic.com/))
+- Facultatif : une clé API Claude avec du crédit, pour les traductions ([console.anthropic.com](https://console.anthropic.com/)). Pas d'abonnement : l'API se paie à l'usage, et avec Claude Haiku 5.5 un lecteur régulier coûte de l'ordre de quelques centimes par mois (calcul dans `docs/note-pour-ayman.md`)
 
 ## Configurer
 
@@ -30,6 +44,7 @@ Puis remplir `.env`, qui n'est jamais commité :
 |---|---|
 | `POSTGRES_PASSWORD` | Mot de passe de la base locale, au choix. Lettres et chiffres seulement |
 | `ANTHROPIC_API_KEY` | Clé API Claude. Peut rester vide |
+| `CLAUDE_MODELE` | `claude-haiku-5-5` dans `.env.example`, le moins cher. Vide : `claude-opus-5-5`, environ 40 fois plus cher |
 
 ### Sans clé Claude
 

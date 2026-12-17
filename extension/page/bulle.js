@@ -13,17 +13,17 @@ STYLE_BULLE.replaceSync(`
     border-radius: 12px; background: color-mix(in srgb, var(--surface) 92%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
     color: var(--ink); box-shadow: 0 2px 6px rgb(var(--shadow) / .08), 0 22px 52px -18px rgb(var(--shadow) / .32), 0 0 0 1px light-dark(transparent, var(--line));
-    font: 400 15px/1.45 'AyTrad Instrument Sans', ui-sans-serif, system-ui, sans-serif; text-align: left;
+    font: 400 15px/1.45 'Mot-a-mot Instrument Sans', ui-sans-serif, system-ui, sans-serif; text-align: left;
     animation: entree 380ms cubic-bezier(.34, 1.45, .64, 1) both; }
   @keyframes entree { from { opacity: 0; transform: translateY(16px); } }
   ::selection { background: var(--accent-soft); color: var(--ink); }
   p { margin: 0; overflow-wrap: anywhere; }
-  .traduction { font: 700 20px/1.2 'AyTrad Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; letter-spacing: -.02em; }
+  .traduction { font: 700 20px/1.2 'Mot-a-mot Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; letter-spacing: -.02em; }
   .discret { margin-top: 2px; color: var(--muted); font-size: 13px; }
   input { display: block; box-sizing: border-box; width: 100%; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line);
     border-radius: 10px; background: var(--surface); color: inherit; font: inherit; caret-color: var(--accent); }
   button { margin: 12px 8px 0 0; padding: 8px 14px; border: 0; border-radius: 10px;
-    background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: 600 14px/1.2 'AyTrad Instrument Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer;
+    background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: 600 14px/1.2 'Mot-a-mot Instrument Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer;
     transition: transform 140ms cubic-bezier(.34, 1.45, .64, 1), background 140ms cubic-bezier(.16, 1, .3, 1); }
   button:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
   button:first-of-type { background: var(--accent); color: var(--on-accent); }

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "AyTrad",
+  "name": "Mot à mot",
   "version": "0.1.0",
-  "description": "Progresser en anglais ou en espagnol en lisant le web.",
+  "description": "Double-clique sur un mot anglais ou espagnol : son sens dans la phrase. Garde-le, il est surligné partout et tu le révises.",
   "minimum_chrome_version": "123",
   "permissions": ["storage"],
   "host_permissions": ["http://localhost:8000/*"],
@@ -14,11 +14,11 @@
       "css": ["page/surlignage.css"]
     }
   ],
-  "icons": { "16": "icones/aytrad-16.png", "32": "icones/aytrad-32.png", "48": "icones/aytrad-48.png", "128": "icones/aytrad-128.png" },
+  "icons": { "16": "icones/logo-16.png", "32": "icones/logo-32.png", "48": "icones/logo-48.png", "128": "icones/logo-128.png" },
   "web_accessible_resources": [{ "resources": ["polices/*.woff2"], "matches": ["http://*/*", "https://*/*"] }],
   "action": {
     "default_popup": "popup/popup.html",
-    "default_icon": { "16": "icones/aytrad-16.png", "32": "icones/aytrad-32.png" }
+    "default_icon": { "16": "icones/logo-16.png", "32": "icones/logo-32.png" }
   },
   "options_ui": { "page": "options/options.html", "open_in_tab": true }
 }

@@ -10,7 +10,7 @@ Ce document décrit la structure **prévue**. F01 à F08 sont codées.
 ```text
 [Page web + content script] --messages--> [Service worker] --HTTP/JSON--> [API FastAPI] --SQL--> [PostgreSQL]
 [Popup, options]            --messages-->        |                              |
-                                                                                \--HTTPS--> [Claude Opus 5.5]
+                                                                                \--HTTPS--> [Claude]
 ```
 
 Le service worker est le seul à parler à l'API et à lire le jeton de session. Une page web ne peut donc pas le voler.
@@ -27,7 +27,7 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 | Forme de base d'un mot | `simplemma` | Gère l'anglais et l'espagnol sans modèle à télécharger |
 | Fréquence des mots | `wordfreq` | Donne les mots les plus courants dans les deux langues |
 | Mots de passe | `argon2-cffi` | Argon2 est lent et coûteux à attaquer, contrairement à un hachage rapide |
-| IA | Claude Opus 5.5 avec le SDK `anthropic` | Traduit selon la phrase et réécrit un texte, ce qu'un dictionnaire ne fait pas |
+| IA | Claude avec le SDK `anthropic` : Opus 5.5 par défaut, modèle réglable par `CLAUDE_MODELE` (Haiku 5.5 dans `.env.example`) | Traduit selon la phrase et réécrit un texte, ce qu'un dictionnaire ne fait pas. Haiku coûte environ 40 fois moins qu'Opus 5.5 |
 | Tests | pytest et vrai PostgreSQL, Playwright pour le parcours complet | Les contraintes et les transactions ne se testent pas avec une base simulée |
 | Lancement | Docker Compose | Imposé |
 
@@ -147,6 +147,6 @@ L'extension suit la DA « Ay » d'Ayman (dossier `ma-da`, hors dépôt).
 
 - `extension/commun.css` : jetons de la section 12 de `DA.md` copiés tels quels (clair, sombre par `prefers-color-scheme`, `prefers-reduced-motion`), polices et composants communs (boutons, champs). `popup/popup.css` et `options/options.css` n'utilisent que ces jetons.
 - `extension/polices/` : Bricolage Grotesque (titres) et Instrument Sans (texte) en woff2, avec leurs licences OFL. Aucune police ni icône chargée depuis un CDN.
-- La bulle vit dans un Shadow DOM : ses styles sont dans `STYLE_BULLE` (`page/bulle.js`), avec les mêmes valeurs via `light-dark()`. Ses polices sont déclarées dans `page/surlignage.css` sous des noms propres à l'extension (`AyTrad …`), chargées par `chrome-extension://__MSG_@@extension_id__/` et ouvertes aux pages par `web_accessible_resources`.
+- La bulle vit dans un Shadow DOM : ses styles sont dans `STYLE_BULLE` (`page/bulle.js`), avec les mêmes valeurs via `light-dark()`. Ses polices sont déclarées dans `page/surlignage.css` sous des noms propres à l'extension (`Mot-a-mot …`), chargées par `chrome-extension://__MSG_@@extension_id__/` et ouvertes aux pages par `web_accessible_resources`.
 - Le surlignage utilise le corail doux `#FFD2BF` sous l'encre `#2B1B14`, fixes pour rester lisibles sur tout site.
 - `extension/icones/` : logo (le A commun et une bulle de dialogue corail au cœur), SVG sources clair et sombre, PNG 16, 32, 48 et 128 px branchés dans `manifest.json`.

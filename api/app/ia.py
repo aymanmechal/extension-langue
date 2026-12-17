@@ -11,7 +11,9 @@ from pydantic import BaseModel, Field, StringConstraints, ValidationError
 
 from app.linguistique import Langue
 
-MODELE = "claude-opus-5-5"
+# Opus 5.5 par défaut, choix du propriétaire. CLAUDE_MODELE dans .env permet d'en changer
+# sans toucher au code, par exemple claude-haiku-5-5, environ 40 fois moins cher.
+MODELE = os.environ.get("CLAUDE_MODELE") or "claude-opus-5-5"
 NOMS_DES_LANGUES: dict[Langue, str] = {"en": "anglais", "es": "espagnol"}
 
 MESSAGE_CLE_MANQUANTE = "Traduction indisponible : clé Claude manquante dans .env."

@@ -33,7 +33,8 @@ SEUIL = 0.5  # Score corrigé à atteindre pour réussir une tranche.
 
 
 def _sans_accent(mot: str) -> str:
-    return unicodedata.normalize("NFD", mot)
+    decompose = unicodedata.normalize("NFD", mot)
+    return "".join(c for c in decompose if not unicodedata.combining(c))
 
 
 def mots_du_test(langue: Langue) -> list[str]:
