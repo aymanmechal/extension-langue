@@ -38,7 +38,7 @@ Procédure : [publication.md](publication.md), section 1. Décision et limites :
 
 Liste complète : section VALIDATIONS de `CURRENTS.md`. L'agent prépare, le propriétaire tranche.
 
-- [ ] Préparer pour le propriétaire un récapitulatif court des tests F06 à F09 validés « par délégation » et des décisions marquées « à relire » dans `journal.md` (Haiku 5.5 dans `.env.example`, limite F07 de 5 000 caractères, test F08 de 36 mots, correction du test F07 `f31a14c`).
+- [x] Préparer pour le propriétaire un récapitulatif court des tests F06 à F09 validés « par délégation » et des décisions marquées « à relire » dans `journal.md` (Haiku 5.5 dans `.env.example`, limite F07 de 5 000 caractères, test F08 de 36 mots, correction du test F07 `f31a14c`). Fait le 2026-12-18 : [a-relire.md](a-relire.md).
 - [ ] **[propriétaire]** Confirmer ou corriger ces points, et les deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse, touches 1 à 4).
 - [ ] **[propriétaire]** Essayer le parcours complet dans Chrome sous Windows : rendu du popup, des options, de la bulle, du tableau de bord et du quiz.
 - [ ] **[propriétaire]** Juger la qualité des traductions sur un vrai article en anglais et un en espagnol.

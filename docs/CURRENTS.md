@@ -14,7 +14,7 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 
 ## Prochaines étapes
 
-Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider.
+Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider. Lot 3 : récapitulatif prêt dans [a-relire.md](a-relire.md), le reste attend le propriétaire.
 
 ## TODO
 
@@ -24,7 +24,7 @@ Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus hau
 - [ ] Propriétaire : remplacer la clé Claude, elle a circulé dans une conversation (PLAN, lot 1). L'ancienne n'est ni dans le dépôt ni dans l'historique Git (vérifié le 2026-12-18).
 - [ ] Propriétaire : créer la base Neon et le service Render, puis donner l'adresse HTTPS (PLAN, lot 2)
 - [ ] Propriétaire : valider la fiche F14 et répondre à ses deux questions (PLAN, lot 2)
-- [ ] Propriétaire : relire deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse pour la question « mot », touches 1 à 4) (PLAN, lot 3)
+- [ ] Propriétaire : répondre au récapitulatif [a-relire.md](a-relire.md) : tests F06 à F09 validés par délégation, décisions « à relire », deux précisions de la fiche F09 (PLAN, lot 3)
 - [ ] Propriétaire : renommer le dossier local `AyTrad` (bloqué le 2026-12-18, dossier ouvert dans Claake Code)
 
 ## VALIDATIONS
@@ -34,7 +34,7 @@ Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus hau
 - [ ] Tests validés **avant** l'implémentation : F01 à F05 validés par le propriétaire, F06 à F09 par délégation
 - [ ] Mise en page du popup, des options et de la bulle, rendu de la DA et textes de marque, dans Chrome sous Windows
 - [ ] Qualité des traductions sur un vrai article en anglais et un en espagnol
-- [ ] Décisions prises par l'agent, marquées « à relire » dans [journal.md](journal.md) : Haiku 5.5 dans `.env.example`, limite F07 de 5 000 caractères, test F08 de 36 mots, correction du test de F07 (`f31a14c`)
+- [ ] Décisions prises par l'agent, marquées « à relire » dans [journal.md](journal.md) (récapitulées dans [a-relire.md](a-relire.md)) : Haiku 5.5 dans `.env.example`, limite F07 de 5 000 caractères, test F08 de 36 mots, correction du test de F07 (`f31a14c`)
 
 ## BUGS
 
