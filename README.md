@@ -26,6 +26,8 @@ Google Traduction traduit la page : tu lis en français, et tu n'apprends rien. 
 
 Chaque utilisateur a un compte et ne voit que ses mots.
 
+Spécifications complètes (périmètres, exigences, traçabilité vers les tests) : [docs/specifications.md](docs/specifications.md).
+
 ## Prérequis
 
 - Docker avec Docker Compose 2
@@ -55,7 +57,8 @@ Après avoir ajouté la clé, relancer `docker compose up -d`.
 ## Lancer
 
 ```bash
-docker compose up -d --build
+docker compose build
+docker compose up -d
 ```
 
 PostgreSQL crée son schéma au premier lancement, à partir de `db/init.sql`. L'API répond sur <http://localhost:8000>, et sa documentation est sur <http://localhost:8000/docs>.
@@ -66,7 +69,7 @@ PostgreSQL crée son schéma au premier lancement, à partir de `db/init.sql`. L
 ## Installer l'extension
 
 1. Ouvrir `chrome://extensions` et activer le **mode développeur**.
-2. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `extension/`. Sous Windows avec WSL, il se trouve dans `\\wsl.localhost\`.
+2. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `extension/` du dépôt. Si le dépôt est cloné dans WSL, ce dossier se trouve sous `\\wsl.localhost\`.
 3. Recharger les onglets déjà ouverts.
 4. Cliquer sur l'icône de l'extension, créer un compte et choisir son niveau.
 
@@ -79,6 +82,14 @@ docker compose run --rm tests
 Les tests utilisent une base PostgreSQL jetable, un vrai Chromium et un faux Claude. Ils ne touchent pas aux données locales et ne coûtent rien.
 
 Après un changement de `db/init.sql`, recréer la base de test avec `docker compose rm -sf db-tests`.
+
+Lint et format :
+
+```bash
+docker compose run --rm tests sh -c "ruff check . && ruff format --check ."
+```
+
+Depuis un dossier Windows monté dans WSL (`/mnt/...`), ajouter `--extend-ignore EXE002` à `ruff check` : tous les fichiers y paraissent exécutables.
 
 ## Montrer l'intégrité et les transactions
 
@@ -116,10 +127,12 @@ erDiagram
     mots_utilisateur ||--o{ revisions : ""
     pages |o--o{ mots_utilisateur : contient
 
-    langues { text code PK }
+    langues { text code PK
+        text nom }
     utilisateurs { bigint id PK
         text email UK
-        text mot_de_passe_hash }
+        text mot_de_passe_hash
+        timestamptz cree_le }
     sessions { bytea jeton_hash PK
         bigint utilisateur_id FK
         timestamptz expire_le }
@@ -133,7 +146,8 @@ erDiagram
         bigint utilisateur_id FK
         text url
         text titre
-        text langue FK }
+        text langue FK
+        timestamptz apprise_le }
     mots_utilisateur { bigint utilisateur_id PK, FK
         bigint mot_id PK, FK
         bigint page_id FK
@@ -153,10 +167,20 @@ La raison de chaque contrainte est dans [docs/donnees.md](docs/donnees.md).
 
 ## Documents de travail
 
+La méthode suivie avec les agents (specs d'abord, tests écrits avant le code, contrôle indépendant) est décrite dans [AGENTS.md](AGENTS.md).
+
 | Document | Contenu |
 |---|---|
-| [AGENTS.md](AGENTS.md) | Instructions et méthode suivies par les agents |
-| [docs/CURRENTS.md](docs/CURRENTS.md) | État du projet, décisions et imprévus |
-| [docs/features/](docs/features/) | Une spec par fonctionnalité, avec ses critères d'acceptation |
-| [docs/features.json](docs/features.json) | Avancement |
+| [docs/specifications.md](docs/specifications.md) | Entrée des specs : vision, périmètres, exigences transverses, traçabilité fonctionnalité → fiche → tests |
+| [docs/features/](docs/features/) | Une fiche par fonctionnalité, avec ses critères d'acceptation et sa carte du code |
+| [docs/features.json](docs/features.json) | Avancement : une fonctionnalité passe à `true` après le contrôle indépendant |
+| [AGENTS.md](AGENTS.md) | Instructions des agents : règles invariantes, méthode, commandes (et un `AGENTS.md` par module) |
+| [.claude/agents/verificateur.md](.claude/agents/verificateur.md) | Sous-agent de contrôle indépendant |
+| [docs/CURRENTS.md](docs/CURRENTS.md) | État actuel, prochaines étapes, TODO, validations, bugs |
+| [docs/journal.md](docs/journal.md) | Décisions et imprévus, datés |
 | [docs/architecture.md](docs/architecture.md) | Modules, flux et choix techniques |
+| [docs/donnees.md](docs/donnees.md) | Schéma relationnel et raison de chaque contrainte |
+| [docs/projet.md](docs/projet.md), [docs/pitch-oral.md](docs/pitch-oral.md) | Produit, démo, questions de l'oral |
+| [docs/cle-api.md](docs/cle-api.md) | Clé Claude, modèles, coûts |
+| [docs/publication.md](docs/publication.md) | Plan pour publier plus tard |
+| [consigne.md](consigne.md) | Consigne du cours |
