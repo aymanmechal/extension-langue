@@ -5,13 +5,16 @@ const CHAMPS = { email: "email", mot_de_passe: "mot-de-passe" };
 let mode = "connexion";
 let aReessayer = actualiser; // Ce que relance le bouton « Réessayer ».
 let session = 0; // Change à chaque connexion ou déconnexion.
+let aRevoir = []; // Mots à réviser aujourd'hui, le prochain en tête.
 
-// Les mots ajoutés appartiennent au compte connecté : ils disparaissent avec lui.
+// Les mots ajoutés et révisés appartiennent au compte connecté : ils disparaissent avec lui.
 function changerDeSession() {
   session += 1;
   $("etat").textContent = "";
   $("ajoutes").replaceChildren();
   $("ajoutes").hidden = true;
+  aRevoir = [];
+  montrerCarte();
 }
 
 function choisirMode(nouveau) {
@@ -49,6 +52,65 @@ async function actualiser() {
       ligne(nom, resultat.donnees[code] ?? "À choisir"),
     ),
   );
+  await chargerRevisions();
+}
+
+// --- Révision (F06) ---
+
+async function chargerRevisions() {
+  const demandeur = session;
+  const resultat = await chrome.runtime.sendMessage({ action: "revisions" });
+  if (demandeur !== session) return; // Réponse destinée au compte précédent.
+  aRevoir = resultat.ok ? resultat.donnees : [];
+  if ($("revision").hidden) montrerCompte();
+  if (!resultat.ok && resultat.code !== 401) $("a-reviser").textContent = resultat.detail;
+}
+
+function montrerCompte() {
+  const n = aRevoir.length;
+  const s = n > 1 ? "s" : "";
+  $("a-reviser").textContent = n ? `${n} mot${s} à réviser aujourd'hui.` : "Aucun mot à réviser aujourd'hui.";
+  $("reviser").hidden = !n || !$("revision").hidden;
+}
+
+// Montre le prochain mot, sans sa traduction. Sans mot, range la carte.
+function montrerCarte() {
+  const [mot] = aRevoir;
+  $("revision-mot").textContent = mot?.mot ?? "";
+  $("revision-mot").lang = mot?.langue ?? "";
+  $("revision-phrase").textContent = mot?.phrase ?? "";
+  // Vide, et pas seulement cachée : la réponse ne doit pas être lisible avant d'être demandée.
+  $("revision-traduction").textContent = "";
+  $("voir").hidden = false;
+  $("choix").hidden = true;
+  $("revision").hidden = !mot;
+  montrerCompte();
+  if (mot) $("voir").focus();
+}
+
+function voirLaReponse() {
+  $("revision-traduction").textContent = aRevoir[0].traduction;
+  $("voir").hidden = true;
+  $("choix").hidden = false;
+  $("savais").focus();
+}
+
+async function repondre(reussie) {
+  const demandeur = session;
+  const [mot] = aRevoir;
+  $("savais").disabled = $("savais-pas").disabled = true;
+  const resultat = await chrome.runtime.sendMessage({ action: "reviser", motId: mot.mot_id, reussie });
+  $("savais").disabled = $("savais-pas").disabled = false;
+  if (demandeur !== session) return;
+  if (resultat.code === 401) return actualiser();
+  // 404 : le mot a déjà été révisé ailleurs, ou retiré. Il n'y a rien à refaire.
+  if (!resultat.ok && resultat.code !== 404) {
+    $("message").textContent = resultat.detail;
+    return;
+  }
+  $("message").textContent = "";
+  aRevoir.shift();
+  montrerCarte();
 }
 
 function ligne(terme, valeur) {
@@ -83,6 +145,7 @@ async function apprendrePage() {
     const { ajoutes } = resultat.donnees;
     $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
     $("ajoutes").hidden = !ajoutes.length;
+    if ($("revision").hidden) await chargerRevisions(); // Les mots ajoutés sont dus aujourd'hui.
     return;
   }
   if (resultat.code === 401) return actualiser();
@@ -113,6 +176,10 @@ $("basculer").addEventListener("click", () =>
 );
 $("regler").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("apprendre").addEventListener("click", apprendrePage);
+$("reviser").addEventListener("click", montrerCarte);
+$("voir").addEventListener("click", voirLaReponse);
+$("savais").addEventListener("click", () => repondre(true));
+$("savais-pas").addEventListener("click", () => repondre(false));
 $("reessayer").addEventListener("click", () => aReessayer());
 $("deconnexion").addEventListener("click", async () => {
   const resultat = await chrome.runtime.sendMessage({ action: "deconnexion" });

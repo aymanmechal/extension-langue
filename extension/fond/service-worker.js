@@ -80,6 +80,8 @@ const actions = {
   },
   enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
+  revisions: () => appeler("GET", "/revisions"),
+  reviser: ({ motId, reussie }) => appeler("POST", "/revisions", { mot_id: motId, reussie }),
 };
 
 chrome.runtime.onMessage.addListener((message, _expediteur, repondre) => {

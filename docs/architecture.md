@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F05 sont codées.
+Ce document décrit la structure **prévue**. F01 à F06 sont codées.
 
 ## Vue d'ensemble
 
@@ -58,6 +58,7 @@ extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, liens vers les tests
 extension/langues.js    langues, niveaux et liens affichés
 db/init.sql             schéma complet
+db/maj/                 mises à jour d'une base existante, sans effacer ses données
 db/demo/                violations de contraintes et échec de transaction
 ```
 
@@ -90,6 +91,12 @@ db/demo/                violations de contraintes et échec de transaction
 3. Elle demande les traductions à Claude en un appel, **avant** d'ouvrir la transaction.
 4. Dans une seule transaction, elle écrit la page, les mots et leurs liens avec l'utilisateur.
 5. Une erreur annule tout.
+
+### Réviser (F06)
+
+1. À l'ouverture, le popup appelle `GET /revisions` : les mots à apprendre dus aujourd'hui ou avant.
+2. Chaque réponse appelle `POST /revisions`. Dans une seule transaction, l'API verrouille le mot s'il est dû (`FOR UPDATE`), écrit l'historique dans `revisions`, puis fixe l'étape et la prochaine date.
+3. L'étape et l'intervalle sont calculés dans `api/app/routes/revisions.py`. Claude n'est pas appelé.
 
 ## Mot connu : la règle unique
 

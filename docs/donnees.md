@@ -2,7 +2,7 @@
 
 <!-- Le schéma et la raison de chaque contrainte. -->
 
-Schéma complet visé, écrit dans `db/init.sql` au fil des fonctionnalités. Existent : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots`, `pages` et `mots_utilisateur`. `revisions` arrive avec F06. Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture.
+Schéma complet visé, écrit dans `db/init.sql` au fil des fonctionnalités. Existent : `langues`, `utilisateurs`, `sessions`, `niveaux`, `mots`, `pages`, `mots_utilisateur` et `revisions`. Toutes les contraintes sont nommées, pour que PostgreSQL indique laquelle refuse une écriture.
 
 ```text
 utilisateurs 1--n sessions
@@ -86,7 +86,7 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | Colonne | Type | Contraintes | Pourquoi |
 |---|---|---|---|
 | `id` | bigint | clé primaire, générée | |
-| `utilisateur_id`, `mot_id` | bigint | non nuls, FK composite vers `mots_utilisateur` | On ne révise qu'un mot qu'on a enregistré |
+| `utilisateur_id`, `mot_id` | bigint | non nuls, FK composite `revisions_mot_utilisateur_fk` vers `mots_utilisateur`, indexée | On ne révise qu'un mot qu'on a enregistré |
 | `reussie` | boolean | non nul | |
 | `faite_le` | timestamptz | non nul, maintenant par défaut | |
 
@@ -107,10 +107,11 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | Apprendre cette page (F05) | `pages`, `mots`, `mots_utilisateur`, jusqu'à 61 lignes | Une page « apprise » avec la moitié de ses mots serait fausse, sans que l'utilisateur le sache |
 | Réviser (F06) | `revisions`, `mots_utilisateur` | L'historique et la prochaine date doivent raconter la même chose |
 
-Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`, page dans `api/app/routes/pages.py`. Les autres seront ajoutés pendant l'implémentation.
+Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`, page dans `api/app/routes/pages.py`, révision dans `api/app/routes/revisions.py`.
 
 ## Migrations
 
 - Emplacement : `db/init.sql`, exécuté par PostgreSQL à la création du volume.
 - Pas d'outil de migration : aucune donnée réelle n'existe et le projet dure un jour.
 - Après un changement de schéma, recréer la base avec `docker compose down -v`, **ce qui efface les données locales**.
+- Pour garder ses données, appliquer plutôt le script du jour de `db/maj/`. Exemple pour F06 : `docker compose exec -T db psql -U app -d app -v ON_ERROR_STOP=1 < db/maj/2026-12-17-revisions.sql`.

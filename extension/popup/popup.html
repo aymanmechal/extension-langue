@@ -26,6 +26,21 @@
         <button id="apprendre" class="principal" type="button">Apprendre cette page</button>
         <p id="etat" role="status"></p>
         <dl id="ajoutes" hidden></dl>
+        <section id="revisions" aria-labelledby="titre-revisions">
+          <h2 id="titre-revisions">Réviser</h2>
+          <p id="a-reviser"></p>
+          <button id="reviser" class="principal" type="button" hidden>Réviser</button>
+          <div id="revision" hidden>
+            <p id="revision-mot" class="mot" lang=""></p>
+            <p id="revision-phrase" class="discret"></p>
+            <button id="voir" type="button">Voir la réponse</button>
+            <p id="revision-traduction" class="traduction"></p>
+            <div id="choix" hidden>
+              <button id="savais" class="principal" type="button">Je savais</button>
+              <button id="savais-pas" type="button">Je ne savais pas</button>
+            </div>
+          </div>
+        </section>
         <h1>Mes langues</h1>
         <dl id="niveaux"></dl>
         <button id="regler" type="button">Régler mes niveaux</button>
