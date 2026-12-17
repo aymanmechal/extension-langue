@@ -1,4 +1,7 @@
-"""Quiz sur les mots à apprendre (F09). Une partie terminée compte comme une révision."""
+"""Quiz sur les mots à apprendre (F09). Une partie terminée compte comme une révision.
+
+Une bonne réponse rend le mot acquis (F13), comme « Je savais ».
+"""
 
 import datetime
 import random

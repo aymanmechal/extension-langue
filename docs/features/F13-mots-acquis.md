@@ -66,6 +66,15 @@ Un mot réussi une fois est **acquis** : il quitte « à apprendre », les révi
 
 | Fichier | Rôle |
 |---|---|
+| `db/init.sql` | colonne `acquis_le`, contrainte `mots_utilisateur_acquis_si_connu` |
+| `db/maj/2026-12-17-acquis.sql` | même changement pour une base existante |
+| `api/app/depots/revisions.py` | `noter` : réussie, le mot devient acquis ; ratée, étape 0 et retour demain (un seul `UPDATE`) |
+| `api/app/routes/revisions.py` | `prochaine_revision` peut valoir `null` (mot acquis) |
+| `api/app/routes/quiz.py` | docstring : une bonne réponse rend le mot acquis (même `noter`, même transaction) |
+| `api/app/depots/mots.py` | `enregistrer` remet `acquis_le` à NULL à chaque changement de statut |
+| `api/app/depots/tableau.py`, `api/app/routes/tableau.py` | compte et renvoie `acquis` par langue |
+| `extension/tableau/tableau.js`, `tableau.css` | chiffre « Mots acquis grâce à Mot à mot » en tête de chaque langue, sur toute la largeur |
+| `extension/popup/popup.html`, `popup.js` | ligne `#acquis` : total des mots acquis, cachée à 0, rechargée après « Je savais » |
 
 **Tests :** `api/tests/test_f13_acquis.py` (API et base), `api/tests/test_f13_acquis_page.py` (popup et tableau de bord dans Chromium)
 
@@ -73,3 +82,4 @@ Un mot réussi une fois est **acquis** : il quitte « à apprendre », les révi
 
 - 2026-12-17 : fiche créée et validée (décision du propriétaire, 13 h 18).
 - 2026-12-17 : décision du propriétaire : un mot réussi une fois (révision ou quiz) est acquis, ce qui remplace la répétition espacée de F06 pour les réussites. Tests adaptés dans un commit séparé « décision du propriétaire », seulement sur les assertions devenues fausses : `test_f06_reviser.py::test_ca2_je_savais_avance_d_une_etape`, `test_f09_quiz.py::test_ca5_…` et `test_ca6_record_puis_pas_record` (les mots réussis à la première partie ne peuvent plus être rejoués), `test_f11_tableau.py::test_ca2_…` et `test_ca3_…` (nouveau champ `acquis` dans les réponses comparées en entier).
+- 2026-12-17 : codée, à contrôler. Suite : 354 passés, 1 échec hors F13 (`test_f11_tableau_page.py::test_ca10_budget_cache_si_la_route_repond_404` attend un 404 de `GET /claude/compte`, route ajoutée par F10 sur cette branche) ; lint OK. Le test `test_f09_quiz.py::test_ca6_le_meilleur_score_est_propre_a_la_langue` a aussi été adapté (commit « décision du propriétaire » séparé) ; deux fichiers de tests reformatés par `ruff format`, sans changement d'assertion.

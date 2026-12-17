@@ -85,10 +85,12 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | F06 Réviser : les mots du jour dans le popup, la réponse fixe la prochaine date | [F06-reviser.md](features/F06-reviser.md) | P2 | close |
 | F09 Quiz ludique | fiche en cours d'écriture sur une autre branche, pas encore dans `features.json` | | en cours |
 | F11 Tableau de bord : chiffres par langue, mes mots à trier, raccourcis ; thème sombre | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | P2 | en cours |
+| F13 Mots acquis : un mot réussi en révision ou au quiz est acquis, plus surligné ; statistique « mots acquis grâce à Mot à mot » | [F13-mots-acquis.md](features/F13-mots-acquis.md) | P2 | en cours |
 
 - **Données :** `revisions`, `mots_utilisateur` (`etape`, `prochaine_revision`).
 - **Routes :** `GET /revisions`, `POST /revisions`, `GET /tableau` (F11, lecture seule).
 - **Règle F06 :** « Je savais » avance d'une étape (au plus 5) ; la prochaine révision tombe 1, 3, 7, 14 puis 30 jours plus tard. « Je ne savais pas » remet l'étape à 0 et le mot revient le lendemain. Pas d'appel à Claude.
+- **Règle F13 (décision du propriétaire, 2026-12-17) :** une révision réussie ou une bonne réponse au quiz rend le mot **acquis** (`connu`, `acquis_le` rempli) au lieu de l'avancer d'une étape : il n'est plus révisé, joué ni surligné. Il n'est pas supprimé, pour compter les mots acquis grâce à Mot à mot (`GET /tableau`, champ `acquis`). Un mot marqué « connu » à la main n'est pas acquis.
 
 ## 4. Exigences non fonctionnelles
 
@@ -177,6 +179,7 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
 | F10 | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | `test_f10_claude.py`, `test_f10_options.py`, `test_f10_controle.py` |
 | F11 | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | `test_f11_tableau.py`, `test_f11_tableau_page.py` |
+| F13 | [F13-mots-acquis.md](features/F13-mots-acquis.md) | `test_f13_acquis.py`, `test_f13_acquis_page.py` |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 
 Les fichiers `*_regressions.py` et `*_controle.py` ajoutent des tests pour des défauts trouvés à l'essai ou au contrôle indépendant ; les tests validés avant le code n'ont pas été modifiés, sauf les cas acceptés par le propriétaire et notés dans [journal.md](journal.md). Chaque test cite son critère d'acceptation (CA) quand il en couvre un. Les fichiers de code de chaque fonctionnalité sont dans la section « Carte du code » de sa fiche.

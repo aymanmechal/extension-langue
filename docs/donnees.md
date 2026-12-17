@@ -107,6 +107,7 @@ Partagés entre les utilisateurs : ils ne contiennent rien de personnel.
 | `phrase` | text | nul autorisé | Le contexte d'origine, montré en révision |
 | `etape` | smallint | non nul, 0 par défaut, `CHECK` 0 à 5 | Avancement dans la révision |
 | `prochaine_revision` | date | remplie si et seulement si `a_apprendre` (`CHECK`) | Un mot connu ne se révise pas |
+| `acquis_le` | timestamptz | nul autorisé, rempli seulement si `connu` (`mots_utilisateur_acquis_si_connu`) | F13 : date où une révision ou une réponse au quiz a réussi. Remis à NULL par tout changement de statut de `PUT /mots`. Compte les mots acquis grâce à Mot à mot |
 
 ### revisions (F06)
 
@@ -188,6 +189,7 @@ Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent 
 | `mots_utilisateur_traduction_si_a_apprendre` | Pas de mot à apprendre sans traduction | 4 |
 | `mots_utilisateur_revision_si_a_apprendre` | Date de révision si et seulement si le mot est à apprendre | 5 |
 | `mots_utilisateur_page_fk` | Son mot ne se rattache qu'à sa propre page | 6 |
+| `mots_utilisateur_acquis_si_connu` | Un mot acquis est forcément connu (F13) | |
 | `revisions_mot_utilisateur_fk` | On ne révise qu'un mot qu'on a enregistré | |
 | `parties_score_ck` | Score de 0 à 30 × nombre de questions | 7 |
 | `parties_nb_questions_ck` | De 1 à 10 questions par partie | |
@@ -206,6 +208,7 @@ Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent 
 ## Lectures agrégées
 
 - Tableau de bord (F11) : `GET /tableau` lit `niveaux`, `mots_utilisateur` et `mots`, `parties`, `revisions` (7 derniers jours), une requête par bloc, toutes filtrées sur l'utilisateur de la session. Aucune écriture, aucun changement de schéma.
+- Mots acquis (F13) : `count(*) FILTER (WHERE acquis_le IS NOT NULL)` par langue, dans la requête des mots du tableau de bord.
 
 ## Opérations transactionnelles
 
@@ -214,7 +217,7 @@ Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent 
 | Inscription (F01) | `utilisateurs`, `sessions` | Pas de compte créé avec une réponse en erreur |
 | Enregistrer un mot (F03) | `mots`, `mots_utilisateur` | Pas de mot orphelin |
 | Apprendre cette page (F05) | `pages`, `mots`, `mots_utilisateur`, jusqu'à 61 lignes | Une page « apprise » avec la moitié de ses mots serait fausse, sans que l'utilisateur le sache |
-| Réviser (F06) | `revisions`, `mots_utilisateur` | L'historique et la prochaine date doivent raconter la même chose |
+| Réviser (F06) | `revisions`, `mots_utilisateur` | L'historique et la prochaine date doivent raconter la même chose. Depuis F13, une réussite rend le mot acquis (`connu`, `acquis_le`) dans le même `UPDATE` |
 | Finir un quiz (F09) | `parties`, puis `revisions` et `mots_utilisateur` pour chaque réponse, jusqu'à 21 écritures | Une partie enregistrée dont une partie des mots n'aurait pas avancé mentirait sur les révisions et le record. Test : `test_ca7_…` dans `api/tests/test_f09_quiz.py` |
 
 Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot dans `api/app/routes/mots.py`, page dans `api/app/routes/pages.py`, révision dans `api/app/routes/revisions.py` (SQL dans `api/app/depots/revisions.py`).
@@ -225,3 +228,4 @@ Fichiers : inscription dans `api/app/routes/comptes.py`, enregistrement d'un mot
 - Pas d'outil de migration : aucune donnée réelle n'existe et le projet dure un jour.
 - Après un changement de schéma, recréer la base avec `docker compose down -v`, **ce qui efface les données locales**.
 - Pour garder une base existante, lancer le script daté de `db/maj/`, par exemple `docker compose exec -T db psql -U app -d app -v ON_ERROR_STOP=1 < db/maj/2026-12-17-parties.sql` (F09).
+- F13 : `db/maj/2026-12-17-acquis.sql` ajoute `acquis_le` et `mots_utilisateur_acquis_si_connu`.

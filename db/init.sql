@@ -79,6 +79,8 @@ CREATE TABLE mots_utilisateur (
     etape              smallint NOT NULL DEFAULT 0
         CONSTRAINT mots_utilisateur_etape_valide CHECK (etape BETWEEN 0 AND 5),
     prochaine_revision date,
+    -- F13 : rempli quand une révision ou une réponse au quiz réussit (mot acquis).
+    acquis_le          timestamptz,
     CONSTRAINT mots_utilisateur_pk PRIMARY KEY (utilisateur_id, mot_id),
     -- Avec utilisateur_id : impossible de rattacher son mot à la page d'un autre.
     CONSTRAINT mots_utilisateur_page_fk FOREIGN KEY (page_id, utilisateur_id)
@@ -86,7 +88,9 @@ CREATE TABLE mots_utilisateur (
     CONSTRAINT mots_utilisateur_traduction_si_a_apprendre
         CHECK (statut <> 'a_apprendre' OR traduction IS NOT NULL),
     CONSTRAINT mots_utilisateur_revision_si_a_apprendre
-        CHECK ((statut = 'a_apprendre') = (prochaine_revision IS NOT NULL))
+        CHECK ((statut = 'a_apprendre') = (prochaine_revision IS NOT NULL)),
+    CONSTRAINT mots_utilisateur_acquis_si_connu
+        CHECK (acquis_le IS NULL OR statut = 'connu')
 );
 
 -- F06 : historique des révisions

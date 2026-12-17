@@ -3,13 +3,14 @@
 from psycopg import Connection
 
 
-def mots(bd: Connection, utilisateur_id: int) -> dict[str, tuple[int, int, int]]:
-    """Par langue : mots à apprendre, mots connus, mots à réviser aujourd'hui."""
+def mots(bd: Connection, utilisateur_id: int) -> dict[str, tuple[int, int, int, int]]:
+    """Par langue : mots à apprendre, connus, à réviser aujourd'hui, acquis (F13)."""
     lignes = bd.execute(
         "SELECT m.langue,"
         "  count(*) FILTER (WHERE u.statut = 'a_apprendre'),"
         "  count(*) FILTER (WHERE u.statut = 'connu'),"
-        "  count(*) FILTER (WHERE u.statut = 'a_apprendre' AND u.prochaine_revision <= current_date)"
+        "  count(*) FILTER (WHERE u.statut = 'a_apprendre' AND u.prochaine_revision <= current_date),"
+        "  count(*) FILTER (WHERE u.acquis_le IS NOT NULL)"
         " FROM mots_utilisateur u JOIN mots m ON m.id = u.mot_id"
         " WHERE u.utilisateur_id = %s GROUP BY m.langue",
         (utilisateur_id,),

@@ -13,6 +13,7 @@ router = APIRouter(prefix="/tableau")
 
 class Langue(BaseModel):
     niveau: str | None
+    acquis: int  # Mots acquis grâce à Mot à mot (F13).
     a_apprendre: int
     connus: int
     a_reviser: int
@@ -34,10 +35,11 @@ def tableau(utilisateur_id: Utilisateur) -> Tableau:
         revisions = depot.revisions_semaine(bd, utilisateur_id)
 
     def langue(code: str) -> Langue:
-        a_apprendre, connus, a_reviser = mots.get(code, (0, 0, 0))
+        a_apprendre, connus, a_reviser, acquis = mots.get(code, (0, 0, 0, 0))
         total, reussies = revisions.get(code, (0, 0))
         return Langue(
             niveau=niveau[code],
+            acquis=acquis,
             a_apprendre=a_apprendre,
             connus=connus,
             a_reviser=a_reviser,

@@ -17,7 +17,7 @@ L'utilisateur revoit chaque mot juste avant de l'oublier, dans la phrase où il 
 ## Règles métier
 
 - Un mot est à réviser si sa date est aujourd'hui ou passée.
-- « Je savais » augmente l'étape de 1, jusqu'à 5. Le mot revient après 1, 3, 7, 14 ou 30 jours selon la nouvelle étape.
+- « Je savais » augmente l'étape de 1, jusqu'à 5, et rend le mot acquis (F13, décision du propriétaire du 2026-12-17) : il n'est plus à réviser. Avant F13, il revenait après 1, 3, 7, 14 ou 30 jours.
 - « Je ne savais pas » remet l'étape à 0, et le mot revient le lendemain.
 
 ## Données touchées
@@ -67,3 +67,4 @@ Popup : sous « Apprendre cette page », une ligne « N mots à réviser » et u
 - 2026-12-16 : fiche créée.
 - 2026-12-16 : interface précisée et fiche validée par délégation du propriétaire absent, à relire.
 - 2026-12-16 : codée, à contrôler.
+- 2026-12-17 : décision du propriétaire (F13, 13 h 18) : « Je savais » rend le mot acquis (`connu`, `acquis_le`, plus de prochaine révision) au lieu de l'avancer dans la répétition espacée. Assertion adaptée dans un commit séparé « décision du propriétaire » : `test_ca2_je_savais_avance_d_une_etape` attend `prochaine_revision` nulle. Voir [F13](F13-mots-acquis.md).
