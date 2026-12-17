@@ -7,6 +7,7 @@
 - Dernière preuve : 374 tests verts et lint propre sur `61caeb7` (2026-12-17, 13 h 36). Tests **non relancés** depuis la refonte visuelle du tableau de bord (`d3a4f61`).
 - Mise en ligne : `render.yaml` écrit (API sur Render, base sur Neon), rien n'est encore déployé. L'extension appelle toujours `localhost:8000`.
 - Clé Claude essayée en vrai le 2026-12-17 (Opus 5.5, réponse 200). Parcours jamais essayé dans Chrome sous Windows.
+- Poste du propriétaire (2026-12-18) : Docker Desktop 4.103 et WSL 3.0.5 installés, jamais démarrés. Il reste au propriétaire à activer la virtualisation dans le BIOS (« SVM Mode », processeur AMD), redémarrer, puis ouvrir Docker Desktop une fois. `.env` créé (mot de passe de la base et `CLE_CHIFFREMENT` générés, `ANTHROPIC_API_KEY` vide). Si `docker info` échoue, c'est que cette étape n'est pas faite : le signaler, ne pas contourner.
 
 Entrée des specs : [specifications.md](specifications.md). Règles et méthode : [AGENTS.md](../AGENTS.md).
 
