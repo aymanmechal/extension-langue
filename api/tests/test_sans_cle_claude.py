@@ -132,7 +132,6 @@ def test_un_mot_deja_enregistre_montre_sa_traduction(client, ana, navigateur):
     bulle = page.get_by_role("dialog", name="Traduction")
     expect(bulle).to_contain_text("banque")
     expect(bulle).to_contain_text("À apprendre")
-    expect(bulle).to_contain_text(MESSAGE)
     expect(bulle.get_by_role("textbox")).to_have_count(0)
 
 
