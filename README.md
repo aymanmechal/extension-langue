@@ -180,7 +180,7 @@ La méthode suivie avec les agents (specs d'abord, tests écrits avant le code, 
 | [docs/journal.md](docs/journal.md) | Décisions et imprévus, datés |
 | [docs/architecture.md](docs/architecture.md) | Modules, flux et choix techniques |
 | [docs/donnees.md](docs/donnees.md) | Schéma relationnel et raison de chaque contrainte |
-| [docs/projet.md](docs/projet.md), [docs/pitch-oral.md](docs/pitch-oral.md) | Produit, démo, questions de l'oral |
+| [docs/projet.md](docs/projet.md), [docs/oral/pitch.md](docs/oral/pitch.md) | Produit, démo, questions de l'oral |
 | [docs/cle-api.md](docs/cle-api.md) | Clé Claude, modèles, coûts |
 | [docs/publication.md](docs/publication.md) | Plan pour publier plus tard |
 | [consigne.md](consigne.md) | Consigne du cours |

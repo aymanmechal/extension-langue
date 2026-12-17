@@ -26,7 +26,7 @@ La documentation est rangée pour que tu ne lises **que ce qui sert la tâche**.
 | Question produit (pourquoi, pour qui, démo) | `docs/specifications.md`, puis `docs/projet.md` | |
 | Clé Claude, modèle, coûts | `docs/cle-api.md` | |
 | Mise en ligne, Chrome Web Store | `docs/publication.md` | |
-| Préparer l'oral | `docs/pitch-oral.md`, `consigne.md` | |
+| Préparer l'oral | `docs/oral/pitch.md`, `consigne.md` | |
 | Exigences du cours, livrables, oral | `consigne.md` | |
 | Nouvelle fonctionnalité | `docs/_modeles/feature.md`, `docs/specifications.md` (choisir son périmètre), puis `docs/architecture.md` | |
 | Nouveau module ou dossier de code | `docs/_modeles/module.md` | |

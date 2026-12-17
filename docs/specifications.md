@@ -23,7 +23,7 @@ Mot à mot laisse la page en VO, aide seulement sur le mot qui bloque, puis gard
 | Niveau | Inconnu | | Niveau A1 à C1 par langue, test de vocabulaire intégré |
 | Jeu | | | Quiz ludique (F09, en cours) |
 
-Les cases vides ne sont pas documentées dans ce dépôt. Le pitch et les réponses aux objections sont dans [pitch-oral.md](pitch-oral.md), le contexte produit dans [projet.md](projet.md).
+Les cases vides ne sont pas documentées dans ce dépôt. Le pitch et les réponses aux objections sont dans [oral/pitch.md](oral/pitch.md), le contexte produit dans [projet.md](projet.md).
 
 ## 2. Utilisateurs
 

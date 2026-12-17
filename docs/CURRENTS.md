@@ -13,14 +13,14 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 
 - **Oral le jeudi 17 décembre 2026, de 15 h à 17 h.** Plus de nouvelle fonctionnalité après midi, sauf F09 si elle est contrôlée OK à temps.
 - Essayer le parcours complet dans Chrome avec la vraie clé (README, « Installer l'extension »). Si la traduction échoue avec `BadRequestError` dans `docker compose logs api`, mettre `CLAUDE_MODELE=claude-opus-5-5` dans `.env`, puis `docker compose up -d`.
-- Préparer la démo : [projet.md](projet.md) (section Démo) et [pitch-oral.md](pitch-oral.md).
+- Préparer la démo : [projet.md](projet.md) (section Démo) et [oral/pitch.md](oral/pitch.md).
 
 ## TODO
 
 - [x] Propriétaire : créer une clé API Claude avec du crédit et une limite de dépense, la mettre dans `.env` ([cle-api.md](cle-api.md))
 - [ ] Choisir et tester l'article de la démo : un article en anglais avec un mot à double sens (« bank », « fair », « match »)
 - [ ] Faire des captures d'écran de secours : bulle, surlignage, révision, « À mon niveau », options
-- [ ] Relire `docs/pitch-oral.md`
+- [ ] Relire `docs/oral/pitch.md`
 - [ ] Répéter les deux scripts SQL de la démo (README, « Montrer l'intégrité et les transactions »)
 - [ ] Fusionner la branche retenue dans `main` si on veut montrer `main`
 - [x] F09 : fiche, tests, code, contrôle, puis clôture
