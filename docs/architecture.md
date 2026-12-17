@@ -12,7 +12,7 @@ Le plan du code tel qu'il est : F01 à F08 sont codées. Les specs sont dans [sp
  ┌─────────────────────────────────────────────────┐                   ┌────────────────────────────────────┐
  │ page/  content script, dans chaque page web     │                   │ api  FastAPI, 127.0.0.1:8000       │
  │   bulle (F02, F03), surlignage (F04),           │                   │   routes/   validation, une route  │
- │   lecture de l'article (F05, F07),              │
+ │   lecture de l'article (F05, F07),              │                   │                                    │
  │   texte réécrit dans la page (F07)              │                   │             = un point d'entrée    │
  │        │ chrome.runtime messages                │                   │   securite  Argon2, jeton, session │
  │        v                                        │  HTTP/JSON        │   linguistique, estimation         │

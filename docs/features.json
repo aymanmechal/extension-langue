@@ -5,7 +5,7 @@
   {"id": "F04-surligner", "priority": "P1", "spec": "docs/features/F04-surligner.md", "description": "Les mots à apprendre sont surlignés sur toutes les pages, sous toutes leurs formes", "passes": true},
   {"id": "F05-apprendre-cette-page", "priority": "P1", "spec": "docs/features/F05-apprendre-cette-page.md", "description": "Un clic ajoute jusqu'à 30 mots inconnus de l'article, tous ou aucun", "passes": true},
   {"id": "F06-reviser", "priority": "P2", "spec": "docs/features/F06-reviser.md", "description": "Le popup propose les mots du jour, et la réponse fixe la prochaine date", "passes": true},
-  {"id": "F07-a-mon-niveau", "priority": "P2", "spec": "docs/features/F07-a-mon-niveau.md", "description": "L'article est réécrit avec des mots connus, avec le pourcentage de mots connus avant et après", "passes": false},
+  {"id": "F07-a-mon-niveau", "priority": "P2", "spec": "docs/features/F07-a-mon-niveau.md", "description": "L'article est réécrit avec des mots connus, avec le pourcentage de mots connus avant et après", "passes": true},
   {"id": "F08-test-de-vocabulaire", "priority": "P3", "spec": "docs/features/F08-test-de-vocabulaire.md", "description": "Un court test de vocabulaire estime le niveau", "passes": true},
   {"id": "F09-quiz", "priority": "P2", "spec": "docs/features/F09-quiz.md", "description": "Un quiz ludique sur ses mots à apprendre : traduction, mot, écoute, séries et record ; la partie compte comme une révision", "passes": true},
   {"id": "F11-tableau-de-bord", "priority": "P2", "spec": "docs/features/F11-tableau-de-bord.md", "description": "Une page de l'extension réunit chiffres par langue, liste des mots à trier et raccourcis ; toute l'extension passe en thème sombre", "passes": true}
