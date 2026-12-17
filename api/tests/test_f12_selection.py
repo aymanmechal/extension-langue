@@ -35,8 +35,8 @@ def bandeau(page):
 
 
 def selectionner(page, selecteur, debut, fin):
-    """Sélection à la souris, du début du mot `debut` à la fin du mot `fin`, dans l'élément."""
-    gauche, droite, y = page.evaluate(
+    """Sélection à la souris, du premier mot `debut` au dernier mot `fin` de l'élément."""
+    depart, arrivee = page.evaluate(
         """([selecteur, debut, fin]) => {
             const noeud = document.querySelector(selecteur).firstChild;
             const rect = (i, n) => {
@@ -46,14 +46,14 @@ def selectionner(page, selecteur, debut, fin):
                 return plage.getBoundingClientRect();
             };
             const a = rect(noeud.data.indexOf(debut), debut.length);
-            const b = rect(noeud.data.indexOf(fin), fin.length);
-            return [a.left + 1, b.right - 1, a.top + a.height / 2];
+            const b = rect(noeud.data.lastIndexOf(fin), fin.length);
+            return [[a.left + 1, a.top + a.height / 2], [b.right - 1, b.top + b.height / 2]];
         }""",
         [selecteur, debut, fin],
     )
-    page.mouse.move(gauche, y)
+    page.mouse.move(*depart)
     page.mouse.down()
-    page.mouse.move(droite, y, steps=5)
+    page.mouse.move(*arrivee, steps=5)
     page.mouse.up()
 
 
@@ -98,7 +98,8 @@ def test_ca3_seul_le_paragraphe_selectionne_est_reecrit(ouvrir, claude):
 
 def test_ca4_selection_trop_longue_message_clair_sans_claude(ouvrir, claude):
     page = ouvrir(f"<p id='long' style='font-size: 4px'>{'word ' * 1020}</p>")
-    page.locator("#long").click(click_count=3)
+    # Un triple-clic déclencherait le double-clic de F02, qui appelle Claude pour un mot.
+    selectionner(page, "#long", "word", "word")
 
     menu(page).get_by_role("button", name="À mon niveau").click()
 

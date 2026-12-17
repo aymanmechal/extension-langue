@@ -62,3 +62,4 @@ Aucune. Lecture seule pour « À mon niveau » (niveau et statuts) ; « Traduire
 ## Journal
 
 - 2026-12-17, 13 h : fiche créée et validée sur décision du propriétaire.
+- 2026-12-17 : test CA4 corrigé avant tout code, dans un commit séparé. Il sélectionnait par triple-clic, or le 2e clic déclenche le double-clic de F02, qui appelle Claude pour un mot : `claude.requetes == []` ne pouvait pas passer, quel que soit le code de F12. La sélection se fait maintenant à la souris, du premier au dernier mot. Le critère et le résultat attendu ne changent pas.
