@@ -10,7 +10,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["page/texte.js", "page/bulle.js", "page/surlignage.js", "page/article.js", "page/reecriture.js"],
+      "js": ["page/texte.js", "page/bulle.js", "page/surlignage.js", "page/article.js", "page/reecriture.js", "page/selection.js"],
       "css": ["page/surlignage.css"]
     }
   ],

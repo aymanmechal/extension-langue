@@ -56,7 +56,8 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | F02 Traduire un mot dans sa phrase (double-clic, bulle) | [F02-traduire-un-mot.md](features/F02-traduire-un-mot.md) | P1 | close |
 | F04 Surligner ses mots à apprendre sur toutes les pages, sous toutes leurs formes | [F04-surligner.md](features/F04-surligner.md) | P1 | close |
 | F07 À mon niveau : article réécrit avec des mots connus, pourcentage de mots connus avant et après | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | P2 | close |
-| F10 Ma clé Claude, mon budget, plus de vitesse : cache des traductions, modèle rapide pour un mot, clé personnelle chiffrée, budget mensuel estimé | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | P2 | codée, contrôle à faire |
+| F10 Ma clé Claude, mon budget, plus de vitesse : cache des traductions, modèle rapide pour un mot, clé personnelle chiffrée, budget mensuel estimé | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | P2 | close |
+| F12 Agir sur une sélection : menu « À mon niveau » et « Traduire » sur une sélection de plusieurs mots | [F12-agir-sur-une-selection.md](features/F12-agir-sur-une-selection.md) | P2 | close |
 
 - **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). La réécriture n'est pas conservée. Depuis F10, la traduction d'un mot est gardée dans `traductions_cache` et chaque appel à Claude est noté dans `consommations_claude`.
 - **Routes :** `POST /traductions`, `POST /analyses`, `POST /reecritures`.
@@ -174,6 +175,7 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F05 | [F05-apprendre-cette-page.md](features/F05-apprendre-cette-page.md) | `test_f05_apprendre_cette_page.py`, `test_f05_popup.py`, `test_f05_regressions.py`, `test_f05_controle.py` |
 | F06 | [F06-reviser.md](features/F06-reviser.md) | `test_f06_reviser.py`, `test_f06_popup.py` |
 | F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py`, `test_f07_dans_la_page.py` |
+| F12 | [F12-agir-sur-une-selection.md](features/F12-agir-sur-une-selection.md) | `test_f12_selection.py`, `test_f12_passage.py` |
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
 | F10 | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | `test_f10_claude.py`, `test_f10_options.py`, `test_f10_controle.py` |
 | F11 | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | `test_f11_tableau.py`, `test_f11_tableau_page.py` |

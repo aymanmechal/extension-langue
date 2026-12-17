@@ -9,5 +9,6 @@
   {"id": "F08-test-de-vocabulaire", "priority": "P3", "spec": "docs/features/F08-test-de-vocabulaire.md", "description": "Un court test de vocabulaire estime le niveau", "passes": true},
   {"id": "F09-quiz", "priority": "P2", "spec": "docs/features/F09-quiz.md", "description": "Un quiz ludique sur ses mots à apprendre : traduction, mot, écoute, séries et record ; la partie compte comme une révision", "passes": true},
   {"id": "F10-claude-cle-budget-vitesse", "priority": "P2", "spec": "docs/features/F10-claude-cle-budget-vitesse.md", "description": "Traduction d'un mot plus rapide (cache, modèle rapide), sa propre clé Claude chiffrée, et un budget mensuel estimé avec une barre", "passes": false},
-  {"id": "F11-tableau-de-bord", "priority": "P2", "spec": "docs/features/F11-tableau-de-bord.md", "description": "Une page de l'extension réunit chiffres par langue, liste des mots à trier et raccourcis ; toute l'extension passe en thème sombre", "passes": true}
+  {"id": "F11-tableau-de-bord", "priority": "P2", "spec": "docs/features/F11-tableau-de-bord.md", "description": "Une page de l'extension réunit chiffres par langue, liste des mots à trier et raccourcis ; toute l'extension passe en thème sombre", "passes": true},
+  {"id": "F12-agir-sur-une-selection", "priority": "P2", "spec": "docs/features/F12-agir-sur-une-selection.md", "description": "Un menu sur une sélection de plusieurs mots : « À mon niveau » pour ces paragraphes seulement, et « Traduire » le passage", "passes": false}
 ]

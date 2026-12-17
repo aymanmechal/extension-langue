@@ -1,4 +1,4 @@
-"""Traduction d'un mot dans sa phrase, gardée en cache pour la même phrase (F10)."""
+"""Traduction d'un mot dans sa phrase, gardée en cache (F10), ou d'un passage choisi (F12)."""
 
 from typing import Annotated
 
@@ -56,3 +56,30 @@ def traduire(demande: Demande, utilisateur_id: Utilisateur) -> Reponse | JSONRes
     return Reponse(
         mot=demande.mot, lemme=lemme, traduction=traduction, nature=nature, statut=statut
     )
+
+
+# Au-delà, la bulle sous la sélection devient illisible.
+LONGUEUR_PASSAGE = 500
+
+
+class DemandePassage(BaseModel):
+    langue: linguistique.Langue
+    texte: Annotated[str, StringConstraints(strip_whitespace=True)]
+
+
+class ReponsePassage(BaseModel):
+    traduction: str
+
+
+# Le passage n'est pas gardé en base ; seule la consommation est comptée (F10).
+@router.post("/traductions/passage")
+def traduire_passage(demande: DemandePassage, utilisateur_id: Utilisateur) -> ReponsePassage:
+    # Vérifié ici et non par Pydantic, pour un message propre à cette route.
+    if not demande.texte:
+        raise HTTPException(422, "Ce passage est vide.")
+    if len(demande.texte) > LONGUEUR_PASSAGE:
+        raise HTTPException(422, "Passage trop long : 500 caractères au plus.")
+    cle = compte_claude.cle_pour_appeler(utilisateur_id)
+    traduction, consommation = ia.traduire_passage(demande.langue, demande.texte, cle=cle)
+    compte_claude.noter(utilisateur_id, consommation)
+    return ReponsePassage(traduction=traduction)

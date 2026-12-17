@@ -2,14 +2,18 @@
 
 const LONGUEUR_ARTICLE = 100_000; // Limite de l'API.
 
-// Blocs de texte de l'article dans l'ordre de lecture (titre, paragraphe, élément de liste) :
-// le texte de chacun et ses nœuds de texte, que « À mon niveau » remplace.
 function blocsDeLArticle() {
   // Un élément caché (modèle, fenêtre fermée) n'est pas ce que l'utilisateur lit.
   const visible = (selecteur) =>
     [...document.querySelectorAll(selecteur)].find((e) => e.checkVisibility({ visibilityProperty: true }));
   const article = visible("article") ?? visible("main") ?? document.body;
   if (estDansUneZoneDeSaisie(article)) return []; // Un brouillon n'est pas un article.
+  return blocsDe(article);
+}
+
+// Blocs de texte de `racine` dans l'ordre de lecture (titre, paragraphe, élément de liste) :
+// le texte de chacun et ses nœuds de texte, que « À mon niveau » remplace.
+function blocsDe(racine) {
   const blocs = [];
   let bloc = { texte: "", noeuds: [] };
   const couper = () => {
@@ -35,7 +39,7 @@ function blocsDeLArticle() {
       parcourir(noeud);
       if (!enLigne) couper();
     }
-  })(article);
+  })(racine);
   couper();
   return blocs
     .map(({ texte, noeuds }) => ({ texte: texte.replace(/\s+/g, " ").trim(), noeuds }))
