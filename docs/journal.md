@@ -50,3 +50,10 @@ Mentions : « prise par l'agent, à relire » signifie que le propriétaire ne l
 - **Imprévu** : le contrôle de F05 fait le matin est KO, avec 188 tests verts. Quatre défauts non couverts : mots d'un compte visibles par le suivant dans le popup, `article` caché lu, mots rares hors des 30 000 classés triés dans l'ordre du texte, mot coupé par une balise non surligné.
 - **Décision** : ces quatre correctifs F05 du matin sont repris dans la branche retenue (commit `427acef`), avec six tests de régression ajoutés (`test_f05_controle.py`), sans toucher aux tests validés. La fiche précise désormais « `article` visible ». Contrôle F05 OK, 253 tests passés.
 - **Décision** : nettoyage documentaire avant l'oral. `docs/specifications.md` devient le document d'entrée des specs ; cet historique quitte `docs/CURRENTS.md` pour ce journal ; `docs/note-pour-ayman.md` (consignes pour changer de PC, périmées) est remplacé par [cle-api.md](cle-api.md) ; plan de mise en ligne dans [publication.md](publication.md).
+
+## 2026-12-17 : F10, clé Claude, budget et vitesse
+
+- **Décision du propriétaire** : le test F02 `test_ca5` (« rien n'est écrit en base ») ignore désormais `traductions_cache` et `consommations_claude`, que F10 écrit à chaque traduction. Commit séparé `ced8707`, avant le code. Toutes les autres tables restent comptées.
+- **Contrôle indépendant KO, corrigé** : un budget de moins d'un centime (0,001 $) passait la validation puis était arrondi à 0,00 par PostgreSQL, d'où une erreur 500. Test de régression `test_f10_controle.py` (commit `7fba837`), puis budget minimum 0,01 $ dans l'API et dans les options.
+- **Écart de procédure** : l'adaptation du faux Claude à l'en-tête `Authorization: Bearer` du SDK 2.21 est arrivée dans le commit de code `b6b0a43` et non dans un commit de tests séparé. Elle n'affaiblit aucune assertion.
+- **Limite connue** : changer `CLE_CHIFFREMENT` rend illisibles les clés personnelles déjà enregistrées ; leurs propriétaires doivent les enregistrer de nouveau.

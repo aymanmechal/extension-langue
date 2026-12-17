@@ -1,3 +1,4 @@
+import { afficherBudget } from "../budget.js";
 import { LANGUES } from "../langues.js";
 
 const $ = (id) => document.getElementById(id);
@@ -44,7 +45,7 @@ async function actualiser() {
   aReessayer = actualiser;
   if (!resultat.ok) return;
 
-  await Promise.all([chargerRevisions(), chargerJeu()]);
+  await Promise.all([chargerRevisions(), chargerJeu(), chargerBudget()]);
   $("niveaux").replaceChildren(
     ...Object.entries(LANGUES).flatMap(([code, { nom }]) =>
       ligne(nom, resultat.donnees[code] ?? "À choisir"),
@@ -108,6 +109,11 @@ async function reecrire() {
   if (!resultat) return;
   if (resultat.code === 401) return actualiser();
   if (resultat.ok) $("etat").textContent = "Texte réécrit dans la page.";
+}
+
+async function chargerBudget() {
+  const resultat = await chrome.runtime.sendMessage({ action: "compteClaude" });
+  afficherBudget($("budget"), $("budget-barre"), resultat.ok ? resultat.donnees : null);
 }
 
 let aReviser = []; // Mots du jour restants, le premier est sur la carte.

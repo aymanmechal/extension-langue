@@ -17,6 +17,32 @@
       <p id="message" role="status"></p>
       <button id="reessayer" type="button" hidden>Réessayer</button>
       <div id="langues"></div>
+      <section class="claude" aria-labelledby="claude-titre">
+        <h2 id="claude-titre">Claude</h2>
+        <p id="budget" hidden></p>
+        <progress id="budget-barre" max="100" hidden></progress>
+        <p class="discret">Estimation à partir de notre compteur de tokens et des prix publics, pas le solde de ton compte Anthropic.</p>
+        <fieldset id="cle">
+          <legend>Ta clé API Claude</legend>
+          <p id="cle-etat"></p>
+          <label for="cle-champ">Ta clé API Claude</label>
+          <input id="cle-champ" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
+          <p id="cle-erreur" class="erreur" role="alert"></p>
+          <div class="actions">
+            <button id="cle-enregistrer" class="principal" type="button">Enregistrer</button>
+            <button id="cle-supprimer" type="button">Supprimer</button>
+          </div>
+        </fieldset>
+        <fieldset id="budget-mensuel">
+          <legend>Budget mensuel</legend>
+          <label for="budget-champ">Budget mensuel ($)</label>
+          <input id="budget-champ" type="number" min="0.01" max="10000" step="0.01" />
+          <p id="budget-erreur" class="erreur" role="alert"></p>
+          <div class="actions">
+            <button id="budget-enregistrer" class="principal" type="button">Enregistrer</button>
+          </div>
+        </fieldset>
+      </section>
       <section class="comment" aria-labelledby="comment-titre">
         <h2 id="comment-titre">Comment ça marche</h2>
         <ol>

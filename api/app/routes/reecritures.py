@@ -1,9 +1,9 @@
-"""Réécrire un article avec des mots connus. Rien n'est écrit en base."""
+"""Réécrire un article avec des mots connus. Seule la consommation de Claude est écrite (F10)."""
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app import ia, linguistique
+from app import compte_claude, ia, linguistique
 from app.bd import transaction
 from app.depots import mots, niveaux
 from app.securite import Utilisateur
@@ -47,7 +47,9 @@ def reecrire(demande: Demande, utilisateur_id: Utilisateur) -> Reponse:
         for f in formes
         if f not in statuts and not linguistique.est_connu(f, langue, niveau, None)
     ]
-    paragraphes = ia.reecrire(langue, niveau, texte, inconnus)
+    cle = compte_claude.cle_pour_appeler(utilisateur_id)
+    paragraphes, consommation = ia.reecrire(langue, niveau, texte, inconnus, cle=cle)
+    compte_claude.noter(utilisateur_id, consommation)
     apres = linguistique.part_connue("\n".join(paragraphes), langue, niveau, statuts)
     if apres is None:
         raise ia.ReponseInutilisable

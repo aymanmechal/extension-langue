@@ -6,7 +6,7 @@ from urllib.parse import urldefrag, urlsplit
 from fastapi import APIRouter, HTTPException
 from pydantic import AfterValidator, BaseModel, Field
 
-from app import ia, linguistique
+from app import compte_claude, ia, linguistique
 from app.bd import transaction
 from app.depots import mots, niveaux, pages
 from app.securite import Utilisateur
@@ -65,7 +65,11 @@ def apprendre(demande: Demande, utilisateur_id: Utilisateur) -> Reponse:
         return Reponse(page_id=None, ajoutes=[], restants=0)
 
     # Claude répond avant l'ouverture de la transaction : l'appel peut durer plusieurs secondes.
-    traductions = ia.traduire_liste(langue, {mot: phrases[mot] for mot in choisis})
+    cle = compte_claude.cle_pour_appeler(utilisateur_id)
+    traductions, consommation = ia.traduire_liste(
+        langue, {mot: phrases[mot] for mot in choisis}, cle=cle
+    )
+    compte_claude.noter(utilisateur_id, consommation)
 
     # La page, les mots et leurs liens sont écrits ensemble, ou pas du tout.
     with transaction() as bd:

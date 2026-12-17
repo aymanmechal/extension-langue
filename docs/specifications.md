@@ -56,8 +56,9 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | F02 Traduire un mot dans sa phrase (double-clic, bulle) | [F02-traduire-un-mot.md](features/F02-traduire-un-mot.md) | P1 | close |
 | F04 Surligner ses mots à apprendre sur toutes les pages, sous toutes leurs formes | [F04-surligner.md](features/F04-surligner.md) | P1 | close |
 | F07 À mon niveau : article réécrit avec des mots connus, pourcentage de mots connus avant et après | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | P2 | close |
+| F10 Ma clé Claude, mon budget, plus de vitesse : cache des traductions, modèle rapide pour un mot, clé personnelle chiffrée, budget mensuel estimé | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | P2 | codée, contrôle à faire |
 
-- **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). Ni la traduction ni la réécriture ne sont conservées.
+- **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). La réécriture n'est pas conservée. Depuis F10, la traduction d'un mot est gardée dans `traductions_cache` et chaque appel à Claude est noté dans `consommations_claude`.
 - **Routes :** `POST /traductions`, `POST /analyses`, `POST /reecritures`.
 - **Interface :** bulle dans la page (Shadow DOM), surlignage par l'API CSS Custom Highlight, bouton « À mon niveau » du popup, texte réécrit à la place de l'article avec un bandeau pour revenir au texte original.
 
@@ -98,6 +99,8 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 - Seul le service worker lit le jeton et appelle l'API. Une page web ne peut pas le voler.
 - Isolation : toute requête SQL sur des données personnelles filtre sur l'utilisateur de la session, jamais sur un identifiant envoyé par le client. Les mots d'un autre compte sont invisibles et intouchables (tests `test_ca5_*` de F03 et F06). Valeurs SQL toujours passées en paramètres.
 - La clé Claude reste dans l'API (`.env`). Elle n'apparaît jamais dans `extension/`, dans une réponse ou dans un log.
+- Clé personnelle (F10) : envoyée une fois à l'API, stockée chiffrée par `pgp_sym_encrypt` avec `CLE_CHIFFREMENT`, jamais renvoyée ; seuls ses 4 derniers caractères s'affichent.
+- Budget (F10) : estimation à partir de notre compteur de tokens et des prix publics, **pas** le solde Anthropic. Budget atteint : 402 avant tout appel à Claude.
 - Le texte venu d'une page web ou de Claude s'affiche avec `textContent`, jamais `innerHTML`.
 - L'API et PostgreSQL n'écoutent que sur la machine locale (`127.0.0.1:8000`). Aucune origine web n'est autorisée par CORS ; l'extension passe par `host_permissions`.
 - Erreurs au format `{"detail": "message lisible"}`, sans détail interne ni SQL.
@@ -172,6 +175,7 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F06 | [F06-reviser.md](features/F06-reviser.md) | `test_f06_reviser.py`, `test_f06_popup.py` |
 | F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py`, `test_f07_dans_la_page.py` |
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
+| F10 | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | `test_f10_claude.py`, `test_f10_options.py`, `test_f10_controle.py` |
 | F11 | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | `test_f11_tableau.py`, `test_f11_tableau_page.py` |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 

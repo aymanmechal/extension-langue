@@ -1,3 +1,4 @@
+import { afficherBudget } from "../budget.js";
 import { LANGUES, NIVEAUX } from "../langues.js";
 
 const message = document.getElementById("message");
@@ -137,4 +138,41 @@ zone.addEventListener("change", async ({ target }) => {
 });
 reessayer.addEventListener("click", actualiser);
 
+// Clé et budget Claude (F10). La clé saisie part une fois vers l'API, puis le champ est vidé.
+const $ = (id) => document.getElementById(id);
+
+function afficherCompte(compte) {
+  afficherBudget($("budget"), $("budget-barre"), compte);
+  $("cle-etat").textContent = compte.cle_perso
+    ? `Clé enregistrée, se termine par …${compte.fin_cle}`
+    : "Aucune clé : la clé du serveur est utilisée.";
+  $("cle-supprimer").hidden = !compte.cle_perso;
+  if (compte.budget_usd != null) $("budget-champ").value = compte.budget_usd;
+}
+
+async function claude(message, erreur) {
+  erreur.textContent = "";
+  const resultat = await chrome.runtime.sendMessage(message);
+  if (resultat.ok) afficherCompte(resultat.donnees);
+  else if (resultat.code === 401) erreur.textContent = "Connecte-toi en cliquant sur l'icône de l'extension, puis réessaie.";
+  else erreur.textContent = resultat.detail;
+  return resultat.ok;
+}
+
+$("cle-enregistrer").addEventListener("click", async () => {
+  const cle = $("cle-champ").value.trim();
+  if (await claude({ action: "cleClaude", cle }, $("cle-erreur"))) $("cle-champ").value = "";
+});
+$("cle-supprimer").addEventListener("click", () => claude({ action: "supprimerCleClaude" }, $("cle-erreur")));
+$("budget-enregistrer").addEventListener("click", () => {
+  const champ = $("budget-champ");
+  const valeur = champ.value.trim();
+  if (!champ.checkValidity()) {
+    $("budget-erreur").textContent = "Le budget doit être un nombre de dollars, de 0,01 à 10 000.";
+    return;
+  }
+  claude({ action: "budgetClaude", budget: valeur === "" ? null : Number(valeur) }, $("budget-erreur"));
+});
+
 actualiser();
+chrome.runtime.sendMessage({ action: "compteClaude" }).then((r) => r.ok && afficherCompte(r.donnees));

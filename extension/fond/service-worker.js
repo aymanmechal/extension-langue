@@ -108,11 +108,15 @@ const actions = {
   quiz: ({ langue }) => appeler("GET", `/quiz/${encodeURIComponent(langue)}`),
   finirQuiz: ({ langue, reponses }) =>
     appeler("POST", `/quiz/${encodeURIComponent(langue)}/parties`, { reponses }),
+  compteClaude: () => appeler("GET", "/claude/compte"),
+  budgetClaude: ({ budget }) => appeler("PUT", "/claude/budget", { budget_usd: budget }),
+  // La clé ne fait que passer : elle n'est gardée ni dans l'extension ni dans le navigateur.
+  cleClaude: ({ cle }) => appeler("PUT", "/claude/cle", { cle }),
+  supprimerCleClaude: () => appeler("DELETE", "/claude/cle"),
   enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
   tableau: () => appeler("GET", "/tableau"),
   supprimerMot: ({ motId }) => appeler("DELETE", `/mots/${encodeURIComponent(motId)}`),
-  compteClaude: () => appeler("GET", "/claude/compte"),
 };
 
 chrome.runtime.onMessage.addListener((message, _expediteur, repondre) => {

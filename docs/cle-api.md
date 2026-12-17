@@ -7,6 +7,8 @@ Ce qu'il faut savoir pour payer l'IA de Mot à mot. La clé est facultative : sa
 - Créer la clé et acheter du crédit sur <https://console.anthropic.com>.
 - La copier dans `.env` (`ANTHROPIC_API_KEY=...`), jamais dans le dépôt ni dans `extension/`. Puis `docker compose up -d`.
 - Le modèle se règle par `CLAUDE_MODELE` dans `.env` : `claude-haiku-5-5` dans `.env.example`. Ligne vide : `claude-opus-5-5`, le défaut du code.
+- La traduction d'un mot a son propre réglage, `CLAUDE_MODELE_MOT` (F10), `claude-haiku-5-5` dans `.env.example` : mesuré à 1,5 s contre 3,5 s pour Opus.
+- Chaque utilisateur peut aussi enregistrer sa propre clé dans les options (F10), chiffrée en base avec `CLE_CHIFFREMENT`, et se fixer un budget mensuel estimé.
 
 ## Ce qu'on achète
 

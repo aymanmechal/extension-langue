@@ -84,11 +84,14 @@ def test_ca4_sans_session_claude_n_est_pas_appele(client, claude):
 
 
 def test_ca5_rien_n_est_ecrit_en_base(client, claude, ana, db):
+    # Décision du propriétaire (F10, 2026-12-17) : le cache des traductions et le compteur de
+    # consommation de Claude écrivent à chaque appel. Rien d'autre ne doit changer.
     tables = [
         t
         for (t,) in db.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
         )
+        if t not in ("traductions_cache", "consommations_claude")
     ]
 
     def compter():

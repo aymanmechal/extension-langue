@@ -20,6 +20,7 @@ class FauxClaude:
 
     def reinitialiser(self):
         self.requetes = []
+        self.entetes = []  # en-têtes de chaque requête, pour vérifier la clé utilisée
         self.lenteurs = {}  # texte présent dans la requête -> secondes d'attente
         self.repond({"traduction": "banque", "nature": "nom"})
 
@@ -59,6 +60,10 @@ def _serveur_claude():
         def do_POST(self):
             requete = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             faux.requetes.append(requete)
+            entetes = {k.lower(): v for k, v in self.headers.items()}
+            # Le SDK 2.x envoie la clé dans « Authorization: Bearer » : la ranger sous x-api-key.
+            cle = entetes.get("authorization", "").removeprefix("Bearer ")
+            faux.entetes.append({"x-api-key": cle, **entetes})
             statut, corps = faux.statut, json.dumps(faux.corps).encode()
             recu = json.dumps(requete, ensure_ascii=False)
             time.sleep(max((s for t, s in faux.lenteurs.items() if t in recu), default=0))

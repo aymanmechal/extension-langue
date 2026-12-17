@@ -44,3 +44,11 @@ legend + * { clear: both; }
 .comment li { position: relative; padding: var(--s-3) 0 var(--s-3) 2em; border-top: 1px solid var(--line); counter-increment: etape; }
 .comment li::before { content: counter(etape); position: absolute; left: 0; font-family: var(--font-display); font-weight: 700; color: var(--accent-ink); }
 .comment li:last-child { border-bottom: 1px solid var(--line); }
+
+/* Clé et budget Claude (F10) */
+.claude { margin-bottom: var(--s-6); }
+.claude label { display: block; margin-bottom: var(--s-1); font-weight: 500; font-size: var(--text-sm); }
+.claude input { width: 100%; }
+#budget-barre { display: block; width: 100%; margin-bottom: var(--s-2); accent-color: var(--accent); }
+#budget-barre[hidden] { display: none; }
+.erreur:empty { display: none; }
