@@ -177,8 +177,9 @@ async function retirer(mot) {
 // Carte fournie par une autre fonctionnalité : affichée seulement si la route répond.
 async function chargerBudget() {
   const resultat = await envoyer({ action: "compteClaude" });
-  $("budget").hidden = !resultat.ok;
-  if (!resultat.ok) return;
+  // Comme le popup (budget.js) : pas de carte sans réponse ou sans budget fixé.
+  $("budget").hidden = !resultat.ok || resultat.donnees.pourcentage_restant == null;
+  if ($("budget").hidden) return;
   const { cle_perso, fin_cle, budget_usd, depense_usd, pourcentage_restant } = resultat.donnees;
   const cle = cle_perso ? "Ta clé" : "Clé du projet";
   $("budget-cle").textContent = fin_cle ? `${cle}, finissant par ${fin_cle}` : cle;
