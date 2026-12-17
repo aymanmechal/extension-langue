@@ -65,3 +65,17 @@ def test_ca11_le_mot_d_un_autre_ne_compte_pas(client, claude, ana, inscrire):
     assert r.status_code == 200, r.text
     assert r.json()["traduction"] != "noix de bob"
     assert len(claude.requetes) == 1
+
+
+def test_ca11_ma_traduction_passe_avant_le_cache_partage(client, claude, ana, inscrire):
+    bob = inscrire("bob@exemple.fr")
+    phrase = "We sat on the bank."
+    claude.repond({"traduction": "rive", "nature": "nom"})
+    assert traduire(client, bob, "bank", phrase).status_code == 200
+    garder(client, ana, "bank", "banque")
+
+    r = traduire(client, ana, "bank", phrase)
+
+    assert r.status_code == 200, r.text
+    assert r.json()["traduction"] == "banque"
+    assert len(claude.requetes) == 1
