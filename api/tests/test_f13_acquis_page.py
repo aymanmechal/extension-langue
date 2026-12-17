@@ -42,6 +42,4 @@ def test_ca10_je_savais_puis_la_statistique(ouvrir, client, ana, db):
     tableau = ouvrir("tableau/tableau.html")
     acquis = tableau.locator('[data-langue="en"] [data-chiffre="acquis"]')
     expect(acquis).to_have_text("1")
-    expect(tableau.locator('[data-langue="en"]')).to_contain_text(
-        "Mots acquis grâce à Mot à mot"
-    )
+    expect(tableau.locator('[data-langue="en"]')).to_contain_text("Mots acquis grâce à Mot à mot")

@@ -189,7 +189,9 @@ def test_ca6_le_meilleur_score_est_propre_a_la_langue(client, ana):
     ids = enregistrer_tous(client, ana, ANGLAIS[:4])
     finir(client, ana, [(m, True) for m in ids])
     # Décision du propriétaire (F13) : perro est acquis, il faut un 5e mot pour rejouer.
-    espagnol = enregistrer_tous(client, ana, ["perro", "gato", "casa", "mesa", "silla"], langue="es")
+    espagnol = enregistrer_tous(
+        client, ana, ["perro", "gato", "casa", "mesa", "silla"], langue="es"
+    )
 
     r = finir(client, ana, [(espagnol[0], True)], langue="es")
 
