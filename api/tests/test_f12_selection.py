@@ -105,3 +105,13 @@ def test_ca4_selection_trop_longue_message_clair_sans_claude(ouvrir, claude):
 
     expect(menu(page)).to_contain_text("Sélection trop longue : 5 000 caractères au plus")
     assert claude.requetes == []
+
+
+def test_le_menu_se_ferme_quand_la_selection_devient_vide(ouvrir):
+    page = ouvrir(ARTICLE)
+    selectionner(page, "#deux", "have", "walnut")
+    expect(menu(page)).to_have_count(1)
+
+    page.evaluate("getSelection().removeAllRanges()")
+
+    expect(menu(page)).to_have_count(0)
