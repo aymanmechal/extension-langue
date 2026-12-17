@@ -102,3 +102,4 @@ Extension : bouton « Tableau de bord » dans le popup, qui ouvre `tableau/table
 - 2026-12-17 : thème sombre imposé par le propriétaire sur toutes les pages de l'extension.
 - 2026-12-17 : statistiques en lecture seule, calculées par une requête par bloc, sans nouvelle table.
 - 2026-12-17, 13 h 15 : essai réel du propriétaire, « aucun mot » alors que 10 mots étaient enregistrés (l'API lancée n'avait pas encore `/tableau`). La page attendait les chiffres pour charger les mots : les trois blocs se chargent maintenant indépendamment. Test de régression commité avant le correctif.
+- 2026-12-17, 13 h 25 : à la fusion avec F10, `test_ca10_budget_cache_si_la_route_repond_404` échouait : la route existe désormais et la carte affichait « 0.00 $ dépensés sur 0.00 $ » sans budget fixé. Correctif dans le code, test inchangé : la carte est cachée sans réponse ou sans budget, comme la barre du popup (`budget.js`).
