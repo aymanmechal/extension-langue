@@ -1,6 +1,6 @@
 # Spécifications de Mot à mot
 
-Document d'entrée des specs. Il donne la vue d'ensemble, découpe le produit en quatre périmètres et renvoie au détail : une fiche par fonctionnalité dans [features/](features/), l'avancement dans [features.json](features.json), le code dans [architecture.md](architecture.md), le schéma dans [donnees.md](donnees.md).
+Document d'entrée des specs. Il donne la vue d'ensemble, découpe le produit en cinq périmètres et renvoie au détail : une fiche par fonctionnalité dans [features/](features/), l'avancement dans [features.json](features.json), le code dans [architecture.md](architecture.md), le schéma dans [donnees.md](donnees.md).
 
 Règle de méthode : on n'implémente qu'une fiche au statut « validée », ses tests sont écrits depuis ses critères d'acceptation **avant** le code, et un résultat attendu n'est jamais modifié pour faire passer le code (voir [AGENTS.md](../AGENTS.md)).
 
@@ -21,7 +21,7 @@ Mot à mot laisse la page en VO, aide seulement sur le mot qui bloque, puis gard
 | Mémoriser | À faire seul | Révision simple | Révision espacée : 1, 3, 7, 14 puis 30 jours |
 | Article trop dur | Tout traduire | | « À mon niveau » : réécrit avec des mots connus |
 | Niveau | Inconnu | | Niveau A1 à C1 par langue, test de vocabulaire intégré |
-| Jeu | | | Quiz ludique (F09, en cours) |
+| Jeu | | | Quiz ludique (F09) |
 
 Les cases vides ne sont pas documentées dans ce dépôt. Le pitch et les réponses aux objections sont dans [oral/pitch.md](oral/pitch.md), le contexte produit dans [projet.md](projet.md).
 
@@ -84,14 +84,24 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | Fonctionnalité | Fiche | Priorité | Statut |
 |---|---|---|---|
 | F06 Réviser : les mots du jour dans le popup, la réponse fixe la prochaine date | [F06-reviser.md](features/F06-reviser.md) | P2 | close |
-| F09 Quiz ludique | fiche en cours d'écriture sur une autre branche, pas encore dans `features.json` | | en cours |
-| F11 Tableau de bord : chiffres par langue, mes mots à trier, raccourcis ; thème sombre | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | P2 | en cours |
-| F13 Mots acquis : un mot réussi en révision ou au quiz est acquis, plus surligné ; statistique « mots acquis grâce à Mot à mot » | [F13-mots-acquis.md](features/F13-mots-acquis.md) | P2 | en cours |
+| F09 Quiz ludique : traduction, mot, écoute, séries et record ; la partie compte comme une révision | [F09-quiz.md](features/F09-quiz.md) | P2 | close |
+| F11 Tableau de bord : chiffres par langue, mes mots à trier, raccourcis ; thème sombre | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | P2 | close |
+| F13 Mots acquis : un mot réussi en révision ou au quiz est acquis, plus surligné ; statistique « mots acquis grâce à Mot à mot » | [F13-mots-acquis.md](features/F13-mots-acquis.md) | P2 | close |
 
 - **Données :** `revisions`, `mots_utilisateur` (`etape`, `prochaine_revision`).
 - **Routes :** `GET /revisions`, `POST /revisions`, `GET /tableau` (F11, lecture seule).
 - **Règle F06 :** « Je savais » avance d'une étape (au plus 5) ; la prochaine révision tombe 1, 3, 7, 14 puis 30 jours plus tard. « Je ne savais pas » remet l'étape à 0 et le mot revient le lendemain. Pas d'appel à Claude.
 - **Règle F13 (décision du propriétaire, 2026-12-17) :** une révision réussie ou une bonne réponse au quiz rend le mot **acquis** (`connu`, `acquis_le` rempli) au lieu de l'avancer d'une étape : il n'est plus révisé, joué ni surligné. Il n'est pas supprimé, pour compter les mots acquis grâce à Mot à mot (`GET /tableau`, champ `acquis`). Un mot marqué « connu » à la main n'est pas acquis.
+
+### Périmètre 5 : Mise en ligne
+
+**But :** utiliser Mot à mot sans rien lancer sur sa machine, puis le publier sur le Chrome Web Store. Suite du travail : [PLAN.md](PLAN.md), lots 2 et 5.
+
+| Fonctionnalité | Fiche | Priorité | Statut |
+|---|---|---|---|
+| F14 L'extension appelle l'API en ligne, sauf en mode développeur ; choix du serveur dans les options | [F14-api-en-ligne.md](features/F14-api-en-ligne.md) | P2 | brouillon |
+
+- **Hébergement :** API sur Render (`render.yaml`), base sur Neon. Procédure : [publication.md](publication.md).
 
 ## 4. Exigences non fonctionnelles
 
@@ -178,10 +188,12 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F06 | [F06-reviser.md](features/F06-reviser.md) | `test_f06_reviser.py`, `test_f06_popup.py` |
 | F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py`, `test_f07_dans_la_page.py` |
 | F12 | [F12-agir-sur-une-selection.md](features/F12-agir-sur-une-selection.md) | `test_f12_selection.py`, `test_f12_passage.py` |
+| F09 | [F09-quiz.md](features/F09-quiz.md) | `test_f09_quiz.py`, `test_f09_quiz_page.py` |
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
 | F10 | [F10-claude-cle-budget-vitesse.md](features/F10-claude-cle-budget-vitesse.md) | `test_f10_claude.py`, `test_f10_options.py`, `test_f10_controle.py` |
 | F11 | [F11-tableau-de-bord.md](features/F11-tableau-de-bord.md) | `test_f11_tableau.py`, `test_f11_tableau_page.py` |
 | F13 | [F13-mots-acquis.md](features/F13-mots-acquis.md) | `test_f13_acquis.py`, `test_f13_acquis_page.py` |
+| F14 | [F14-api-en-ligne.md](features/F14-api-en-ligne.md) | à écrire après validation de la fiche |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 
 Les fichiers `*_regressions.py` et `*_controle.py` ajoutent des tests pour des défauts trouvés à l'essai ou au contrôle indépendant ; les tests validés avant le code n'ont pas été modifiés, sauf les cas acceptés par le propriétaire et notés dans [journal.md](journal.md). Chaque test cite son critère d'acceptation (CA) quand il en couvre un. Les fichiers de code de chaque fonctionnalité sont dans la section « Carte du code » de sa fiche.

@@ -14,7 +14,7 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 
 ## Prochaines étapes
 
-Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire.
+Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider.
 
 ## TODO
 
@@ -22,6 +22,8 @@ Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus hau
 - [ ] Relancer les tests après la refonte du tableau de bord et le menu commun (PLAN, lot 0)
 - [ ] Propriétaire : activer la virtualisation (« SVM Mode ») dans le BIOS, redémarrer, ouvrir Docker Desktop (PLAN, lot 0)
 - [ ] Propriétaire : remplacer la clé Claude, elle a circulé dans une conversation (PLAN, lot 1). L'ancienne n'est ni dans le dépôt ni dans l'historique Git (vérifié le 2026-12-18).
+- [ ] Propriétaire : créer la base Neon et le service Render, puis donner l'adresse HTTPS (PLAN, lot 2)
+- [ ] Propriétaire : valider la fiche F14 et répondre à ses deux questions (PLAN, lot 2)
 - [ ] Propriétaire : relire deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse pour la question « mot », touches 1 à 4) (PLAN, lot 3)
 - [ ] Propriétaire : renommer le dossier local `AyTrad` (bloqué le 2026-12-18, dossier ouvert dans Claake Code)
 

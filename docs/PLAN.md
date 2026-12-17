@@ -31,7 +31,7 @@ Procédure : [publication.md](publication.md), section 1. Décision et limites :
 - [ ] **[propriétaire]** Neon : créer le projet, exécuter `db/init.sql` dans l'éditeur SQL, copier l'adresse de connexion.
 - [ ] **[propriétaire]** Render : New > Blueprint sur le dépôt `aymanmechal/mot-a-mot`, renseigner `DATABASE_URL` et `ANTHROPIC_API_KEY`. Donner à l'agent l'adresse HTTPS obtenue.
 - [ ] Vérifier que l'API en ligne répond (`/docs`) et qu'un compte se crée.
-- [ ] Faire pointer l'extension vers l'adresse Render (`extension/fond/service-worker.js`, `host_permissions` de `extension/manifest.json`) sans casser les tests ni le développement local, qui appellent `localhost:8000`. Écrire d'abord la fiche et la faire valider.
+- [ ] Faire pointer l'extension vers l'adresse Render (`extension/fond/service-worker.js`, `host_permissions` de `extension/manifest.json`) sans casser les tests ni le développement local, qui appellent `localhost:8000`. Écrire d'abord la fiche et la faire valider. Fiche écrite le 2026-12-18, au statut brouillon : [F14-api-en-ligne.md](features/F14-api-en-ligne.md). Reste sa validation (deux questions à la fin de la fiche), puis tests, code et contrôle.
 - [ ] Mettre à jour `README.md`, `docs/architecture.md` et `docs/publication.md`.
 
 ## Lot 3 : validations en attente
