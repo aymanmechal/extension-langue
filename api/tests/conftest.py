@@ -14,7 +14,8 @@ def db():
     with psycopg.connect(url, autocommit=True) as connexion:
         # Garde-fou : le TRUNCATE ci-dessous effacerait les vrais comptes.
         assert connexion.info.dbname.endswith("_test"), "Les tests exigent une base *_test"
-        connexion.execute("TRUNCATE utilisateurs CASCADE")
+        # Le cache des traductions (F10) n'appartient à personne : le vider aussi.
+        connexion.execute("TRUNCATE utilisateurs, traductions_cache CASCADE")
         yield connexion
 
 
