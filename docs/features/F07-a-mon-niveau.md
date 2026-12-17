@@ -1,6 +1,6 @@
 # F07 : Lire un article à mon niveau
 
-**Statut :** validée
+**Statut :** validée (décision du propriétaire, 2026-12-17)
 **Priorité :** P2
 **Dépend de :** F01, F03
 
@@ -11,15 +11,17 @@ L'utilisateur peut lire un article trop dur : il est réécrit dans la même lan
 ## Parcours utilisateur
 
 1. Sur un article trop difficile, il clique sur « À mon niveau ».
-2. Une vue de lecture affiche la version réécrite, avec le pourcentage de mots connus avant et après.
-3. Il revient à l'article d'origine quand il veut.
+2. Le texte de l'article est remplacé dans la page, paragraphe par paragraphe, à la même place. Un petit bandeau fixe donne le pourcentage de mots connus avant et après.
+3. Il lit le texte réécrit comme n'importe quelle page : double-clic pour traduire, apprendre ou marquer connu, mots à apprendre surlignés.
+4. Le bouton « Revenir au texte original » du bandeau rend le texte d'origine, à l'identique.
 
 ## Règles métier
 
 - La réécriture reste dans la langue de l'article et garde les faits, les noms et les chiffres.
 - Claude reçoit le texte, le niveau et la liste des mots inconnus à remplacer. Les mots à apprendre sont gardés : les revoir aide à les retenir.
 - Le pourcentage est calculé par l'API avec la règle unique du mot connu, jamais par Claude.
-- La vue indique que le texte est réécrit par une IA et peut contenir des erreurs.
+- Le bandeau indique que le texte est réécrit par une IA et peut contenir des erreurs.
+- Le texte de Claude s'affiche avec `textContent` : une balise reçue reste du texte.
 - Le texte complet ne part vers Claude que sur ce clic.
 
 ## Données touchées
@@ -33,14 +35,23 @@ Lecture seule. La réécriture n'est pas conservée.
 - Longueur maximale : 5 000 caractères. Au-delà, 422 avec un message qui le dit ; rien n'est envoyé à Claude. Raison : Chrome coupe une demande après 30 secondes, et réécrire un texte plus long prend plus de temps.
 - Pourcentages : part des mots du texte (chaque occurrence compte) qui sont connus selon la règle unique, arrondie à l'entier. Un texte sans mot donne 422.
 - Claude reçoit `niveau`, `texte` et `mots_inconnus` (formes de base, ni connues, ni à apprendre), et répond `{"paragraphes": [...]}`. Le titre ne part pas.
-- Extension : bouton « À mon niveau » dans le popup. La réécriture s'ouvre dans un nouvel onglet de l'extension (`lecture/lecture.html`), avec le titre, les deux pourcentages, l'avertissement IA et un bouton « Revenir à l'article » qui ferme cet onglet. La page d'origine n'est jamais modifiée.
+- Claude rend un paragraphe par ligne du texte envoyé (une ligne = un bloc de l'article : titre, paragraphe, élément de liste).
+- Extension : bouton « À mon niveau » dans le popup. Le content script garde les nœuds de texte de chaque bloc lu. Le paragraphe *i* remplace le texte du bloc *i* : il va dans le premier nœud de texte non vide du bloc, les autres nœuds sont vidés. Les éléments ne changent pas, donc la mise en page reste. Tout est remplacé d'un coup, sans état intermédiaire visible.
+- Si Claude rend plus de paragraphes que de blocs, ceux en trop s'ajoutent au dernier bloc ; s'il en rend moins, les blocs en trop sont vidés. Rien n'est perdu ni affiché deux fois.
+- Le bandeau vit dans un Shadow DOM, fixé en bas de la fenêtre, avec les jetons de couleur de `extension/commun.css` : « Réécrit par une IA, des erreurs sont possibles », « Mots connus : 75 % → 90 % », et le bouton « Revenir au texte original ». Celui-ci remet chaque nœud de texte à sa valeur d'origine et retire le bandeau.
+- Relancer « À mon niveau » sur une page déjà réécrite repart du texte original.
+- Le surlignage (F04) et la bulle (F02, F03) s'appliquent au texte réécrit sans code propre à F07 : ce sont des nœuds de texte ordinaires.
 
 ## Critères d'acceptation
 
 - [ ] CA1 : Étant donné un article, alors Claude reçoit le niveau et les mots inconnus, sans les mots à apprendre.
 - [ ] CA2 : Étant donné une réponse de Claude fixe, alors les deux pourcentages correspondent au calcul de l'API.
-- [ ] CA3 : Étant donné une réécriture affichée, quand je la ferme, alors la page d'origine est intacte.
-- [ ] CA4 : Étant donné une réponse de Claude coupée ou refusée, alors je reçois 502 et aucun texte partiel n'est affiché.
+- [ ] CA3 : Étant donné une réécriture affichée, quand je clique sur « Revenir au texte original », alors la page est identique à l'origine et le bandeau a disparu.
+- [ ] CA4 : Étant donné une réponse de Claude coupée ou refusée, alors je reçois 502, le popup le dit, et la page n'est pas modifiée.
+- [ ] CA5 : Étant donné un article de plusieurs paragraphes, quand je clique sur « À mon niveau », alors chaque paragraphe réécrit remplace le texte de son propre élément, aucun onglet ne s'ouvre, et le bandeau affiche les deux pourcentages et l'avertissement IA.
+- [ ] CA6 : Étant donné une réponse de Claude qui contient une balise, alors elle s'affiche en texte et aucun élément n'est créé.
+- [ ] CA7 : Étant donné un texte réécrit, quand je double-clique sur un de ses mots, alors la bulle le traduit dans sa phrase réécrite et je peux l'apprendre ; ses mots à apprendre sont surlignés.
+- [ ] CA8 : Étant donné une réponse avec moins de paragraphes que de blocs, alors les blocs en trop sont vidés, et le retour au texte original les rend.
 
 ## Cas d'erreur
 
@@ -49,7 +60,7 @@ Lecture seule. La réécriture n'est pas conservée.
 
 ## Hors périmètre
 
-- Garder les images et la mise en page.
+- Réécrire les légendes d'images, les menus et les zones hors de l'article.
 - Conserver ou partager les articles réécrits.
 
 ## Carte du code
@@ -78,3 +89,4 @@ Lecture seule. La réécriture n'est pas conservée.
   2. il attend la fermeture de l'onglet **après** le clic (`wait_for_event`), alors que l'onglet se ferme avant ; Playwright ne voit donc jamais l'événement.
   Avec « 90 % » et `with lecture.expect_event("close"):` autour du clic, le test passe (essai sur une copie, supprimée ensuite).
 - 2026-12-17 : le propriétaire demande de finir l'extension ; l'agent prend cette demande pour l'accord de corriger le test signalé (« 90 % », `expect_event("close")` autour du clic). Aucun autre test ni résultat attendu n'est touché.
+- 2026-12-17, 12 h 45 : **décision du propriétaire** : la réécriture remplace le texte dans la page, au lieu d'ouvrir l'onglet `lecture/`, avec un bandeau pour revenir au texte original ; le texte réécrit se traduit, s'apprend et se surligne comme le reste de la page. Conséquence : `test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article` (onglet de lecture) devient faux et est retiré dans un commit séparé « décision du propriétaire », avant le code. Ses vérifications (75 % et 90 %, balise en clair, page intacte au retour) passent dans `test_f07_dans_la_page.py`. Les tests d'API de F07 ne changent pas. `extension/lecture/` est supprimé.
