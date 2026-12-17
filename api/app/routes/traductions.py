@@ -1,4 +1,4 @@
-"""Traduction d'un mot dans sa phrase."""
+"""Traduction d'un mot dans sa phrase, ou d'un passage choisi (F12)."""
 
 from typing import Annotated
 
@@ -53,3 +53,27 @@ def traduire(demande: Demande, utilisateur_id: Utilisateur) -> Reponse | JSONRes
         nature=resultat.nature,
         statut=statut,
     )
+
+
+# Au-delà, la bulle sous la sélection devient illisible.
+LONGUEUR_PASSAGE = 500
+
+
+class DemandePassage(BaseModel):
+    langue: linguistique.Langue
+    texte: Annotated[str, StringConstraints(strip_whitespace=True)]
+
+
+class ReponsePassage(BaseModel):
+    traduction: str
+
+
+# Rien n'est lu ni écrit en base : seul le passage envoyé part vers Claude.
+@router.post("/traductions/passage")
+def traduire_passage(demande: DemandePassage, _utilisateur: Utilisateur) -> ReponsePassage:
+    # Vérifié ici et non par Pydantic, pour un message propre à cette route.
+    if not demande.texte:
+        raise HTTPException(422, "Ce passage est vide.")
+    if len(demande.texte) > LONGUEUR_PASSAGE:
+        raise HTTPException(422, "Passage trop long : 500 caractères au plus.")
+    return ReponsePassage(traduction=ia.traduire_passage(demande.langue, demande.texte))

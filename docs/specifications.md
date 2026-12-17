@@ -56,6 +56,7 @@ Statut : « close » signifie `passes: true` dans [features.json](features.json)
 | F02 Traduire un mot dans sa phrase (double-clic, bulle) | [F02-traduire-un-mot.md](features/F02-traduire-un-mot.md) | P1 | close |
 | F04 Surligner ses mots à apprendre sur toutes les pages, sous toutes leurs formes | [F04-surligner.md](features/F04-surligner.md) | P1 | close |
 | F07 À mon niveau : article réécrit avec des mots connus, pourcentage de mots connus avant et après | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | P2 | close |
+| F12 Agir sur une sélection : menu « À mon niveau » et « Traduire » sur une sélection de plusieurs mots | [F12-agir-sur-une-selection.md](features/F12-agir-sur-une-selection.md) | P2 | close |
 
 - **Données :** lecture seule (`niveaux`, `mots`, `mots_utilisateur`). Ni la traduction ni la réécriture ne sont conservées.
 - **Routes :** `POST /traductions`, `POST /analyses`, `POST /reecritures`.
@@ -170,6 +171,7 @@ Le détail est dans la section « Hors périmètre » de chaque fiche.
 | F05 | [F05-apprendre-cette-page.md](features/F05-apprendre-cette-page.md) | `test_f05_apprendre_cette_page.py`, `test_f05_popup.py`, `test_f05_regressions.py`, `test_f05_controle.py` |
 | F06 | [F06-reviser.md](features/F06-reviser.md) | `test_f06_reviser.py`, `test_f06_popup.py` |
 | F07 | [F07-a-mon-niveau.md](features/F07-a-mon-niveau.md) | `test_f07_a_mon_niveau.py`, `test_f07_lecture.py`, `test_f07_dans_la_page.py` |
+| F12 | [F12-agir-sur-une-selection.md](features/F12-agir-sur-une-selection.md) | `test_f12_selection.py`, `test_f12_passage.py` |
 | F08 | [F08-test-de-vocabulaire.md](features/F08-test-de-vocabulaire.md) | `test_f08_test_de_vocabulaire.py`, `test_f08_options.py` |
 | Sans clé Claude (F02, F03, popup) | décision du 2026-12-16, voir [journal.md](journal.md) | `test_sans_cle_claude.py` |
 

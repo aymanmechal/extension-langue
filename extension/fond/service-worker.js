@@ -95,6 +95,8 @@ const actions = {
     return jeton ? appeler("GET", "/niveaux") : { ok: false, code: 401 };
   },
   choisirNiveau: ({ langue, niveau }) => appeler("PUT", `/niveaux/${langue}`, { niveau }),
+  reecrireTexte: ({ langue, titre, texte }) => appeler("POST", "/reecritures", { langue, titre, texte }),
+  traduirePassage: ({ langue, texte }) => appeler("POST", "/traductions/passage", { langue, texte }),
   traduire: ({ langue, mot, phrase }) => appeler("POST", "/traductions", { langue, mot, phrase }),
   async analyser({ langue, formes }) {
     const { jeton } = await chrome.storage.local.get("jeton");

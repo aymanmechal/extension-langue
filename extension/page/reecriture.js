@@ -1,14 +1,16 @@
 // « À mon niveau » (F07) : remplace le texte de l'article par sa réécriture, puis le rend à l'identique.
 
+// Jetons de extension/commun.css, comme la bulle. Partagés avec le menu de sélection (F12).
+const JETONS = `--surface: light-dark(#FFF6EF, #261D18); --line: light-dark(#F0CDB9, #3A2C25);
+  --ink: light-dark(#2B1B14, #F4E9DE); --muted: light-dark(#6E5246, #B5A193); --accent: light-dark(#FF6B45, #FF7650);
+  --on-accent: #2A1004; --shadow: light-dark(120 50 20, 0 0 0);`;
+
 const STYLE_BANDEAU = new CSSStyleSheet();
 STYLE_BANDEAU.replaceSync(`
   /* !important : sinon une règle du site comme « div { … } » l'emporte sur :host. */
   :host { all: initial !important; position: fixed !important; left: 50% !important; bottom: 16px !important;
     transform: translateX(-50%) !important; z-index: 2147483646 !important; color-scheme: light dark !important; }
-  /* Jetons de extension/commun.css, comme la bulle. */
-  div { --surface: light-dark(#FFF6EF, #261D18); --line: light-dark(#F0CDB9, #3A2C25); --ink: light-dark(#2B1B14, #F4E9DE);
-    --muted: light-dark(#6E5246, #B5A193); --accent: light-dark(#FF6B45, #FF7650); --on-accent: #2A1004;
-    --shadow: light-dark(120 50 20, 0 0 0);
+  div { ${JETONS}
     display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px);
     padding: 10px 10px 10px 16px; border-radius: 12px; background: color-mix(in srgb, var(--surface) 94%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); color: var(--ink);

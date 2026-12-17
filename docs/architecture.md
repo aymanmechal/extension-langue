@@ -12,8 +12,9 @@ Le plan du code tel qu'il est : F01 à F08 sont codées. Les specs sont dans [sp
  ┌─────────────────────────────────────────────────┐                   ┌────────────────────────────────────┐
  │ page/  content script, dans chaque page web     │                   │ api  FastAPI, 127.0.0.1:8000       │
  │   bulle (F02, F03), surlignage (F04),           │                   │   routes/   validation, une route  │
- │   lecture de l'article (F05, F07),              │
- │   texte réécrit dans la page (F07)              │                   │             = un point d'entrée    │
+ │   lecture de l'article (F05, F07),              │                   │             = un point d'entrée    │
+ │   texte réécrit dans la page (F07),             │                   │                                    │
+ │   menu de sélection (F12)                       │                   │                                    │
  │        │ chrome.runtime messages                │                   │   securite  Argon2, jeton, session │
  │        v                                        │  HTTP/JSON        │   linguistique, estimation         │
  │ fond/  service worker ── seul à lire le jeton ──┼─ Bearer jeton ───>│   depots/   seul dossier avec SQL  │──SQL──> db  PostgreSQL 17
@@ -40,6 +41,7 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 | « Apprendre cette page » (F05) | popup → page (texte) → service worker → `POST /pages` → Claude, puis transaction | `pages`, `mots`, `mots_utilisateur` |
 | Réviser (F06) | popup → service worker → `GET /revisions`, `POST /revisions` | `revisions`, `mots_utilisateur` |
 | « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → content script : texte remplacé dans la page | rien |
+| Menu de sélection (F12) | content script (`selection.js`) → service worker → `POST /reecritures` ou `POST /traductions/passage` → Claude → texte remplacé, ou traduction dans le menu | rien |
 | Test de vocabulaire (F08) | options → service worker → `GET`, `POST /tests-vocabulaire/{langue}` | rien |
 
 ## Stack
@@ -107,6 +109,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F05-apprendre-cette-page | `db/`, `api/`, `extension/` | `POST /pages` |
 | F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
+| F12-agir-sur-une-selection | `api/`, `extension/` | `POST /reecritures`, `POST /traductions/passage` |
 | F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
 | F09-quiz | `db/`, `api/`, `extension/` | `GET /quiz/{langue}`, `POST /quiz/{langue}/parties` |
 
@@ -146,6 +149,12 @@ db/demo/                violations de contraintes et échec de transaction
 4. L'API calcule elle-même les deux pourcentages avec la règle unique (`linguistique.part_connue`).
 5. Le service worker envoie la réponse au content script de l'onglet (`afficherReecriture`). `page/reecriture.js` met le paragraphe *i* dans le premier nœud de texte du bloc *i* lu par `article.js`, vide les autres nœuds du bloc, et garde leurs valeurs d'origine. Les éléments ne changent pas. Un bandeau fixe (Shadow DOM) affiche les deux pourcentages et « Revenir au texte original », qui remet chaque nœud à sa valeur.
 6. Le texte réécrit est fait de nœuds de texte ordinaires : la bulle (F02, F03) et le surlignage (F04) s'y appliquent sans code propre à F07.
+
+### Agir sur une sélection (F12)
+
+1. Une sélection d'au moins deux mots, faite à la souris, ouvre un menu (Shadow DOM) sous la sélection. Un seul mot reste la bulle du double-clic (F02).
+2. « À mon niveau » lit les blocs touchés par la sélection (`blocsDe`, à partir du bloc qui contient toute la sélection), vérifie les 5 000 caractères, puis passe par `POST /reecritures` et `afficherReecriture` de F07 : bandeau, retour au texte original, bulle et surlignage.
+3. « Traduire » envoie le texte sélectionné (500 caractères au plus) à `POST /traductions/passage`, qui ne lit ni n'écrit rien en base. La traduction s'affiche dans le menu, avec `textContent`.
 
 ### Test de vocabulaire (F08)
 

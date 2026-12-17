@@ -58,8 +58,18 @@ Aucune. Lecture seule pour « À mon niveau » (niveau et statuts) ; « Traduire
 
 | Fichier | Rôle |
 |---|---|
+| `extension/page/selection.js` | Menu sous une sélection de plusieurs mots : « À mon niveau » (blocs touchés, limite 5 000) et « Traduire » (limite 500) |
+| `extension/page/article.js` | `blocsDe(racine)` : blocs de texte d'un élément, partagé par F07 et F12 |
+| `extension/page/reecriture.js` | `JETONS` de couleur partagés avec le menu ; `afficherReecriture` réutilisé tel quel |
+| `extension/fond/service-worker.js` | Actions `reecrireTexte` (`POST /reecritures`) et `traduirePassage` (`POST /traductions/passage`) |
+| `extension/manifest.json` | Charge `page/selection.js` |
+| `api/app/routes/traductions.py` | `POST /traductions/passage` : session, 1 à 500 caractères, appel à Claude, rien en base |
+| `api/app/ia.py` | `traduire_passage` : nouvelle fonction, consigne et format `{"traduction": "..."}` |
+
+**Tests :** `api/tests/test_f12_selection.py` (menu et « À mon niveau » dans Chromium) et `api/tests/test_f12_passage.py` (route et « Traduire »).
 
 ## Journal
 
 - 2026-12-17, 13 h : fiche créée et validée sur décision du propriétaire.
 - 2026-12-17 : test CA4 corrigé avant tout code, dans un commit séparé. Il sélectionnait par triple-clic, or le 2e clic déclenche le double-clic de F02, qui appelle Claude pour un mot : `claude.requetes == []` ne pouvait pas passer, quel que soit le code de F12. La sélection se fait maintenant à la souris, du premier au dernier mot. Le critère et le résultat attendu ne changent pas.
+- 2026-12-17 : codée. La consigne de `traduire_passage` évite le mot « explication » : le test CA5 vérifie que « cat » (1er paragraphe, non sélectionné) ne part pas, par recherche de sous-chaîne dans toute la requête, consigne comprise.
