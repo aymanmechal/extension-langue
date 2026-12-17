@@ -1,56 +1,58 @@
-"""Estimation du niveau par un test de vocabulaire. Fonctions pures, sans appel à Claude.
+"""Test de vocabulaire (F08) : les mots proposés et l'estimation du niveau. Fonctions pures."""
 
-Les mots de chaque tranche suivent les tranches de MOTS_CONNUS (linguistique.py) : un test
-vérifie que chacun est à sa place. Les mots proches du français sont évités, car ils se devinent.
-"""
+import unicodedata
 
 from app.linguistique import MOTS_CONNUS, Langue
 
-NIVEAUX = list(MOTS_CONNUS)  # A1 à C1, du plus facile au plus difficile.
-
-MOTS: dict[Langue, dict[str, list[str]]] = {
+# Choisis à la main dans chaque tranche de la règle unique du mot connu : des mots courants,
+# sans nom propre ni mot transparent pour un francophone. Un test vérifie chaque tranche.
+MOTS_REELS: dict[Langue, dict[str, list[str]]] = {
     "en": {
-        "A1": ["friend", "mother", "money", "street", "watch", "short"],
-        "A2": ["spend", "truth", "floor", "river", "agree", "clean"],
-        "B1": ["proud", "advice", "shape", "carry", "useful", "treat"],
-        "B2": ["beneath", "fence", "nerve", "leather", "fever", "midnight"],
-        "C1": ["greedy", "crawl", "sober", "frost", "spear", "peanut"],
+        "A1": ["health", "morning", "child", "price", "believe", "ready"],
+        "A2": ["deep", "pain", "tomorrow", "river", "listen", "hurt"],
+        "B1": ["lovely", "quiet", "struggle", "mouth", "bottle", "wear"],
+        "B2": ["freeze", "cheat", "couch", "earn", "loud", "wrap"],
+        "C1": ["spoon", "glance", "blanket", "refund", "thrill", "drift"],
     },
     "es": {
-        "A1": ["hombre", "lugar", "amigo", "camino", "llegar", "palabra"],
-        "A2": ["aprender", "escuchar", "domingo", "lunes", "lejos", "carne"],
-        "B1": ["pierna", "menudo", "mirada", "primavera", "estrella", "preguntar"],
-        "B2": ["soledad", "pedazo", "ladrón", "borde", "cuidar", "buque"],
-        "C1": ["chaqueta", "hongo", "fingir", "envolver", "abono", "donar"],
+        "A1": ["feliz", "libro", "calle", "noche", "querer", "fuerte"],
+        "A2": ["hambre", "vecino", "perro", "ayudar", "izquierda", "lengua"],
+        "B1": ["crecer", "playa", "diente", "echar", "cárcel", "azúcar"],
+        "B2": ["nube", "silla", "bebida", "borde", "huelga", "cobrar"],
+        "C1": ["lápiz", "tregua", "gota", "olla", "soltar", "molestia"],
     },
 }
 
-# Absents du dictionnaire : les cocher révèle des réponses trop optimistes.
-INVENTES: dict[Langue, list[str]] = {
-    "en": ["plimbet", "framsel", "drolpish", "sturnick", "gloffen"],
-    "es": ["trulecer", "pandiro", "esmolfa", "garbuja", "lindrazo"],
+# N'existent pas : les cocher montre qu'on coche plus que ce qu'on connaît.
+MOTS_INVENTES: dict[Langue, list[str]] = {
+    "en": ["brinkle", "dorvish", "plimsate", "gorrow", "tarnify", "framble"],
+    "es": ["trolecer", "bancurio", "desfimar", "plosado", "carmendo", "vustable"],
 }
 
-SEUIL = 0.5  # Part de mots connus, après correction, pour valider une tranche.
+SEUIL = 0.5  # Score corrigé à atteindre pour réussir une tranche.
 
 
-def liste(langue: Langue) -> list[str]:
-    """Tous les mots du test, dans l'ordre alphabétique : les tranches sont mêlées."""
-    mots = [mot for tranche in MOTS[langue].values() for mot in tranche]
-    return sorted(mots + INVENTES[langue])
+def _sans_accent(mot: str) -> str:
+    decompose = unicodedata.normalize("NFD", mot)
+    return "".join(c for c in decompose if not unicodedata.combining(c))
 
 
-def estimer(langue: Langue, connus: set[str]) -> tuple[str, int]:
-    """Niveau proposé et nombre de mots inventés cochés."""
-    inventes = len(connus & set(INVENTES[langue]))
-    part_inventee = inventes / len(INVENTES[langue])
-    niveau = NIVEAUX[0]
-    for candidat in NIVEAUX:
-        mots = MOTS[langue][candidat]
-        part = sum(mot in connus for mot in mots) / len(mots)
-        # Correction des réponses au hasard : celui qui coche tout n'obtient rien.
-        corrigee = 0 if part_inventee == 1 else max(0, (part - part_inventee) / (1 - part_inventee))
-        if corrigee < SEUIL:
-            break  # Une tranche manquée arrête la suite : un trou n'est pas compensé.
-        niveau = candidat
+def mots_du_test(langue: Langue) -> list[str]:
+    """Dans l'ordre alphabétique, qui ne trahit pas les tranches."""
+    tous = [m for tranche in MOTS_REELS[langue].values() for m in tranche] + MOTS_INVENTES[langue]
+    return sorted(tous, key=_sans_accent)
+
+
+def estimer(langue: Langue, coches: set[str]) -> tuple[str, int]:
+    """Niveau proposé et nombre de mots inventés cochés. Voir la fiche F08 pour la règle."""
+    inventes = len(coches & set(MOTS_INVENTES[langue]))
+    f = inventes / len(MOTS_INVENTES[langue])
+    niveau = "A1"  # Le test ne descend pas plus bas.
+    for tranche in MOTS_CONNUS:
+        mots = MOTS_REELS[langue][tranche]
+        r = len(coches & set(mots)) / len(mots)
+        score = (r - f) / (1 - f) if f < 1 else 0
+        if score < SEUIL:
+            break
+        niveau = tranche
     return niveau, inventes

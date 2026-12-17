@@ -1,9 +1,9 @@
-"""Révision espacée des mots à apprendre."""
+"""Réviser les mots à apprendre au bon moment."""
 
-from datetime import date
+import datetime
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, StrictBool, StrictInt
+from pydantic import BaseModel
 
 from app.bd import transaction
 from app.depots import revisions
@@ -11,36 +11,24 @@ from app.securite import Utilisateur
 
 router = APIRouter(prefix="/revisions")
 
-# Jours avant la prochaine révision, selon la nouvelle étape (1 à 5).
-INTERVALLES = {1: 1, 2: 3, 3: 7, 4: 14, 5: 30}
-ETAPE_MAX = 5
-
-
-def prochaine_etape(etape: int, reussie: bool) -> tuple[int, int]:
-    """Nouvelle étape et nombre de jours avant la prochaine révision."""
-    if not reussie:
-        return 0, 1
-    nouvelle = min(etape + 1, ETAPE_MAX)
-    return nouvelle, INTERVALLES[nouvelle]
-
 
 class MotDuJour(BaseModel):
     mot_id: int
     langue: str
-    mot: str
-    phrase: str | None
+    lemme: str
     traduction: str
+    phrase: str | None
     etape: int
+
+
+class Demande(BaseModel):
+    mot_id: int
+    reussie: bool
 
 
 class Reponse(BaseModel):
-    mot_id: StrictInt
-    reussie: StrictBool
-
-
-class Resultat(BaseModel):
     etape: int
-    prochaine_revision: date
+    prochaine_revision: datetime.date
 
 
 @router.get("")
@@ -50,13 +38,11 @@ def du_jour(utilisateur_id: Utilisateur) -> list[MotDuJour]:
 
 
 @router.post("")
-def reviser(reponse: Reponse, utilisateur_id: Utilisateur) -> Resultat:
+def reviser(demande: Demande, utilisateur_id: Utilisateur) -> Reponse:
     # L'historique et la prochaine date sont écrits ensemble, ou pas du tout.
     with transaction() as bd:
-        etape = revisions.etape_si_du(bd, utilisateur_id, reponse.mot_id)
-        if etape is None:
-            raise HTTPException(404, "Ce mot n'est pas à réviser aujourd'hui.")
-        nouvelle, jours = prochaine_etape(etape, reponse.reussie)
-        revisions.noter(bd, utilisateur_id, reponse.mot_id, reponse.reussie)
-        date_suivante = revisions.planifier(bd, utilisateur_id, reponse.mot_id, nouvelle, jours)
-    return Resultat(etape=nouvelle, prochaine_revision=date_suivante)
+        resultat = revisions.noter(bd, utilisateur_id, demande.mot_id, demande.reussie)
+    if resultat is None:
+        raise HTTPException(404, "Ce mot n'est pas dans ta liste à apprendre.")
+    etape, prochaine = resultat
+    return Reponse(etape=etape, prochaine_revision=prochaine)

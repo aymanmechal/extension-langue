@@ -61,16 +61,13 @@ def est_connu(forme_de_base: str, langue: Langue, niveau: str, statut: str | Non
     return rang(forme_de_base, langue) < MOTS_CONNUS[niveau]
 
 
-def pourcentage_connu(
-    texte: str, langue: Langue, niveau: str, statuts: dict[str, str]
-) -> int | None:
-    """Part des mots du texte, comptés à chaque apparition, que l'utilisateur connaît.
-    `statuts` donne le statut choisi pour chaque forme de base. None si le texte est sans mot."""
-    formes = [lemme(mot, langue) for mot in mots(texte)]
+def part_connue(texte: str, langue: Langue, niveau: str, statuts: dict[str, str]) -> int | None:
+    """Pourcentage des mots du texte qui sont connus, chaque occurrence comptant. None sans mot."""
+    formes = [lemme(m, langue) for m in mots(texte)]
     if not formes:
         return None
     connus = sum(est_connu(f, langue, niveau, statuts.get(f)) for f in formes)
-    return round(100 * connus / len(formes))
+    return (200 * connus + len(formes)) // (2 * len(formes))  # Arrondi à l'entier le plus proche.
 
 
 def premieres_phrases(texte: str, langue: Langue) -> dict[str, str]:

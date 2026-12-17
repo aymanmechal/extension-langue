@@ -14,6 +14,7 @@ from app.routes import (
     mots,
     niveaux,
     pages,
+    quiz,
     reecritures,
     revisions,
     tests_vocabulaire,
@@ -28,6 +29,7 @@ app.include_router(comptes.router)
 app.include_router(mots.router)
 app.include_router(niveaux.router)
 app.include_router(pages.router)
+app.include_router(quiz.router)
 app.include_router(reecritures.router)
 app.include_router(revisions.router)
 app.include_router(tests_vocabulaire.router)
@@ -46,9 +48,6 @@ MESSAGES = {
     "statut": "Le statut doit être a_apprendre ou connu.",
     "traduction": "La traduction doit faire 500 caractères au plus.",
     "phrase": "La phrase doit faire 500 caractères au plus.",
-    "mot_id": "L'identifiant du mot doit être un nombre entier.",
-    "reussie": "La réponse doit être vrai ou faux.",
-    "connus": "Il faut une liste de mots cochés.",
 }
 
 
@@ -71,7 +70,10 @@ def valeur_refusee(_: Request, erreur: DataError) -> JSONResponse:
 
 @app.exception_handler(ia.CleManquante)
 def cle_manquante(_: Request, __: ia.CleManquante) -> JSONResponse:
-    return JSONResponse({"detail": ia.MESSAGE_CLE_MANQUANTE}, status_code=503)
+    # La traduction a son propre message ; ici, « Apprendre cette page » ou « À mon niveau ».
+    return JSONResponse(
+        {"detail": "Indisponible pour le moment : clé Claude manquante dans .env."}, status_code=503
+    )
 
 
 @app.exception_handler(ia.ClaudeIndisponible)

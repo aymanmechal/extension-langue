@@ -1,4 +1,4 @@
-# [Nom du projet]
+# Mot à mot
 
 <!-- Notes pour les humains (les commentaires HTML ne sont pas envoyés à l'agent).
 Ce fichier est une CARTE, pas un manuel : environ 100 lignes, 200 au maximum.
@@ -9,7 +9,7 @@ Ce fichier est une CARTE, pas un manuel : environ 100 lignes, 200 au maximum.
 - Une règle qui ne doit JAMAIS être enfreinte doit aussi être imposée par un outil (test, hook, CI). -->
 
 Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'on lit déjà. On double-clique sur un mot pour le traduire dans sa phrase, on l'enregistre, il est surligné partout, puis on le révise.
-Stack : extension Manifest V3 en JavaScript sans compilation, API FastAPI, PostgreSQL, Claude Opus 5.5, Docker Compose.
+Stack : extension Manifest V3 en JavaScript sans compilation, API FastAPI, PostgreSQL, Claude (Opus 5.5 par défaut dans le code, Haiku 5.5 conseillé dans `.env` par `CLAUDE_MODELE`), Docker Compose.
 
 ## Lire le minimum : routage par tâche
 
@@ -18,12 +18,17 @@ La documentation est rangée pour que tu ne lises **que ce qui sert la tâche**.
 | Tâche | Lire, dans cet ordre | Ne pas lire |
 |---|---|---|
 | Reprendre le travail | `docs/CURRENTS.md`, puis `docs/features.json` | les autres fiches |
+| Vue d'ensemble des specs (périmètres, exigences transverses, traçabilité) | `docs/specifications.md` | les fiches, sauf celle de la tâche |
 | Travailler sur la fonctionnalité Fxx | `docs/features/Fxx-*.md` (sa section « Carte du code » donne les fichiers exacts), puis le `AGENTS.md` du module concerné | les fiches des autres fonctionnalités |
 | Comprendre où vit le code | `docs/architecture.md` | le code entier |
 | Toucher au schéma de données | `docs/donnees.md` | |
-| Question produit (pourquoi, pour qui, périmètre) | `docs/projet.md` | |
+| Pourquoi une décision passée, quels imprévus | `docs/journal.md` | |
+| Question produit (pourquoi, pour qui, démo) | `docs/specifications.md`, puis `docs/projet.md` | |
+| Clé Claude, modèle, coûts | `docs/cle-api.md` | |
+| Mise en ligne, Chrome Web Store | `docs/publication.md` | |
+| Préparer l'oral | `docs/pitch-oral.md`, `consigne.md` | |
 | Exigences du cours, livrables, oral | `consigne.md` | |
-| Nouvelle fonctionnalité | `docs/_modeles/feature.md`, puis `docs/architecture.md` | |
+| Nouvelle fonctionnalité | `docs/_modeles/feature.md`, `docs/specifications.md` (choisir son périmètre), puis `docs/architecture.md` | |
 | Nouveau module ou dossier de code | `docs/_modeles/module.md` | |
 
 Si une information manque dans ces documents, cherche-la avec une recherche ciblée (nom de fichier, symbole), puis **ajoute-la au bon document** pour la prochaine fois.
@@ -32,13 +37,14 @@ Si une information manque dans ces documents, cherche-la avec une recherche cibl
 
 <!-- À vérifier dès que le squelette existe. Une commande fausse est pire que pas de commande. -->
 
-Vérifiées le 2026-12-16 avec Docker Compose, sauf le chargement dans Chrome sous Windows.
+Vérifiées le 2026-12-17 avec Docker Compose (253 tests passés), sauf le chargement dans Chrome sous Windows.
 
 - Installer : copier `.env.example` en `.env`, remplir les valeurs, puis `docker compose build`
 - Lancer en local : `docker compose up`, puis charger `extension/` dans `chrome://extensions` (mode développeur)
 - Tous les tests : `docker compose run --rm tests`
 - Un seul test : `docker compose run --rm tests pytest tests/test_xxx.py -k nom`
-- Types et lint : `docker compose run --rm tests ruff check .`
+- Lint et format : `docker compose run --rm tests sh -c "ruff check . && ruff format --check ."`
+- Depuis un dossier Windows monté dans WSL (`/mnt/...`), tous les fichiers paraissent exécutables : ajouter `--extend-ignore EXE002` à `ruff check`.
 
 ## Règles invariantes
 
@@ -58,7 +64,7 @@ Si une tâche semble contredire l'une de ces règles, s'arrêter et demander au 
 
 Développement piloté par les specs. Le propriétaire du projet pilote, l'agent exécute. **Une seule fonctionnalité à la fois.**
 
-1. **Fiche** : toute fonctionnalité a sa fiche `docs/features/Fxx-nom.md` (modèle : `docs/_modeles/feature.md`) et une ligne dans `docs/features.json`. On n'implémente qu'une fiche au statut « validée ».
+1. **Fiche** : toute fonctionnalité a sa fiche `docs/features/Fxx-nom.md` (modèle : `docs/_modeles/feature.md`), une ligne dans `docs/features.json` et une place dans son périmètre et la table de traçabilité de `docs/specifications.md`. On n'implémente qu'une fiche au statut « validée ».
 2. **Tests d'abord** : écrits à partir des critères d'acceptation de la fiche, **avant** le code, puis validés par le propriétaire du projet.
 3. **Code** : il satisfait la fiche et ses tests, rien de plus. Respecter les frontières décrites dans `docs/architecture.md`.
 4. **Vérification** : relancer toute la suite de tests, puis vérifier le parcours de bout en bout comme un utilisateur.
@@ -79,7 +85,7 @@ Développement piloté par les specs. Le propriétaire du projet pilote, l'agent
   - lancer les tests pour détecter un état cassé **avant** de commencer autre chose.
 - S'appuyer sur le dépôt, jamais sur l'historique des conversations.
 - **Fin de session** : code propre et testé, `docs/CURRENTS.md` à jour, travail commité.
-- Un imprévu ou une décision non visible dans le code va dans `docs/CURRENTS.md` (date, décision, raison).
+- Un imprévu ou une décision non visible dans le code va à la fin de `docs/journal.md` (date, décision, raison). `docs/CURRENTS.md` ne garde que l'état actuel, les prochaines étapes, la TODO, les validations et les bugs.
 
 ## Principes
 
@@ -90,7 +96,9 @@ Développement piloté par les specs. Le propriétaire du projet pilote, l'agent
 
 ## Pièges connus
 
-Aucun pour l'instant.
+- Ne jamais lancer deux suites de tests en même temps sur la même base : elles se vident mutuellement leurs comptes.
+- Dans WSL sur `/mnt/...`, `ruff check` signale EXE002 sur tous les fichiers : faux positif, voir « Commandes ».
+- Après un changement de `db/init.sql`, recréer la base de test : `docker compose rm -sf db-tests`. Sinon, un conteneur `db-tests` déjà lancé garde l'ancien schéma (29 échecs F09 le 2026-12-17).
 
 <!-- Une ligne par erreur commise deux fois, ou par particularité non évidente. -->
 

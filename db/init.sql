@@ -102,4 +102,21 @@ CREATE TABLE revisions (
         REFERENCES mots_utilisateur (utilisateur_id, mot_id) ON DELETE CASCADE
 );
 
-CREATE INDEX revisions_mot_utilisateur_idx ON revisions (utilisateur_id, mot_id);
+-- F09 : parties de quiz
+
+CREATE TABLE parties (
+    id             bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT parties_pk PRIMARY KEY,
+    utilisateur_id bigint NOT NULL
+        CONSTRAINT parties_utilisateur_fk REFERENCES utilisateurs (id) ON DELETE CASCADE,
+    langue         text NOT NULL
+        CONSTRAINT parties_langue_fk REFERENCES langues (code) ON DELETE RESTRICT,
+    nb_questions   smallint NOT NULL
+        CONSTRAINT parties_nb_questions_ck CHECK (nb_questions BETWEEN 1 AND 10),
+    -- Une question rapporte 30 points au plus : 10, plus un bonus de série plafonné à 20.
+    score          integer NOT NULL
+        CONSTRAINT parties_score_ck CHECK (score BETWEEN 0 AND 30 * nb_questions),
+    jouee_le       timestamptz NOT NULL DEFAULT now()
+);
+
+-- Meilleur score d'un utilisateur dans une langue.
+CREATE INDEX parties_utilisateur_langue_idx ON parties (utilisateur_id, langue);

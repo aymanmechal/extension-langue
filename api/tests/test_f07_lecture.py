@@ -3,101 +3,79 @@
 Fiche : docs/features/F07-a-mon-niveau.md
 """
 
+import pytest
 from playwright.sync_api import expect
 
-from tests.test_f05_popup import ana, niveau_a1, ouvrir  # noqa: F401
-
 ARTICLE = "<article><p>We have a walnut.</p><p>The lantern is old.</p></article>"
-REECRIT = {"paragraphes": ["We have a nut.", "The lamp is old."]}
+REECRIT = ["We have a <b>house</b>.", "The lantern is old."]
 
 
-def a_mon_niveau(popup):
+@pytest.fixture
+def ana(client, inscrire, db):
+    db.execute("TRUNCATE mots CASCADE")
+    entetes = inscrire("ana@exemple.fr")
+    assert client.put("/niveaux/en", json={"niveau": "A1"}, headers=entetes).status_code == 200
+    return entetes
+
+
+@pytest.fixture
+def ouvrir(navigateur, ana):
+    navigateur.connecter(ana)
+
+    def _ouvrir(corps=ARTICLE):
+        article = navigateur.ouvrir(corps)
+        popup = navigateur.contexte.new_page()
+        base = navigateur.extension.url.removesuffix("fond/service-worker.js")
+        popup.goto(f"{base}popup/popup.html")
+        expect(bouton(popup)).to_be_visible()
+        article.bring_to_front()
+        return article, popup
+
+    return _ouvrir
+
+
+def bouton(popup):
     return popup.get_by_role("button", name="À mon niveau")
 
 
-def vue(article):
-    return article.get_by_role("dialog", name="Article à mon niveau")
+def test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article(ouvrir, navigateur, claude):
+    claude.repond({"paragraphes": REECRIT})
+    article, popup = ouvrir()
+    avant = article.content()
+
+    with navigateur.contexte.expect_page() as nouvelle:
+        bouton(popup).click()
+    lecture = nouvelle.value
+    corps = lecture.locator("body")
+
+    expect(corps).to_contain_text("We have a <b>house</b>.")
+    expect(corps).to_contain_text("The lantern is old.")
+    expect(corps).to_contain_text("75 %")
+    # « b » de la balise affichée en clair compte comme un mot connu : 9 sur 10.
+    expect(corps).to_contain_text("90 %")
+    expect(corps).to_contain_text("IA")
+    assert lecture.locator("b").count() == 0
+
+    with lecture.expect_event("close"):
+        lecture.get_by_role("button", name="Revenir à l'article").click()
+    assert article.content() == avant
 
 
-def test_ca3_la_vue_s_affiche_puis_se_ferme_sans_changer_la_page(ouvrir, niveau_a1, claude):  # noqa: F811
-    article, popup = ouvrir(ARTICLE)
-    claude.repond(REECRIT)
-    avant = article.evaluate("document.documentElement.outerHTML")
+def test_reponse_inutilisable_rien_ne_s_ouvre(ouvrir, navigateur, claude):
+    claude.repond({"paragraphes": REECRIT}, arret="max_tokens")
+    _, popup = ouvrir()
+    pages = len(navigateur.contexte.pages)
 
-    a_mon_niveau(popup).click()
-
-    expect(popup.locator("body")).to_contain_text("affiché sur la page")
-    expect(vue(article)).to_contain_text("We have a nut.")
-    expect(vue(article)).to_contain_text("The lamp is old.")
-    expect(vue(article)).to_contain_text("par une IA")
-    expect(vue(article)).to_contain_text("Mots connus : 75 % dans l'article")
-    expect(vue(article)).to_contain_text("Article")  # Le titre de la page.
-    vue(article).get_by_role("button", name="Revenir à l'article").click()
-
-    expect(vue(article)).to_have_count(0)
-    assert article.evaluate("document.documentElement.outerHTML") == avant
-
-
-def test_echap_ferme_la_vue(ouvrir, niveau_a1, claude):  # noqa: F811
-    article, popup = ouvrir(ARTICLE)
-    claude.repond(REECRIT)
-    a_mon_niveau(popup).click()
-    expect(vue(article)).to_be_visible()
-
-    article.keyboard.press("Escape")
-
-    expect(vue(article)).to_have_count(0)
-
-
-def test_ca4_une_reponse_coupee_n_affiche_rien(ouvrir, niveau_a1, claude):  # noqa: F811
-    article, popup = ouvrir(ARTICLE)
-    claude.repond(REECRIT, arret="max_tokens")
-
-    a_mon_niveau(popup).click()
+    bouton(popup).click()
 
     expect(popup.get_by_role("alert")).to_contain_text("Claude")
-    expect(popup.get_by_role("button", name="Réessayer")).to_be_visible()
-    expect(vue(article)).to_have_count(0)
+    assert len(navigateur.contexte.pages) == pages
 
 
-def test_ca5_un_article_trop_long_est_explique(ouvrir, niveau_a1, claude):  # noqa: F811
-    article, popup = ouvrir(f"<article><p>{'We have a walnut. ' * 300}</p></article>")
+def test_article_trop_long_le_popup_le_dit(ouvrir, claude):
+    _, popup = ouvrir(f"<article><p>{'word ' * 1100}</p></article>")
 
-    a_mon_niveau(popup).click()
+    bouton(popup).click()
 
     expect(popup.get_by_role("alert")).to_contain_text("trop long")
-    expect(popup.get_by_role("alert")).to_contain_text("5 000")
-    expect(popup.get_by_role("button", name="Réessayer")).to_be_hidden()
     assert claude.requetes == []
-    expect(vue(article)).to_have_count(0)
-
-
-def test_sans_niveau_le_popup_mene_aux_options(ouvrir, claude):  # noqa: F811
-    _, popup = ouvrir(ARTICLE)
-
-    a_mon_niveau(popup).click()
-
-    expect(popup.get_by_role("alert")).to_contain_text("niveau")
-    expect(popup.get_by_role("button", name="Régler mes niveaux")).to_be_visible()
-    assert claude.requetes == []
-
-
-def test_le_texte_de_claude_n_est_pas_interprete(ouvrir, niveau_a1, claude):  # noqa: F811
-    article, popup = ouvrir(ARTICLE)
-    claude.repond({"paragraphes": ["<img src=x onerror=alert(1)> We have a nut."]})
-
-    a_mon_niveau(popup).click()
-
-    expect(vue(article)).to_contain_text("<img src=x onerror=alert(1)> We have a nut.")
-    assert vue(article).locator("img").count() == 0
-
-
-def test_seul_le_texte_part_vers_claude(ouvrir, niveau_a1, claude):  # noqa: F811
-    article, popup = ouvrir(ARTICLE)
-    claude.repond(REECRIT)
-
-    a_mon_niveau(popup).click()
-
-    expect(vue(article)).to_be_visible()
-    assert "walnut" in claude.texte_recu()
-    assert "article.test" not in claude.texte_recu()

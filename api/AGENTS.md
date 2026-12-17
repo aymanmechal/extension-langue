@@ -1,6 +1,6 @@
 # API
 
-Reçoit les demandes de l'extension, applique les règles métier, lit et écrit dans PostgreSQL, et appelle Claude. F01 à F05 sont codées.
+Reçoit les demandes de l'extension, applique les règles métier, lit et écrit dans PostgreSQL, et appelle Claude. F01 à F08 sont codées.
 
 ## Structure
 
@@ -10,6 +10,8 @@ Reçoit les demandes de l'extension, applique les règles métier, lit et écrit
 - `app/securite.py` : mots de passe, jetons, utilisateur connecté.
 - `app/bd.py` : ouvre une transaction, à utiliser avec `with`.
 - `app/linguistique.py` : découpage en mots, forme de base, mots supposés connus. Fonctions pures.
+- `app/quiz.py` : composition d'une partie de quiz et barème (F09). Fonctions pures.
+- `app/estimation.py` : mots du test de vocabulaire et niveau proposé (F08). Fonctions pures. Un test vérifie que chaque mot reste dans sa tranche si `wordfreq` change.
 - `tests/` : tests pytest.
 
 ## Règles

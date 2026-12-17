@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>[Nom du projet]</title>
+    <title>Mot à mot</title>
     <link rel="stylesheet" href="../commun.css" />
     <link rel="stylesheet" href="popup.css" />
     <script type="module" src="popup.js"></script>
@@ -11,6 +11,7 @@
     <main>
       <form id="acces" novalidate hidden>
         <h1 id="titre"></h1>
+        <p class="discret">Lis en VO. Double-clique sur un mot pour le comprendre dans sa phrase, garde-le, il te suivra partout.</p>
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="username" aria-describedby="erreur-email" />
         <p id="erreur-email" class="erreur"></p>
@@ -24,23 +25,25 @@
 
       <section id="compte" hidden>
         <button id="apprendre" class="principal" type="button">Apprendre cette page</button>
-        <button id="niveau" type="button">À mon niveau</button>
+        <button id="a-mon-niveau" type="button">À mon niveau</button>
         <p id="etat" role="status"></p>
         <dl id="ajoutes" hidden></dl>
-        <section id="revisions" aria-labelledby="titre-revisions">
-          <h2 id="titre-revisions">Réviser</h2>
+        <section id="revision" aria-label="Révision">
           <p id="a-reviser"></p>
-          <button id="reviser" class="principal" type="button" hidden>Réviser</button>
-          <div id="revision" hidden>
-            <p id="revision-mot" class="mot" lang=""></p>
-            <p id="revision-phrase" class="discret"></p>
-            <button id="voir" type="button">Voir la réponse</button>
-            <p id="revision-traduction" class="traduction"></p>
-            <div id="choix" hidden>
+          <button id="reviser" type="button" hidden>Réviser</button>
+          <div id="carte" hidden>
+            <p><strong id="carte-mot" lang=""></strong></p>
+            <p id="carte-phrase" class="discret"></p>
+            <button id="montrer" type="button">Voir la réponse</button>
+            <p id="carte-traduction" hidden></p>
+            <div id="reponses" hidden>
               <button id="savais" class="principal" type="button">Je savais</button>
               <button id="savais-pas" type="button">Je ne savais pas</button>
             </div>
           </div>
+        </section>
+        <section id="jeu" aria-label="Quiz">
+          <button id="jouer" type="button">Jouer</button>
         </section>
         <h1>Mes langues</h1>
         <dl id="niveaux"></dl>

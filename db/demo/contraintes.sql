@@ -35,5 +35,8 @@ UPDATE mots_utilisateur SET statut = 'connu' WHERE utilisateur_id = :ana;
 \echo '\n6. Le mot d''Ana rattaché à la page de Bob'
 UPDATE mots_utilisateur SET page_id = :page_de_bob WHERE utilisateur_id = :ana;
 
+\echo '\n7. Une partie de quiz de 4 questions à 500 points (F09)'
+INSERT INTO parties (utilisateur_id, langue, score, nb_questions) VALUES (:ana, 'en', 500, 4);
+
 ROLLBACK;
 \echo '\nFin : tout est annulé.'

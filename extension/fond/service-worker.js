@@ -42,8 +42,8 @@ async function ouvrirSession(route, { email, motDePasse }) {
   return { ok: true };
 }
 
-// Langue et texte de l'article affiché dans l'onglet, ou { erreur } si la page ne s'y prête pas.
-async function lireOnglet(onglet) {
+// Le texte de l'article affiché dans l'onglet, ou une erreur à montrer telle quelle.
+async function lirePage(onglet) {
   const illisible = (detail) => ({ erreur: { ok: false, code: 422, detail } });
   let page;
   try {
@@ -57,33 +57,32 @@ async function lireOnglet(onglet) {
 }
 
 async function apprendrePage({ onglet }) {
-  const { page, erreur } = await lireOnglet(onglet);
+  const { page, erreur } = await lirePage(onglet);
   if (erreur) return erreur;
-
   const resultat = await appeler("POST", "/pages", page);
   // L'onglet a pu être fermé entre-temps.
   if (resultat.ok) chrome.tabs.sendMessage(onglet, { action: "actualiser" }).catch(() => {});
   return resultat;
 }
 
+// La réécriture s'ouvre dans un onglet de l'extension : la page d'origine n'est jamais modifiée.
 async function reecrire({ onglet }) {
-  const { page, erreur } = await lireOnglet(onglet);
+  const { page, erreur } = await lirePage(onglet);
   if (erreur) return erreur;
-
-  // Le titre et l'adresse restent sur la machine : seul le texte part vers Claude.
-  const resultat = await appeler("POST", "/reecritures", { langue: page.langue, texte: page.texte });
+  const { langue, titre, texte } = page;
+  const resultat = await appeler("POST", "/reecritures", { langue, titre, texte });
   if (!resultat.ok) return resultat;
-  try {
-    await chrome.tabs.sendMessage(onglet, {
-      action: "afficherReecriture",
-      titre: page.titre,
-      langue: page.langue,
-      ...resultat.donnees,
-    });
-  } catch {
-    return { ok: false, code: 0, detail: "L'onglet a été fermé avant la fin de la réécriture." };
-  }
-  return resultat;
+
+  // storage.session reste en mémoire et n'est lisible que par l'extension.
+  const id = crypto.randomUUID();
+  await chrome.storage.session.set({ [`lecture-${id}`]: { langue, titre, ...resultat.donnees } });
+  const { index } = await chrome.tabs.get(onglet);
+  await chrome.tabs.create({
+    url: chrome.runtime.getURL(`lecture/lecture.html?id=${id}`),
+    index: index + 1,
+    openerTabId: onglet, // Fermer la lecture ramène à l'article.
+  });
+  return { ok: true };
 }
 
 const actions = {
@@ -106,12 +105,16 @@ const actions = {
     const { jeton } = await chrome.storage.local.get("jeton");
     return jeton ? appeler("POST", "/analyses", { langue, formes }) : { ok: false, code: 401 };
   },
-  enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
-    appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
+  testVocabulaire: ({ langue }) => appeler("GET", `/tests-vocabulaire/${langue}`),
+  estimerNiveau: ({ langue, coches }) => appeler("POST", `/tests-vocabulaire/${langue}`, { coches }),
   revisions: () => appeler("GET", "/revisions"),
   reviser: ({ motId, reussie }) => appeler("POST", "/revisions", { mot_id: motId, reussie }),
-  testVocabulaire: ({ langue }) => appeler("GET", `/tests-vocabulaire/${langue}`),
-  proposerNiveau: ({ langue, connus }) => appeler("POST", `/tests-vocabulaire/${langue}`, { connus }),
+  mots: ({ langue }) => appeler("GET", `/mots?langue=${encodeURIComponent(langue)}`),
+  quiz: ({ langue }) => appeler("GET", `/quiz/${encodeURIComponent(langue)}`),
+  finirQuiz: ({ langue, reponses }) =>
+    appeler("POST", `/quiz/${encodeURIComponent(langue)}/parties`, { reponses }),
+  enregistrer: ({ langue, mot, statut, traduction, phrase }) =>
+    appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
 };
 
 chrome.runtime.onMessage.addListener((message, _expediteur, repondre) => {

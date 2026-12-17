@@ -1,15 +1,15 @@
-"""Test de vocabulaire : liste des mots, puis niveau proposé. Rien n'est écrit en base."""
+"""Test de vocabulaire : propose un niveau. N'écrit rien, l'extension enregistre par PUT /niveaux."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field, StrictStr
+from pydantic import BaseModel, Field, StringConstraints
 
 from app import estimation
 from app.linguistique import Langue
 from app.securite import Utilisateur
 
-router = APIRouter(prefix="/tests-vocabulaire")
+router = APIRouter()
 
 
 class Test(BaseModel):
@@ -17,24 +17,23 @@ class Test(BaseModel):
 
 
 class Reponses(BaseModel):
-    connus: Annotated[list[StrictStr], Field(max_length=100)]
+    coches: list[Annotated[str, StringConstraints(max_length=60)]] = Field(max_length=100)
 
 
-class Proposition(BaseModel):
+class Estimation(BaseModel):
     niveau: str
-    mots_inventes: int
+    inventes_coches: int
 
 
-@router.get("/{langue}")
-def mots_du_test(langue: Langue, _: Utilisateur) -> Test:
-    return Test(mots=estimation.liste(langue))
+@router.get("/tests-vocabulaire/{langue}")
+def proposer(langue: Langue, _: Utilisateur) -> Test:
+    return Test(mots=estimation.mots_du_test(langue))
 
 
-@router.post("/{langue}")
-def proposer(langue: Langue, reponses: Reponses, _: Utilisateur) -> Proposition:
-    connus = set(reponses.connus)
-    if not connus <= set(estimation.liste(langue)):
-        # Le mot reçu n'est pas répété : il vient du client.
-        raise HTTPException(422, "Un des mots cochés ne fait pas partie du test.")
-    niveau, inventes = estimation.estimer(langue, connus)
-    return Proposition(niveau=niveau, mots_inventes=inventes)
+@router.post("/tests-vocabulaire/{langue}")
+def estimer(langue: Langue, reponses: Reponses, _: Utilisateur) -> Estimation:
+    coches = set(reponses.coches)
+    if not coches <= set(estimation.mots_du_test(langue)):
+        raise HTTPException(422, "Un mot coché ne fait pas partie du test.")
+    niveau, inventes = estimation.estimer(langue, coches)
+    return Estimation(niveau=niveau, inventes_coches=inventes)

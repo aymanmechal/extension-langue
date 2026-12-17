@@ -29,82 +29,85 @@ function choixDeNiveau(code, langue, actuel) {
     i ? ", " : "",
     element("a", { href: url, target: "_blank", rel: "noreferrer", textContent: nom }),
   ]);
+  const panneau = element("div", { className: "test" });
+  panneau.setAttribute("aria-live", "polite");
+  const lancer = bouton("Faire le test de vocabulaire", () => lancerTest(code, panneau, lancer));
   return element(
     "fieldset",
     {},
     element("legend", { textContent: langue.nom }),
     element("div", { className: "niveaux" }, ...niveaux),
-    element("p", { className: "discret" }, "Tu ne connais pas ton niveau ? Fais un test gratuit : ", ...tests),
-    zoneDeTest(code),
-  );
-}
-
-// --- Test de vocabulaire (F08) ---
-
-function zoneDeTest(code) {
-  const zoneTest = element("div", { className: "test" });
-  const lancer = element("button", { type: "button", textContent: "Faire le test (2 minutes)" });
-  lancer.addEventListener("click", () => commencerTest(code, zoneTest));
-  zoneTest.append(element("p", { className: "discret" }, "Ou fais notre test de vocabulaire, sans quitter l'extension. "), lancer);
-  return zoneTest;
-}
-
-function erreurDeTest(zoneTest, resultat) {
-  if (resultat.code === 401) return actualiser();
-  annoncer(resultat.detail, true);
-}
-
-async function commencerTest(code, zoneTest) {
-  const resultat = await chrome.runtime.sendMessage({ action: "testVocabulaire", langue: code });
-  if (!resultat.ok) return erreurDeTest(zoneTest, resultat);
-  annoncer("");
-  const cases = resultat.donnees.mots.map((mot) =>
-    element("label", { lang: code }, element("input", { type: "checkbox", value: mot }), mot),
-  );
-  const voir = element("button", { type: "button", className: "principal", textContent: "Voir mon niveau" });
-  const annuler = element("button", { type: "button", className: "lien", textContent: "Annuler" });
-  annuler.addEventListener("click", () => zoneTest.replaceWith(zoneDeTest(code)));
-  voir.addEventListener("click", async () => {
-    const connus = [...zoneTest.querySelectorAll("input:checked")].map((c) => c.value);
-    voir.disabled = true;
-    const proposition = await chrome.runtime.sendMessage({ action: "proposerNiveau", langue: code, connus });
-    voir.disabled = false;
-    if (!proposition.ok) return erreurDeTest(zoneTest, proposition);
-    montrerProposition(code, zoneTest, proposition.donnees);
-  });
-  zoneTest.replaceChildren(
-    element("p", {}, "Coche les mots dont tu connais le sens. Certains sont inventés : ne coche que ceux dont tu es sûr."),
-    element("div", { className: "mots" }, ...cases),
-    voir,
-    annuler,
-  );
-  zoneTest.querySelector("input")?.focus();
-}
-
-function montrerProposition(code, zoneTest, { niveau, mots_inventes }) {
-  const s = mots_inventes > 1 ? "s" : "";
-  const avertissement = mots_inventes
-    ? ` Tu as coché ${mots_inventes} mot${s} inventé${s} : l'estimation en tient compte.`
-    : "";
-  const choisir = element("button", { type: "button", className: "principal", textContent: "Choisir ce niveau" });
-  const garder = element("button", { type: "button", textContent: "Garder mon niveau" });
-  garder.addEventListener("click", () => zoneTest.replaceWith(zoneDeTest(code)));
-  choisir.addEventListener("click", async () => {
-    choisir.disabled = true;
-    const resultat = await chrome.runtime.sendMessage({ action: "choisirNiveau", langue: code, niveau });
-    await actualiser();
-    if (resultat.ok) annoncer(`${LANGUES[code].nom} : niveau ${niveau} enregistré.`);
-    else if (resultat.code !== 401) annoncer(resultat.detail, true);
-  });
-  zoneTest.replaceChildren(
     element(
-      "p",
-      { className: "proposition" },
-      `Niveau estimé : ${niveau} (${NIVEAUX[niveau]}). C'est une estimation, d'après ton vocabulaire seulement.${avertissement}`,
+      "div",
+      { className: "aide" },
+      element("p", { className: "discret" }, "Tu ne connais pas ton niveau ? Fais notre test de deux minutes, ou un test gratuit : ", ...tests, "."),
+      lancer,
     ),
-    element("div", { className: "actions" }, choisir, garder),
+    panneau,
+  );
+}
+
+function bouton(texte, action, classe = "") {
+  const b = element("button", { type: "button", className: classe, textContent: texte });
+  b.addEventListener("click", action);
+  return b;
+}
+
+function signalerEchec(resultat) {
+  if (resultat.code === 401) annoncer("Connecte-toi en cliquant sur l'icône de l'extension, puis réessaie.");
+  else annoncer(resultat.detail, true);
+}
+
+// Test de vocabulaire (F08). L'API choisit les mots et calcule le niveau ; rien n'est enregistré
+// tant que l'utilisateur n'a pas cliqué sur « Choisir ».
+async function lancerTest(code, panneau, lancer) {
+  lancer.disabled = true;
+  const resultat = await chrome.runtime.sendMessage({ action: "testVocabulaire", langue: code });
+  lancer.disabled = false;
+  if (!resultat.ok) return signalerEchec(resultat);
+
+  const fermer = () => {
+    panneau.replaceChildren();
+    lancer.hidden = false;
+    lancer.focus();
+  };
+  const cases = resultat.donnees.mots.map((mot) =>
+    element("label", {}, element("input", { type: "checkbox", value: mot }), element("span", { textContent: mot })),
+  );
+  const voir = bouton("Voir mon niveau", () => estimer(code, panneau, voir, fermer), "principal");
+  lancer.hidden = true;
+  panneau.replaceChildren(
+    element("p", {}, "Coche les mots dont tu connais le sens. Certains sont inventés : ne coche que ceux que tu connais vraiment."),
+    element("div", { className: "mots", lang: code }, ...cases),
+    element("div", { className: "actions" }, voir, bouton("Annuler", fermer)),
+  );
+  panneau.querySelector("input").focus();
+}
+
+async function estimer(code, panneau, voir, fermer) {
+  const coches = [...panneau.querySelectorAll("input:checked")].map((c) => c.value);
+  voir.disabled = true;
+  const resultat = await chrome.runtime.sendMessage({ action: "estimerNiveau", langue: code, coches });
+  voir.disabled = false;
+  if (!resultat.ok) return signalerEchec(resultat);
+
+  const { niveau, inventes_coches: inventes } = resultat.donnees;
+  const s = inventes > 1 ? "s" : "";
+  const choisir = bouton(`Choisir ${niveau}`, () => enregistrer(code, niveau), "principal");
+  panneau.replaceChildren(
+    element("p", { className: "resultat" }, element("strong", { textContent: `Niveau estimé : ${niveau}` }), ` · ${NIVEAUX[niveau]}`),
+    element("p", { className: "discret" }, "C'est une estimation, à partir de mots courants. Tu peux changer de niveau à tout moment."),
+    inventes ? element("p", { className: "attention" }, `Tu as coché ${inventes} mot${s} inventé${s} : l'estimation en tient compte.`) : "",
+    element("div", { className: "actions" }, choisir, bouton("Garder mon niveau", fermer)),
   );
   choisir.focus();
+}
+
+async function enregistrer(langue, niveau) {
+  const resultat = await chrome.runtime.sendMessage({ action: "choisirNiveau", langue, niveau });
+  if (!resultat.ok) return signalerEchec(resultat);
+  await actualiser();
+  annoncer(`${LANGUES[langue].nom} : niveau ${niveau} enregistré.`);
 }
 
 async function actualiser() {
@@ -124,7 +127,7 @@ async function actualiser() {
 }
 
 zone.addEventListener("change", async ({ target }) => {
-  if (target.type !== "radio") return; // Une case du test de vocabulaire n'enregistre rien.
+  if (target.type !== "radio") return; // Les cases du test ne changent pas le niveau.
   const { name: langue, value: niveau } = target;
   const resultat = await chrome.runtime.sendMessage({ action: "choisirNiveau", langue, niveau });
   if (resultat.ok) return annoncer(`${LANGUES[langue].nom} : niveau ${niveau} enregistré.`);

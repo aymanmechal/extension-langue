@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "[Nom du projet]",
+  "name": "Mot à mot",
   "version": "0.1.0",
-  "description": "Progresser en anglais ou en espagnol en lisant le web.",
+  "description": "Double-clique sur un mot anglais ou espagnol : son sens dans la phrase. Garde-le, il est surligné partout et tu le révises.",
   "minimum_chrome_version": "123",
   "permissions": ["storage"],
   "host_permissions": ["http://localhost:8000/*"],
@@ -10,10 +10,15 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["page/texte.js", "page/bulle.js", "page/surlignage.js", "page/article.js", "page/lecture.js"],
+      "js": ["page/texte.js", "page/bulle.js", "page/surlignage.js", "page/article.js"],
       "css": ["page/surlignage.css"]
     }
   ],
-  "action": { "default_popup": "popup/popup.html" },
+  "icons": { "16": "icones/logo-16.png", "32": "icones/logo-32.png", "48": "icones/logo-48.png", "128": "icones/logo-128.png" },
+  "web_accessible_resources": [{ "resources": ["polices/*.woff2"], "matches": ["http://*/*", "https://*/*"] }],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icones/logo-16.png", "32": "icones/logo-32.png" }
+  },
   "options_ui": { "page": "options/options.html", "open_in_tab": true }
 }

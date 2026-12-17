@@ -1,5 +1,11 @@
-/* Les deux couleurs sont fixées, pour rester lisibles sur un site clair ou sombre. */
+/* Injecté dans chaque page. Polices avec un nom propre à Mot à mot, pour ne jamais toucher celles du site. */
+@font-face { font-family: 'Mot-a-mot Instrument Sans'; font-weight: 400 700; font-display: swap; src: url(chrome-extension://__MSG_@@extension_id__/polices/InstrumentSans-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Mot-a-mot Instrument Sans'; font-weight: 400 700; font-display: swap; src: url(chrome-extension://__MSG_@@extension_id__/polices/InstrumentSans-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Mot-a-mot Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url(chrome-extension://__MSG_@@extension_id__/polices/BricolageGrotesque-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Mot-a-mot Bricolage Grotesque'; font-weight: 200 800; font-display: swap; src: url(chrome-extension://__MSG_@@extension_id__/polices/BricolageGrotesque-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Corail doux de la DA « Ay » sous l'encre : couleurs fixes, lisibles sur un site clair ou sombre (contraste 11:1). */
 ::highlight(mots-a-apprendre) {
-  background-color: #ffe28a;
-  color: #22252a;
+  background-color: #FFD2BF;
+  color: #2B1B14;
 }

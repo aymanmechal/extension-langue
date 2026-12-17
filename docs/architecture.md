@@ -3,17 +3,43 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F08 sont codées.
+Le plan du code tel qu'il est : F01 à F08 sont codées. Les specs sont dans [specifications.md](specifications.md), le schéma dans [donnees.md](donnees.md).
 
 ## Vue d'ensemble
 
 ```text
-[Page web + content script] --messages--> [Service worker] --HTTP/JSON--> [API FastAPI] --SQL--> [PostgreSQL]
-[Popup, options]            --messages-->        |                              |
-                                                                                \--HTTPS--> [Claude Opus 5.5]
+ Chrome (extension/, Manifest V3, sans compilation)                    Docker Compose
+ ┌─────────────────────────────────────────────────┐                   ┌────────────────────────────────────┐
+ │ page/  content script, dans chaque page web     │                   │ api  FastAPI, 127.0.0.1:8000       │
+ │   bulle (F02, F03), surlignage (F04),           │                   │   routes/   validation, une route  │
+ │   lecture de l'article (F05, F07)               │                   │             = un point d'entrée    │
+ │        │ chrome.runtime messages                │                   │   securite  Argon2, jeton, session │
+ │        v                                        │  HTTP/JSON        │   linguistique, estimation         │
+ │ fond/  service worker ── seul à lire le jeton ──┼─ Bearer jeton ───>│   depots/   seul dossier avec SQL  │──SQL──> db  PostgreSQL 17
+ │        ^                et à appeler l'API      │                   │   bd        transactions           │         (schéma : db/init.sql)
+ │        │ chrome.runtime messages                │                   │   ia        seul appel à Claude ───┼──HTTPS──> Claude (Anthropic)
+ │ popup/   connexion, apprendre cette page (F05), │                   └────────────────────────────────────┘
+ │          révision (F06), à mon niveau (F07)     │
+ │ options/ niveaux (F01), test (F08)              │                   Tests : service tests (pytest, Playwright, Chromium)
+ │ lecture/ article réécrit (F07)                  │                   + db-tests (PostgreSQL jetable) + faux Claude
+ └─────────────────────────────────────────────────┘
 ```
 
-Le service worker est le seul à parler à l'API et à lire le jeton de session. Une page web ne peut donc pas le voler.
+Le service worker est le seul à parler à l'API et à lire le jeton de session. Une page web ne peut donc pas le voler. La clé Claude ne quitte jamais l'API.
+
+### Flux en une ligne
+
+| Action de l'utilisateur | Chemin | Écrit en base |
+|---|---|---|
+| S'inscrire, se connecter (F01) | popup → service worker → `POST /inscription`, `POST /connexion` | `utilisateurs`, `sessions` |
+| Choisir son niveau (F01, F08) | options → service worker → `PUT /niveaux/{langue}` | `niveaux` |
+| Double-cliquer sur un mot (F02) | page → service worker → `POST /traductions` → Claude | rien |
+| « Apprendre » ou « Je connais » (F03) | bulle → service worker → `PUT /mots` | `mots`, `mots_utilisateur` |
+| Ouvrir une page (F04) | page → service worker → `POST /analyses` | rien |
+| « Apprendre cette page » (F05) | popup → page (texte) → service worker → `POST /pages` → Claude, puis transaction | `pages`, `mots`, `mots_utilisateur` |
+| Réviser (F06) | popup → service worker → `GET /revisions`, `POST /revisions` | `revisions`, `mots_utilisateur` |
+| « À mon niveau » (F07) | popup → service worker → `POST /reecritures` → Claude → onglet `lecture/` | rien |
+| Test de vocabulaire (F08) | options → service worker → `GET`, `POST /tests-vocabulaire/{langue}` | rien |
 
 ## Stack
 
@@ -27,7 +53,7 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 | Forme de base d'un mot | `simplemma` | Gère l'anglais et l'espagnol sans modèle à télécharger |
 | Fréquence des mots | `wordfreq` | Donne les mots les plus courants dans les deux langues |
 | Mots de passe | `argon2-cffi` | Argon2 est lent et coûteux à attaquer, contrairement à un hachage rapide |
-| IA | Claude Opus 5.5 avec le SDK `anthropic` | Traduit selon la phrase et réécrit un texte, ce qu'un dictionnaire ne fait pas |
+| IA | Claude avec le SDK `anthropic` : Opus 5.5 par défaut, modèle réglable par `CLAUDE_MODELE` (Haiku 5.5 dans `.env.example`) | Traduit selon la phrase et réécrit un texte, ce qu'un dictionnaire ne fait pas. Haiku coûte environ 40 fois moins qu'Opus 5.5 |
 | Tests | pytest et vrai PostgreSQL, Playwright pour le parcours complet | Les contraintes et les transactions ne se testent pas avec une base simulée |
 | Lancement | Docker Compose | Imposé |
 
@@ -44,22 +70,29 @@ Le service worker est le seul à parler à l'API et à lire le jeton de session.
 ```text
 docker-compose.yml      services db, api, db-tests (base jetable) et tests
 .env.example            variables à remplir, sans secret
+api/app/main.py         application, branchement des routes, format des erreurs
 api/app/routes/         une route HTTP = validation, puis appel au métier
 api/app/linguistique.py découpage en mots, forme de base, mots supposés connus
-api/app/estimation.py   mots du test de vocabulaire et niveau proposé
+api/app/estimation.py   mots du test de vocabulaire et niveau proposé (F08)
 api/app/ia.py           seul fichier qui appelle Claude
 api/app/depots/         seul dossier qui contient du SQL
-api/tests/              tests pytest
+api/tests/              tests pytest, un fichier par fonctionnalité et par sujet
+api/conftest.py         faux Claude, API lancée, Chromium
 api/app/bd.py           transactions PostgreSQL
 api/app/securite.py     mots de passe, jetons, utilisateur connecté
 extension/manifest.json permissions et points d'entrée
 extension/fond/         service worker : appels à l'API, jeton
-extension/page/         content script : bulle, surlignage, lecture de l'article, vue réécrite
+extension/page/         content script : bulle et surlignage
 extension/popup/        connexion, « Apprendre cette page », révision
-extension/options/      niveau par langue, liens vers les tests, test de vocabulaire
+extension/options/      niveau par langue, test de vocabulaire, liens vers les tests
+extension/lecture/      vue de lecture d'un article réécrit (F07)
+extension/quiz/         page du quiz (F09)
+api/app/quiz.py         composition d'une partie et barème du quiz (F09)
+db/maj/                 scripts pour mettre à jour une base existante
 extension/langues.js    langues, niveaux et liens affichés
+extension/commun.css    jetons de la DA et composants communs
+extension/polices/, icones/  polices embarquées et logo
 db/init.sql             schéma complet
-db/maj/                 mises à jour d'une base existante, sans effacer ses données
 db/demo/                violations de contraintes et échec de transaction
 ```
 
@@ -75,6 +108,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
 | F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
+| F09-quiz | `db/`, `api/`, `extension/` | `GET /quiz/{langue}`, `POST /quiz/{langue}/parties` |
 
 ## Flux principaux
 
@@ -84,6 +118,12 @@ db/demo/                violations de contraintes et échec de transaction
 2. Le service worker appelle `POST /traductions` avec le jeton.
 3. L'API calcule la forme de base, interroge Claude et renvoie la traduction. Rien n'est écrit en base.
 4. Au clic sur « Apprendre », `PUT /mots` écrit le mot. Le content script relance le surlignage.
+
+### Surligner (F04)
+
+1. Le content script lit le texte de la page et envoie ses formes, par paquets de 5 000 au plus, au service worker, qui appelle `POST /analyses`.
+2. L'API ramène chaque forme à sa forme de base et renvoie celles qui correspondent à un mot `a_apprendre` de l'utilisateur. Rien n'est écrit.
+3. Le content script les colore avec l'API CSS Custom Highlight, sans modifier la page.
 
 ### Apprendre cette page (F05)
 
@@ -95,27 +135,33 @@ db/demo/                violations de contraintes et échec de transaction
 
 ### Réviser (F06)
 
-1. À l'ouverture, le popup appelle `GET /revisions` : les mots à apprendre dus aujourd'hui ou avant.
-2. Chaque réponse appelle `POST /revisions`. Dans une seule transaction, l'API verrouille le mot s'il est dû (`FOR UPDATE`), écrit l'historique dans `revisions`, puis fixe l'étape et la prochaine date.
-3. L'étape et l'intervalle sont calculés dans `api/app/routes/revisions.py`. Claude n'est pas appelé.
+1. Le popup demande `GET /revisions` : les mots `a_apprendre` dont la date est passée.
+2. Chaque réponse appelle `POST /revisions`. Dans une transaction, l'API écrit la ligne de `revisions`, puis l'étape et la prochaine date (1, 3, 7, 14 ou 30 jours ; le lendemain après un échec).
 
-### Lire à mon niveau (F07)
+### À mon niveau (F07)
 
-1. Le popup demande au service worker de lire l'onglet, comme pour F05, puis d'appeler `POST /reecritures` avec la langue et le texte seulement.
-2. L'API refuse un texte de plus de 5 000 caractères (413), lit le niveau et les statuts, puis ferme la transaction.
-3. Elle envoie à Claude le niveau, le texte et les mots inconnus sans statut. Les mots à apprendre ne sont pas remplacés.
-4. Elle calcule les deux pourcentages avec `linguistique.pourcentage_connu`. Rien n'est écrit en base.
-5. Le service worker envoie le résultat à `extension/page/lecture.js`, qui l'affiche par-dessus la page.
+1. Le popup demande au service worker de lire l'article de l'onglet actif, puis d'appeler `POST /reecritures`.
+2. L'API refuse un texte de plus de 5 000 caractères, sans appeler Claude. Elle lit le niveau et les statuts, sans rien écrire.
+3. Claude reçoit le niveau, le texte et les mots inconnus (ni connus, ni à apprendre). Le titre ne part pas.
+4. L'API calcule elle-même les deux pourcentages avec la règle unique (`linguistique.part_connue`).
+5. Le service worker range la réponse dans `chrome.storage.session` et ouvre `lecture/lecture.html` à côté de l'article. La page d'origine n'est jamais modifiée.
 
 ### Test de vocabulaire (F08)
 
-1. Les options demandent `GET /tests-vocabulaire/{langue}` : 35 mots fixes, triés par ordre alphabétique.
-2. Les mots cochés partent vers `POST /tests-vocabulaire/{langue}`. `api/app/estimation.py` corrige les réponses avec les mots inventés cochés et propose un niveau. Rien n'est écrit.
-3. Accepter appelle la route existante `PUT /niveaux/{langue}`.
+1. Dans les options, « Faire le test de vocabulaire » demande `GET /tests-vocabulaire/{langue}` : 36 mots dans l'ordre alphabétique.
+2. « Voir mon niveau » envoie les mots cochés à `POST /tests-vocabulaire/{langue}`. L'API calcule le niveau proposé et n'écrit rien.
+3. « Choisir » enregistre ce niveau par le `PUT /niveaux/{langue}` de F01. « Garder mon niveau » ou « Annuler » ne change rien.
+
+### Quiz (F09)
+
+1. Le popup lit `GET /mots?langue=` pour chaque langue et affiche « Jouer », ou un bouton par langue. Le quiz s'ouvre dans `quiz/quiz.html?langue=xx`.
+2. `GET /quiz/{langue}` lit les mots à apprendre et le meilleur score, sans rien écrire. `app/quiz.py` choisit jusqu'à 10 mots (dus d'abord), les types et les mauvais choix. La bonne réponse part avec la question : c'est un jeu.
+3. La page joue la partie et prononce les mots avec `speechSynthesis`, sans appel réseau.
+4. À la fin, `POST /quiz/{langue}/parties` reçoit les réponses dans l'ordre. L'API recalcule le score, puis, dans une transaction, écrit la partie et applique à chaque mot la règle de F06 (`depots/revisions.noter`). Une erreur annule tout.
 
 ## Mot connu : la règle unique
 
-F05, F07 et F08 utilisent les mêmes tranches. Un mot est **connu** si :
+F05, F07 et F08 utilisent la même fonction. Un mot est **connu** si :
 
 - son statut est `connu` ; ou
 - il n'a pas de statut et sa forme de base fait partie des mots les plus fréquents pour le niveau choisi.
@@ -141,3 +187,13 @@ Ces seuils sont un point de départ réglable, pas une norme officielle.
 - Codes communs : 401 sans session valide, 422 entrée invalide, 502 réponse de Claude inutilisable, 503 Claude injoignable.
 - Configuration par variables d'environnement seulement.
 - L'API et PostgreSQL n'écoutent que sur la machine locale. Aucune origine web n'est autorisée par CORS.
+
+## Direction artistique
+
+L'extension suit la DA « Ay » d'Ayman (dossier `ma-da`, hors dépôt).
+
+- `extension/commun.css` : jetons de la section 12 de `DA.md` copiés tels quels (clair, sombre par `prefers-color-scheme`, `prefers-reduced-motion`), polices et composants communs (boutons, champs). `popup/popup.css` et `options/options.css` n'utilisent que ces jetons.
+- `extension/polices/` : Bricolage Grotesque (titres) et Instrument Sans (texte) en woff2, avec leurs licences OFL. Aucune police ni icône chargée depuis un CDN.
+- La bulle vit dans un Shadow DOM : ses styles sont dans `STYLE_BULLE` (`page/bulle.js`), avec les mêmes valeurs via `light-dark()`. Ses polices sont déclarées dans `page/surlignage.css` sous des noms propres à l'extension (`Mot-a-mot …`), chargées par `chrome-extension://__MSG_@@extension_id__/` et ouvertes aux pages par `web_accessible_resources`.
+- Le surlignage utilise le corail doux `#FFD2BF` sous l'encre `#2B1B14`, fixes pour rester lisibles sur tout site.
+- `extension/icones/` : logo (le A commun et une bulle de dialogue corail au cœur), SVG sources clair et sombre, PNG 16, 32, 48 et 128 px branchés dans `manifest.json`.

@@ -5,16 +5,13 @@ const CHAMPS = { email: "email", mot_de_passe: "mot-de-passe" };
 let mode = "connexion";
 let aReessayer = actualiser; // Ce que relance le bouton « Réessayer ».
 let session = 0; // Change à chaque connexion ou déconnexion.
-let aRevoir = []; // Mots à réviser aujourd'hui, le prochain en tête.
 
-// Les mots ajoutés et révisés appartiennent au compte connecté : ils disparaissent avec lui.
+// Les mots ajoutés appartiennent au compte connecté : ils disparaissent avec lui.
 function changerDeSession() {
   session += 1;
   $("etat").textContent = "";
   $("ajoutes").replaceChildren();
   $("ajoutes").hidden = true;
-  aRevoir = [];
-  montrerCarte();
 }
 
 function choisirMode(nouveau) {
@@ -47,70 +44,12 @@ async function actualiser() {
   aReessayer = actualiser;
   if (!resultat.ok) return;
 
+  await Promise.all([chargerRevisions(), chargerJeu()]);
   $("niveaux").replaceChildren(
     ...Object.entries(LANGUES).flatMap(([code, { nom }]) =>
       ligne(nom, resultat.donnees[code] ?? "À choisir"),
     ),
   );
-  await chargerRevisions();
-}
-
-// --- Révision (F06) ---
-
-async function chargerRevisions() {
-  const demandeur = session;
-  const resultat = await chrome.runtime.sendMessage({ action: "revisions" });
-  if (demandeur !== session) return; // Réponse destinée au compte précédent.
-  aRevoir = resultat.ok ? resultat.donnees : [];
-  if ($("revision").hidden) montrerCompte();
-  if (!resultat.ok && resultat.code !== 401) $("a-reviser").textContent = resultat.detail;
-}
-
-function montrerCompte() {
-  const n = aRevoir.length;
-  const s = n > 1 ? "s" : "";
-  $("a-reviser").textContent = n ? `${n} mot${s} à réviser aujourd'hui.` : "Aucun mot à réviser aujourd'hui.";
-  $("reviser").hidden = !n || !$("revision").hidden;
-}
-
-// Montre le prochain mot, sans sa traduction. Sans mot, range la carte.
-function montrerCarte() {
-  const [mot] = aRevoir;
-  $("revision-mot").textContent = mot?.mot ?? "";
-  $("revision-mot").lang = mot?.langue ?? "";
-  $("revision-phrase").textContent = mot?.phrase ?? "";
-  // Vide, et pas seulement cachée : la réponse ne doit pas être lisible avant d'être demandée.
-  $("revision-traduction").textContent = "";
-  $("voir").hidden = false;
-  $("choix").hidden = true;
-  $("revision").hidden = !mot;
-  montrerCompte();
-  if (mot) $("voir").focus();
-}
-
-function voirLaReponse() {
-  $("revision-traduction").textContent = aRevoir[0].traduction;
-  $("voir").hidden = true;
-  $("choix").hidden = false;
-  $("savais").focus();
-}
-
-async function repondre(reussie) {
-  const demandeur = session;
-  const [mot] = aRevoir;
-  $("savais").disabled = $("savais-pas").disabled = true;
-  const resultat = await chrome.runtime.sendMessage({ action: "reviser", motId: mot.mot_id, reussie });
-  $("savais").disabled = $("savais-pas").disabled = false;
-  if (demandeur !== session) return;
-  if (resultat.code === 401) return actualiser();
-  // 404 : le mot a déjà été révisé ailleurs, ou retiré. Il n'y a rien à refaire.
-  if (!resultat.ok && resultat.code !== 404) {
-    $("message").textContent = resultat.detail;
-    return;
-  }
-  $("message").textContent = "";
-  aRevoir.shift();
-  montrerCarte();
 }
 
 function ligne(terme, valeur) {
@@ -128,51 +67,139 @@ function resumer({ ajoutes, restants }) {
   return restants ? `${fait} Il en reste ${restants} : clique encore pour continuer.` : fait;
 }
 
-async function apprendrePage() {
+// Commun à « Apprendre cette page » et « À mon niveau » : lit l'onglet actif, puis appelle l'API.
+async function agirSurLaPage(action, attente) {
   const [onglet] = await chrome.tabs.query({ active: true, currentWindow: true });
-  $("apprendre").disabled = true;
+  const boutons = [$("apprendre"), $("a-mon-niveau")];
+  for (const b of boutons) b.disabled = true;
   $("reessayer").hidden = true;
   $("message").textContent = "";
   $("ajoutes").hidden = true;
-  $("etat").textContent = "Ajout des mots en cours…";
+  $("etat").textContent = attente;
   const demandeur = session;
-  const resultat = await chrome.runtime.sendMessage({ action: "apprendrePage", onglet: onglet.id });
-  $("apprendre").disabled = false;
-  if (demandeur !== session) return; // Réponse destinée au compte précédent.
-
-  $("etat").textContent = resultat.ok ? resumer(resultat.donnees) : "";
-  if (resultat.ok) {
-    const { ajoutes } = resultat.donnees;
-    $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
-    $("ajoutes").hidden = !ajoutes.length;
-    if ($("revision").hidden) await chargerRevisions(); // Les mots ajoutés sont dus aujourd'hui.
-    return;
-  }
-  if (resultat.code === 401) return actualiser();
+  const resultat = await chrome.runtime.sendMessage({ action, onglet: onglet.id });
+  for (const b of boutons) b.disabled = false;
+  if (demandeur !== session) return null; // Réponse destinée au compte précédent.
+  $("etat").textContent = "";
+  if (resultat.ok || resultat.code === 401) return resultat;
   $("message").textContent = resultat.detail;
   // Réessayer ne sert que si l'API ou Claude n'a pas répondu correctement.
-  aReessayer = apprendrePage;
+  aReessayer = action === "reecrire" ? reecrire : apprendrePage;
   $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
+  return resultat;
 }
 
-async function aMonNiveau() {
-  const [onglet] = await chrome.tabs.query({ active: true, currentWindow: true });
-  $("niveau").disabled = $("apprendre").disabled = true;
-  $("reessayer").hidden = true;
-  $("message").textContent = "";
-  $("etat").textContent = "Réécriture en cours, jusqu'à 30 secondes…";
-  const demandeur = session;
-  const resultat = await chrome.runtime.sendMessage({ action: "reecrire", onglet: onglet.id });
-  $("niveau").disabled = $("apprendre").disabled = false;
-  if (demandeur !== session) return; // Réponse destinée au compte précédent.
-
-  $("etat").textContent = resultat.ok ? "L'article réécrit est affiché sur la page." : "";
-  if (resultat.ok) return;
+async function apprendrePage() {
+  const resultat = await agirSurLaPage("apprendrePage", "Ajout des mots en cours…");
+  if (!resultat) return;
   if (resultat.code === 401) return actualiser();
-  $("message").textContent = resultat.detail;
-  aReessayer = aMonNiveau;
-  $("reessayer").hidden = [409, 413, 422].includes(resultat.code);
+  if (!resultat.ok) return;
+  const { ajoutes } = resultat.donnees;
+  $("etat").textContent = resumer(resultat.donnees);
+  $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
+  $("ajoutes").hidden = !ajoutes.length;
+  // Les mots ajoutés sont à réviser dès aujourd'hui, et jouables.
+  await Promise.all([chargerRevisions(), chargerJeu()]);
 }
+
+async function reecrire() {
+  const attente = "Réécriture en cours, jusqu'à 30 secondes…";
+  const resultat = await agirSurLaPage("reecrire", attente);
+  if (!resultat) return;
+  if (resultat.code === 401) return actualiser();
+  // En cas de réussite, la lecture s'ouvre dans un nouvel onglet et ce popup se ferme.
+}
+
+let aReviser = []; // Mots du jour restants, le premier est sur la carte.
+
+async function chargerRevisions() {
+  const resultat = await chrome.runtime.sendMessage({ action: "revisions" });
+  aReviser = resultat.ok ? resultat.donnees : [];
+  $("carte").hidden = true;
+  afficherRevisions();
+  if (!resultat.ok && resultat.code !== 401) $("a-reviser").textContent = resultat.detail;
+}
+
+function afficherRevisions() {
+  const n = aReviser.length;
+  $("a-reviser").textContent = n
+    ? `${n} mot${n > 1 ? "s" : ""} à réviser`
+    : "Aucun mot à réviser aujourd'hui.";
+  $("reviser").hidden = !n || !$("carte").hidden;
+  if (!n) $("carte").hidden = true;
+}
+
+function montrerCarte() {
+  const [mot] = aReviser;
+  $("carte-mot").textContent = mot.lemme;
+  $("carte-mot").lang = mot.langue;
+  $("carte-phrase").textContent = mot.phrase ?? "";
+  // La réponse n'est écrite qu'à la demande.
+  $("carte-traduction").textContent = "";
+  $("carte-traduction").hidden = true;
+  $("reponses").hidden = true;
+  $("montrer").hidden = false;
+  $("carte").hidden = false;
+  afficherRevisions();
+}
+
+async function repondre(reussie) {
+  $("savais").disabled = $("savais-pas").disabled = true;
+  const resultat = await chrome.runtime.sendMessage({
+    action: "reviser",
+    motId: aReviser[0].mot_id,
+    reussie,
+  });
+  $("savais").disabled = $("savais-pas").disabled = false;
+  if (!resultat.ok) {
+    if (resultat.code === 401) return actualiser();
+    $("message").textContent = resultat.detail;
+    // Un mot retiré entre-temps (404) ne doit pas bloquer la carte : on passe au suivant.
+    if (resultat.code !== 404) return;
+  }
+  aReviser.shift();
+  if (aReviser.length) montrerCarte();
+  else afficherRevisions();
+}
+
+function ouvrirQuiz(langue) {
+  chrome.tabs.create({ url: chrome.runtime.getURL(`quiz/quiz.html?langue=${langue}`) });
+}
+
+// Un bouton « Jouer » par langue qui a des mots à apprendre, ou un seul s'il n'y en a qu'une.
+// Sans aucun mot, le quiz expliquera qu'il en faut au moins 4.
+async function chargerJeu() {
+  const codes = Object.keys(LANGUES);
+  const listes = await Promise.all(
+    codes.map((langue) => chrome.runtime.sendMessage({ action: "mots", langue })),
+  );
+  const avecMots = codes.filter(
+    (_, i) => listes[i].ok && listes[i].donnees.some((m) => m.statut === "a_apprendre"),
+  );
+  const parLangue = avecMots.length > 1;
+  $("jouer").hidden = parLangue;
+  $("jouer").onclick = () => ouvrirQuiz(avecMots[0] ?? codes[0]);
+  $("jeu").replaceChildren(
+    $("jouer"),
+    ...(parLangue ? avecMots : []).map((langue) => {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.textContent = `Jouer en ${LANGUES[langue].nom.toLowerCase()}`;
+      bouton.addEventListener("click", () => ouvrirQuiz(langue));
+      return bouton;
+    }),
+  );
+}
+
+$("reviser").addEventListener("click", montrerCarte);
+$("montrer").addEventListener("click", () => {
+  $("montrer").hidden = true;
+  $("carte-traduction").textContent = aReviser[0].traduction;
+  $("carte-traduction").hidden = false;
+  $("reponses").hidden = false;
+});
+$("savais").addEventListener("click", () => repondre(true));
+$("savais-pas").addEventListener("click", () => repondre(false));
 
 $("acces").addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
@@ -195,11 +222,7 @@ $("basculer").addEventListener("click", () =>
 );
 $("regler").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("apprendre").addEventListener("click", apprendrePage);
-$("niveau").addEventListener("click", aMonNiveau);
-$("reviser").addEventListener("click", montrerCarte);
-$("voir").addEventListener("click", voirLaReponse);
-$("savais").addEventListener("click", () => repondre(true));
-$("savais-pas").addEventListener("click", () => repondre(false));
+$("a-mon-niveau").addEventListener("click", reecrire);
 $("reessayer").addEventListener("click", () => aReessayer());
 $("deconnexion").addEventListener("click", async () => {
   const resultat = await chrome.runtime.sendMessage({ action: "deconnexion" });
