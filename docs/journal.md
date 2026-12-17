@@ -63,4 +63,10 @@ Mentions : « prise par l'agent, à relire » signifie que le propriétaire ne l
 
 - **Décision du propriétaire** : refonte visuelle du tableau de bord (F11) et menu commun au tableau de bord, au quiz et aux options, traitée comme une retouche visuelle et non comme une nouvelle fiche : même comportement, mêmes données, tests F11 inchangés. Détail dans la fiche F11.
 - **Imprévu** : Docker et Python absents sur le poste de la session. Rendu vérifié dans Chrome avec une page d'aperçu et des données factices (supprimée ensuite) ; les tests F08, F09, F11 et F13 restent à relancer.
-- **Ajout** : support de l'oral en 7 diapositives, `docs/oral/presentation.html` et sa copie PDF.
+- **Ajout** : support de l'oral en 7 diapositives, `docs/oral/presentation.html` (la copie PDF a été retirée à la demande du propriétaire).
+
+## 2026-12-17 : mise en ligne, après l'oral
+
+- **Décision du propriétaire** : héberger gratuitement. L'API va sur Render (`render.yaml`, conteneur `prod` du Dockerfile), la base sur Neon. Cloudflare a été écarté : ses conteneurs exigent l'offre Workers Paid (5 $/mois), et il n'héberge pas PostgreSQL. La base gratuite de Render expire après 30 jours, celle de Neon non.
+- **Limite** : Render ne lance pas `db/init.sql`. Le schéma se crée une fois, à la main, dans l'éditeur SQL de Neon.
+- **Reste à faire** : faire pointer l'extension vers l'adresse Render (`extension/fond/service-worker.js`, `host_permissions`) sans casser les tests, qui appellent `localhost:8000`.
