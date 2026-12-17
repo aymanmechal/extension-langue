@@ -195,7 +195,6 @@ def reecrire(
     return reecriture.paragraphes, consommation
 
 
-
 class PassageTraduit(BaseModel):
     traduction: TexteNonVide
 
