@@ -6,6 +6,9 @@ Extension Chrome pour progresser en anglais ou en espagnol en lisant le web qu'o
 - **Enregistrer :** « Apprendre » ou « Je connais » range le mot dans sa liste.
 - **Surligner :** les mots à apprendre ressortent sur toutes les pages, sous toutes leurs formes.
 - **Apprendre cette page :** un clic ajoute jusqu'à 30 mots inconnus d'un article, tous ou aucun.
+- **Réviser :** le popup propose les mots du jour dans leur phrase. La réponse fixe la prochaine révision, de 1 à 30 jours plus tard.
+- **À mon niveau :** un article de 5 000 caractères au plus est réécrit avec des mots plus courants, avec la part de mots connus avant et après.
+- **Test de vocabulaire :** dans les options, 35 mots à cocher donnent une estimation du niveau.
 
 Chaque utilisateur a un compte et ne voit que ses mots.
 
@@ -30,7 +33,7 @@ Puis remplir `.env`, qui n'est jamais commité :
 
 ### Sans clé Claude
 
-L'extension affiche « clé Claude manquante dans .env » à la place de la traduction. Les comptes, l'enregistrement et le surlignage fonctionnent : la bulle propose un champ pour écrire sa propre traduction, ou le bouton « Je connais ». « Apprendre cette page » a besoin de la clé.
+L'extension affiche « clé Claude manquante dans .env » à la place de la traduction. Les comptes, l'enregistrement, le surlignage, la révision et le test de vocabulaire fonctionnent : la bulle propose un champ pour écrire sa propre traduction, ou le bouton « Je connais ». « Apprendre cette page » et « À mon niveau » ont besoin de la clé.
 
 Après avoir ajouté la clé, relancer `docker compose up -d`.
 
@@ -45,12 +48,22 @@ PostgreSQL crée son schéma au premier lancement, à partir de `db/init.sql`. L
 - Arrêter en gardant les données : `docker compose down`
 - Tout effacer, **données comprises** : `docker compose down -v`
 
+### Mettre à jour une base créée avant le 17 décembre 2026
+
+`db/init.sql` ne s'exécute qu'à la création de la base. Pour ajouter la table `revisions` sans perdre ses comptes ni ses mots :
+
+```bash
+docker compose exec -T db psql -U app -d app -v ON_ERROR_STOP=1 < db/maj/2026-12-17-revisions.sql
+docker compose up -d --build api
+```
+
 ## Installer l'extension
 
 1. Ouvrir `chrome://extensions` et activer le **mode développeur**.
 2. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `extension/`. Sous Windows avec WSL, il se trouve dans `\\wsl.localhost\`.
 3. Recharger les onglets déjà ouverts.
-4. Cliquer sur l'icône de l'extension, créer un compte et choisir son niveau.
+4. Cliquer sur l'icône de l'extension, créer un compte et choisir son niveau, ou faire le test de vocabulaire.
+5. Après une mise à jour du code, cliquer sur **Actualiser** dans `chrome://extensions`, puis recharger les onglets.
 
 ## Lancer les tests
 
@@ -96,6 +109,7 @@ erDiagram
     utilisateurs ||--o{ mots_utilisateur : enregistre
     mots ||--o{ mots_utilisateur : ""
     pages |o--o{ mots_utilisateur : contient
+    mots_utilisateur ||--o{ revisions : ""
 
     langues { text code PK }
     utilisateurs { bigint id PK
@@ -123,6 +137,11 @@ erDiagram
         text phrase
         smallint etape
         date prochaine_revision }
+    revisions { bigint id PK
+        bigint utilisateur_id FK
+        bigint mot_id FK
+        boolean reussie
+        timestamptz faite_le }
 ```
 
 La raison de chaque contrainte est dans [docs/donnees.md](docs/donnees.md).

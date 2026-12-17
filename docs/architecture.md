@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F07 sont codées.
+Ce document décrit la structure **prévue**. F01 à F08 sont codées.
 
 ## Vue d'ensemble
 
@@ -46,6 +46,7 @@ docker-compose.yml      services db, api, db-tests (base jetable) et tests
 .env.example            variables à remplir, sans secret
 api/app/routes/         une route HTTP = validation, puis appel au métier
 api/app/linguistique.py découpage en mots, forme de base, mots supposés connus
+api/app/estimation.py   mots du test de vocabulaire et niveau proposé
 api/app/ia.py           seul fichier qui appelle Claude
 api/app/depots/         seul dossier qui contient du SQL
 api/tests/              tests pytest
@@ -55,7 +56,7 @@ extension/manifest.json permissions et points d'entrée
 extension/fond/         service worker : appels à l'API, jeton
 extension/page/         content script : bulle, surlignage, lecture de l'article, vue réécrite
 extension/popup/        connexion, « Apprendre cette page », révision
-extension/options/      niveau par langue, liens vers les tests
+extension/options/      niveau par langue, liens vers les tests, test de vocabulaire
 extension/langues.js    langues, niveaux et liens affichés
 db/init.sql             schéma complet
 db/maj/                 mises à jour d'une base existante, sans effacer ses données
@@ -73,7 +74,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F05-apprendre-cette-page | `db/`, `api/`, `extension/` | `POST /pages` |
 | F06-reviser | `db/`, `api/`, `extension/` | `GET /revisions`, `POST /revisions` |
 | F07-a-mon-niveau | `api/`, `extension/` | `POST /reecritures` |
-| F08-test-de-vocabulaire | `api/`, `extension/` | À décider |
+| F08-test-de-vocabulaire | `api/`, `extension/` | `GET /tests-vocabulaire/{langue}`, `POST /tests-vocabulaire/{langue}` |
 
 ## Flux principaux
 
@@ -106,9 +107,15 @@ db/demo/                violations de contraintes et échec de transaction
 4. Elle calcule les deux pourcentages avec `linguistique.pourcentage_connu`. Rien n'est écrit en base.
 5. Le service worker envoie le résultat à `extension/page/lecture.js`, qui l'affiche par-dessus la page.
 
+### Test de vocabulaire (F08)
+
+1. Les options demandent `GET /tests-vocabulaire/{langue}` : 35 mots fixes, triés par ordre alphabétique.
+2. Les mots cochés partent vers `POST /tests-vocabulaire/{langue}`. `api/app/estimation.py` corrige les réponses avec les mots inventés cochés et propose un niveau. Rien n'est écrit.
+3. Accepter appelle la route existante `PUT /niveaux/{langue}`.
+
 ## Mot connu : la règle unique
 
-F05, F07 et F08 utilisent la même fonction. Un mot est **connu** si :
+F05, F07 et F08 utilisent les mêmes tranches. Un mot est **connu** si :
 
 - son statut est `connu` ; ou
 - il n'a pas de statut et sa forme de base fait partie des mots les plus fréquents pour le niveau choisi.

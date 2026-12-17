@@ -16,6 +16,7 @@ from app.routes import (
     pages,
     reecritures,
     revisions,
+    tests_vocabulaire,
     traductions,
 )
 
@@ -29,6 +30,7 @@ app.include_router(niveaux.router)
 app.include_router(pages.router)
 app.include_router(reecritures.router)
 app.include_router(revisions.router)
+app.include_router(tests_vocabulaire.router)
 app.include_router(traductions.router)
 
 MESSAGES = {
@@ -46,6 +48,7 @@ MESSAGES = {
     "phrase": "La phrase doit faire 500 caractères au plus.",
     "mot_id": "L'identifiant du mot doit être un nombre entier.",
     "reussie": "La réponse doit être vrai ou faux.",
+    "connus": "Il faut une liste de mots cochés.",
 }
 
 

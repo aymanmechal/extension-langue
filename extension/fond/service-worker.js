@@ -110,6 +110,8 @@ const actions = {
     appeler("PUT", "/mots", { langue, mot, statut, traduction, phrase }),
   revisions: () => appeler("GET", "/revisions"),
   reviser: ({ motId, reussie }) => appeler("POST", "/revisions", { mot_id: motId, reussie }),
+  testVocabulaire: ({ langue }) => appeler("GET", `/tests-vocabulaire/${langue}`),
+  proposerNiveau: ({ langue, connus }) => appeler("POST", `/tests-vocabulaire/${langue}`, { connus }),
 };
 
 chrome.runtime.onMessage.addListener((message, _expediteur, repondre) => {
