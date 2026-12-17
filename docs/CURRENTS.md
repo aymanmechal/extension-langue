@@ -24,6 +24,7 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 - [ ] Répéter les deux scripts SQL de la démo (README, « Montrer l'intégrité et les transactions »)
 - [ ] Fusionner la branche retenue dans `main` si on veut montrer `main`
 - [x] F09 : fiche, tests, code, contrôle, puis clôture
+- [ ] F10 (branche `claude`) : cache, modèle rapide, clé perso chiffrée, budget estimé ; codée et verte (325 tests), contrôle indépendant à faire. Ajouter `CLAUDE_MODELE_MOT` et `CLE_CHIFFREMENT` au `.env`, puis lancer `db/maj/2026-12-17-claude.sql` sur la base existante
 - [ ] Après l'oral : remplacer la clé Claude (elle a circulé dans une conversation)
 - [ ] Propriétaire : relire deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse pour la question « mot », touches 1 à 4)
 

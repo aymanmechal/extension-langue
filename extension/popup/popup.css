@@ -25,3 +25,7 @@ dd { margin: 0; padding-left: var(--s-3); font-weight: 600; }
 #reponses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 
 #jeu { display: grid; gap: var(--s-2); margin-bottom: var(--s-2); }
+
+#budget { margin: 0 0 var(--s-1); font-size: var(--text-sm); }
+#budget-barre { display: block; width: 100%; margin-bottom: var(--s-3); accent-color: var(--accent); }
+#budget-barre[hidden] { display: none; }

@@ -21,6 +21,8 @@ services:
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db/app
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       CLAUDE_MODELE: ${CLAUDE_MODELE:-}
+      CLAUDE_MODELE_MOT: ${CLAUDE_MODELE_MOT:-}
+      CLE_CHIFFREMENT: ${CLE_CHIFFREMENT:-}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

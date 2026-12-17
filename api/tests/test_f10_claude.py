@@ -253,7 +253,9 @@ def test_ca7_supprimer_sa_cle_revient_a_celle_du_serveur(client, claude, ana):
     assert claude.entetes[0]["x-api-key"] == "cle-de-test"
 
 
-@pytest.mark.parametrize("cle", ["", "abc", "sk-ant-court", "sk-ant-" + "a" * 300, "sk-ant-avec espace-123"])
+@pytest.mark.parametrize(
+    "cle", ["", "abc", "sk-ant-court", "sk-ant-" + "a" * 300, "sk-ant-avec espace-123"]
+)
 def test_ca7_format_de_cle_refuse(client, ana, cle):
     r = client.put("/claude/cle", json={"cle": cle}, headers=ana)
 
@@ -289,7 +291,12 @@ def test_ca8_isolation(client, ana, bob, db):
 
 @pytest.mark.parametrize(
     "methode, route",
-    [("GET", "/claude/compte"), ("PUT", "/claude/budget"), ("PUT", "/claude/cle"), ("DELETE", "/claude/cle")],
+    [
+        ("GET", "/claude/compte"),
+        ("PUT", "/claude/budget"),
+        ("PUT", "/claude/cle"),
+        ("DELETE", "/claude/cle"),
+    ],
 )
 def test_sans_session_401(client, methode, route):
     assert client.request(methode, route, json={}).status_code == 401
@@ -310,13 +317,17 @@ def test_sans_session_401(client, methode, route):
             "comptes_claude_cle_complete",
         ),
         (
-            "INSERT INTO consommations_claude (utilisateur_id, modele, tokens_entree, tokens_sortie,"
-            " cout_usd) VALUES (%s, 'm', -1, 0, 0)",
+            (
+                "INSERT INTO consommations_claude (utilisateur_id, modele, tokens_entree, tokens_sortie,"
+                " cout_usd) VALUES (%s, 'm', -1, 0, 0)"
+            ),
             "consommations_claude_tokens_positifs",
         ),
         (
-            "INSERT INTO consommations_claude (utilisateur_id, modele, tokens_entree, tokens_sortie,"
-            " cout_usd) VALUES (%s, 'm', 0, 0, -1)",
+            (
+                "INSERT INTO consommations_claude (utilisateur_id, modele, tokens_entree, tokens_sortie,"
+                " cout_usd) VALUES (%s, 'm', 0, 0, -1)"
+            ),
             "consommations_claude_cout_positif",
         ),
     ],

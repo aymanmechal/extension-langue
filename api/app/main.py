@@ -10,6 +10,7 @@ from psycopg import DataError
 from app import ia
 from app.routes import (
     analyses,
+    claude,
     comptes,
     mots,
     niveaux,
@@ -25,6 +26,7 @@ journal = logging.getLogger(__name__)
 
 app = FastAPI(title="API d'apprentissage des langues")
 app.include_router(analyses.router)
+app.include_router(claude.router)
 app.include_router(comptes.router)
 app.include_router(mots.router)
 app.include_router(niveaux.router)
@@ -48,6 +50,8 @@ MESSAGES = {
     "statut": "Le statut doit être a_apprendre ou connu.",
     "traduction": "La traduction doit faire 500 caractères au plus.",
     "phrase": "La phrase doit faire 500 caractères au plus.",
+    "budget_usd": "Le budget doit être un nombre de dollars, plus de 0 et 10 000 au plus.",
+    "cle": "La clé doit commencer par sk-ant- et faire de 20 à 300 caractères, sans espace.",
 }
 
 

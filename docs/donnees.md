@@ -21,6 +21,9 @@ mots_utilisateur   (utilisateur_id PK FK -> utilisateurs, mot_id PK FK -> mots,
                     FK (page_id, utilisateur_id) -> pages (id, utilisateur_id)
 revisions          (id PK, utilisateur_id, mot_id, reussie, faite_le)
                     FK (utilisateur_id, mot_id) -> mots_utilisateur
+traductions_cache  (langue PK FK -> langues, lemme PK, phrase PK, traduction, nature, cree_le)   (F10, rien de personnel)
+consommations_claude (id PK, utilisateur_id FK -> utilisateurs, modele, tokens_entree, tokens_sortie, cout_usd, cree_le)   (F10)
+comptes_claude     (utilisateur_id PK FK -> utilisateurs, budget_usd, cle_chiffree, fin_cle)   (F10)
 ```
 
 Cardinalités :
@@ -129,6 +132,43 @@ Une partie de quiz terminée. Le meilleur score se calcule avec `max(score)`, sa
 
 Index `parties_utilisateur_langue_idx (utilisateur_id, langue)` : lecture du meilleur score.
 
+### traductions_cache (F10)
+
+Traduction d'un mot déjà obtenue de Claude, servie sans nouvel appel. Partagée entre utilisateurs : aucune colonne personnelle.
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `langue`, `lemme`, `phrase` | text | clé primaire `traductions_cache_pk`, FK `traductions_cache_langue_fk` | Le sens dépend de la phrase : même mot, autre phrase, autre traduction |
+| `traduction` | text | non nul, `traductions_cache_traduction_non_vide` | |
+| `nature` | text | non nul | |
+| `cree_le` | timestamptz | maintenant par défaut | |
+
+### consommations_claude (F10)
+
+Une ligne par appel réussi à Claude, écrite après l'appel dans sa propre transaction. Base de l'estimation du budget : ce n'est pas le solde Anthropic.
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `id` | bigint | clé primaire, générée | |
+| `utilisateur_id` | bigint | non nul, FK `consommations_claude_utilisateur_fk`, `ON DELETE CASCADE` | La dépense suit le compte |
+| `modele` | text | non nul | Le prix dépend du modèle |
+| `tokens_entree`, `tokens_sortie` | integer | `consommations_claude_tokens_positifs` ≥ 0 | |
+| `cout_usd` | numeric(14, 8) | `consommations_claude_cout_positif` ≥ 0 | Coût estimé avec les prix de `docs/cle-api.md` |
+| `cree_le` | timestamptz | maintenant par défaut | Dépense du mois civil |
+
+Index `consommations_claude_utilisateur_date_idx (utilisateur_id, cree_le)` : dépense du mois.
+
+### comptes_claude (F10)
+
+Clé personnelle et budget mensuel. La clé est chiffrée par `pgp_sym_encrypt` (extension `pgcrypto`) avec `CLE_CHIFFREMENT` du `.env`, passé en paramètre SQL.
+
+| Colonne | Type | Contraintes | Pourquoi |
+|---|---|---|---|
+| `utilisateur_id` | bigint | clé primaire `comptes_claude_pk`, FK `comptes_claude_utilisateur_fk`, `ON DELETE CASCADE` | Une ligne par compte |
+| `budget_usd` | numeric(10, 2) | `comptes_claude_budget_positif` : plus de 0 et 10 000 au plus | Nul : pas de budget |
+| `cle_chiffree` | bytea | `comptes_claude_cle_complete` avec `fin_cle` | Jamais déchiffrée hors de l'appel à Claude, jamais renvoyée |
+| `fin_cle` | text | `comptes_claude_fin_cle_4` : 4 caractères | Seule partie affichée : « se termine par …abcd » |
+
 ## Contraintes qui portent une règle
 
 Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent le même nommage. Les règles métier :
@@ -151,6 +191,9 @@ Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent 
 | `revisions_mot_utilisateur_fk` | On ne révise qu'un mot qu'on a enregistré | |
 | `parties_score_ck` | Score de 0 à 30 × nombre de questions | 7 |
 | `parties_nb_questions_ck` | De 1 à 10 questions par partie | |
+| `comptes_claude_budget_positif` | Budget mensuel de plus de 0 à 10 000 $ (F10) | |
+| `comptes_claude_cle_complete` | Clé chiffrée et fin de clé présentes ensemble (F10) | |
+| `consommations_claude_tokens_positifs`, `consommations_claude_cout_positif` | Pas de consommation négative (F10) | |
 
 ## Relations
 

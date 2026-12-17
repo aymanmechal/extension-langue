@@ -95,7 +95,22 @@ Les deux modèles répondent (HTTP 200). Haiku est environ 2,4 fois plus rapide 
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `db/init.sql` | Extension `pgcrypto`, tables `traductions_cache`, `consommations_claude`, `comptes_claude`, contraintes nommées |
+| `db/maj/2026-12-17-claude.sql` | Même ajout pour une base existante |
+| `api/app/ia.py` | `_client(cle)` : clé perso ou du serveur ; `Consommation` (tokens) renvoyée par chaque appel ; consigne courte, `CLAUDE_MODELE_MOT` et `max_tokens` 1024 pour un mot |
+| `api/app/compte_claude.py` | Prix par modèle, coût estimé, état du compte, `cle_pour_appeler` (402 si budget atteint), `noter` après l'appel |
+| `api/app/depots/claude.py` | SQL : cache, consommation, dépense du mois, clé chiffrée et déchiffrée, budget, toujours filtré sur l'utilisateur de la session |
+| `api/app/routes/claude.py` | `GET /claude/compte`, `PUT /claude/budget`, `PUT` et `DELETE /claude/cle` |
+| `api/app/routes/traductions.py` | Cache d'abord, puis budget et clé, Claude, consommation et cache après l'appel |
+| `api/app/routes/pages.py`, `api/app/routes/reecritures.py` | Budget et clé avant l'appel, consommation après |
+| `api/app/main.py` | Route `/claude`, messages d'erreur `budget_usd` et `cle` |
+| `api/conftest.py` | Le faux Claude garde les en-têtes, dont la clé utilisée |
+| `api/tests/conftest.py` | Vide aussi `traductions_cache` avant chaque test |
+| `extension/budget.js` | Barre « Budget Claude ce mois : X % restant », commune au popup et aux options |
+| `extension/fond/service-worker.js` | Actions `compteClaude`, `budgetClaude`, `cleClaude`, `supprimerCleClaude` |
+| `extension/options/options.*` | Section « Claude » : clé (Enregistrer, Supprimer), budget, barre |
+| `extension/popup/popup.*` | Barre du budget si un budget est fixé |
+| `docker-compose.yml`, `.env.example` | `CLAUDE_MODELE_MOT`, `CLE_CHIFFREMENT` |
 
 **Tests :** `api/tests/test_f10_claude.py`, `api/tests/test_f10_options.py`
 
@@ -104,3 +119,7 @@ Les deux modèles répondent (HTTP 200). Haiku est environ 2,4 fois plus rapide 
 - 2026-12-17 : la bulle avait déjà un état de chargement immédiat (« Traduction en cours… », F02) : rien à changer côté bulle.
 - 2026-12-17 : décision du propriétaire, F02 CA5 « rien n'est écrit en base » devient « aucun mot n'est enregistré pour l'utilisateur » : le cache et la consommation écrivent désormais à chaque traduction. Test modifié dans un commit séparé, avant le code.
 - 2026-12-17 : réflexion désactivée non retenue : Opus, le défaut du code, la refuse.
+- 2026-12-17 : le SDK `anthropic` 2.21 envoie la clé dans `Authorization: Bearer`, pas dans `x-api-key`. Le faux Claude (`api/conftest.py`, outil de test, pas un résultat attendu) range donc la clé reçue sous `x-api-key` ; le test CA7 n'a pas changé.
+- 2026-12-17 : `api/tests/conftest.py` vide aussi `traductions_cache` avant chaque test (commit séparé, avant le code) : sinon une traduction en cache d'un test précédent empêcherait l'appel attendu au faux Claude.
+- 2026-12-17 : un appel dont la réponse est inutilisable (502) n'est pas compté : limite connue, l'estimation peut être un peu basse.
+- 2026-12-17 : suite complète 325 tests verts (287 avant F10, plus 38), ruff check et ruff format sans erreur. Contrôle indépendant par le `verificateur` encore à faire : `passes` reste à false.
