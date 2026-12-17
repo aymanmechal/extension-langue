@@ -40,3 +40,10 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 ## BUGS
 
 Aucun bug connu.
+
+## 2026-12-17, 13 h 36 : gel avant l'oral
+
+- `main` = 61caeb7 : F01 à F13 closes, 374 tests verts, lint propre. Chaque fonctionnalité a reçu « OK » d'un vérificateur indépendant.
+- Ajouts du jour : F10 CA11 (un mot de ma liste ne rappelle pas Claude), F12 (menu de sélection), F13 (mots acquis).
+- Démo : base existante mise à jour par `db/maj/2026-12-17-claude.sql` puis `2026-12-17-acquis.sql` (compte et mots conservés).
+- À faire après l'oral : changer la clé Claude ; faire confirmer par le propriétaire les tests F07 et F09 validés « par délégation » ; points non bloquants des rapports F12 et F13 (messages 422, course entre deux révisions simultanées).
