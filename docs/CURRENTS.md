@@ -3,23 +3,25 @@
 ## État actuel
 
 - **Mot à mot** : F01 à F13 codées, contrôlées OK par le vérificateur et closes dans [features.json](features.json). L'oral du 2026-12-17 est passé.
-- Branche de travail : `main` (`7ac7a01` le 2026-12-18). Dépôt renommé `aymanmechal/mot-a-mot` le 2026-12-18 (ancien nom : `extension-langue`).
+- Branche de travail : `main`. Dépôt renommé `aymanmechal/mot-a-mot` le 2026-12-18 (ancien nom : `extension-langue`).
 - Dernière preuve : 374 tests verts et lint propre sur `61caeb7` (2026-12-17, 13 h 36). Tests **non relancés** depuis la refonte visuelle du tableau de bord (`d3a4f61`).
 - Mise en ligne : `render.yaml` écrit (API sur Render, base sur Neon), rien n'est encore déployé. L'extension appelle toujours `localhost:8000`.
 - Clé Claude essayée en vrai le 2026-12-17 (Opus 5.5, réponse 200). Parcours jamais essayé dans Chrome sous Windows.
-- Poste du propriétaire (2026-12-18) : Docker Desktop 4.103 et WSL 3.0.5 installés, jamais démarrés. Il reste au propriétaire à activer la virtualisation dans le BIOS (« SVM Mode », processeur AMD), redémarrer, puis ouvrir Docker Desktop une fois. `.env` créé (mot de passe de la base et `CLE_CHIFFREMENT` générés, `ANTHROPIC_API_KEY` vide). Si `docker info` échoue, c'est que cette étape n'est pas faite : le signaler, ne pas contourner.
+- Poste du propriétaire (2026-12-18) : Docker Desktop 4.103 et WSL installés. **Docker ne démarre pas** : vérifié à 0 h 35, la virtualisation est toujours désactivée dans le BIOS (`VirtualizationFirmwareEnabled = False`, aucun hyperviseur). Il reste au propriétaire à activer « SVM Mode » dans le BIOS (processeur AMD Ryzen 5 5600X), redémarrer, puis ouvrir Docker Desktop une fois. `.env` existe dans `C:/Users/ayman/Desktop/Projets/AyTrad` (mot de passe de la base et `CLE_CHIFFREMENT` remplis, `ANTHROPIC_API_KEY` vide). Si `docker info` échoue, c'est que cette étape n'est pas faite : le signaler, ne pas contourner.
+- Lint : `ruff check` et `ruff format --check` passent avec ruff 0.17.7 (même version que `requirements-dev.txt`) hors Docker, le 2026-12-18. Simple indication : la case du lot 0 attend la commande Docker.
 
 Entrée des specs : [specifications.md](specifications.md). Règles et méthode : [AGENTS.md](../AGENTS.md).
 
 ## Prochaines étapes
 
-Suivre [PLAN.md](PLAN.md), lot par lot. Prochain lot : **lot 0** (relancer toute la suite de tests).
+Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire.
 
 ## TODO
 
 - [x] Propriétaire : créer une clé API Claude avec du crédit et une limite de dépense, la mettre dans `.env` ([cle-api.md](cle-api.md))
 - [ ] Relancer les tests après la refonte du tableau de bord et le menu commun (PLAN, lot 0)
-- [ ] Propriétaire : remplacer la clé Claude, elle a circulé dans une conversation (PLAN, lot 1)
+- [ ] Propriétaire : activer la virtualisation (« SVM Mode ») dans le BIOS, redémarrer, ouvrir Docker Desktop (PLAN, lot 0)
+- [ ] Propriétaire : remplacer la clé Claude, elle a circulé dans une conversation (PLAN, lot 1). L'ancienne n'est ni dans le dépôt ni dans l'historique Git (vérifié le 2026-12-18).
 - [ ] Propriétaire : relire deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse pour la question « mot », touches 1 à 4) (PLAN, lot 3)
 - [ ] Propriétaire : renommer le dossier local `AyTrad` (bloqué le 2026-12-18, dossier ouvert dans Claake Code)
 

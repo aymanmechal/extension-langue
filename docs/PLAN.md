@@ -12,6 +12,8 @@ Mode d'emploi :
 
 Les tests n'ont pas été relancés depuis la refonte visuelle du tableau de bord (`d3a4f61`). Dernière preuve : 374 tests verts sur `61caeb7`.
 
+Bloqué le 2026-12-18 : Docker Desktop ne démarre pas, car la virtualisation est désactivée dans le BIOS (`VirtualizationFirmwareEnabled = False`). Étape du propriétaire, décrite dans `CURRENTS.md`.
+
 - [ ] Lancer toute la suite : `docker compose run --rm tests`. Si Docker manque sur le poste, l'installer ou le signaler ; ne pas contourner.
 - [ ] Lancer le lint et le format (commande dans `AGENTS.md`).
 - [ ] Corriger ce qui est rouge, sans toucher aux tests validés.
@@ -20,7 +22,7 @@ Les tests n'ont pas été relancés depuis la refonte visuelle du tableau de bor
 ## Lot 1 : sécurité de la clé Claude
 
 - [ ] **[propriétaire]** Remplacer la clé Claude dans la console Anthropic (l'ancienne a circulé dans une conversation) et mettre la nouvelle dans `.env`.
-- [ ] Vérifier que l'ancienne clé n'est dans aucun fichier suivi ni dans l'historique Git : `git log -p -S "sk-ant-" --all`.
+- [x] Vérifier que l'ancienne clé n'est dans aucun fichier suivi ni dans l'historique Git : `git log -p -S "sk-ant-" --all`. Fait le 2026-12-18 sur toutes les branches, distantes comprises : seuls apparaissent le préfixe `sk-ant-` (validation, texte d'aide) et la fausse clé des tests ; aucune chaîne `sk-ant-` suivie de 30 caractères ou plus. `.env` est ignoré par Git.
 
 ## Lot 2 : mise en ligne de l'API
 
