@@ -76,6 +76,8 @@ function blocsSelectionnes(plage) {
 }
 
 async function reecrireSelection(cible, plage) {
+  // Désactivés d'abord : revenir à l'original peut vider la sélection, ce qui fermerait le menu.
+  for (const b of cible.boutons) b.disabled = true;
   revenirAuTexteOriginal(); // Une seule réécriture à la fois, toujours depuis l'original.
   const blocs = blocsSelectionnes(plage);
   const texte = blocs.map(({ texte }) => texte).join("\n");
@@ -84,7 +86,6 @@ async function reecrireSelection(cible, plage) {
   }
   const langue = await langueDeLaPage();
   if (!langue) return direDansLeMenu(cible, "Cette page n'est ni en anglais ni en espagnol.");
-  for (const b of cible.boutons) b.disabled = true;
   cible.message.textContent = "Réécriture en cours, jusqu'à 30 secondes…";
   const titre = document.title.slice(0, 500);
   const resultat = await envoyer({ action: "reecrireTexte", langue, titre, texte });
@@ -95,13 +96,13 @@ async function reecrireSelection(cible, plage) {
 }
 
 async function traduireSelection(cible, selectionne) {
+  for (const b of cible.boutons) b.disabled = true;
   const texte = selectionne.replace(/\s+/g, " ").trim();
   if (texte.length > LONGUEUR_PASSAGE) {
     return direDansLeMenu(cible, "Sélection trop longue : 500 caractères au plus.");
   }
   const langue = await langueDeLaPage();
   if (!langue) return direDansLeMenu(cible, "Cette page n'est ni en anglais ni en espagnol.");
-  for (const b of cible.boutons) b.disabled = true;
   cible.message.textContent = "Traduction en cours…";
   const resultat = await envoyer({ action: "traduirePassage", langue, texte });
   direDansLeMenu(cible, resultat.ok ? resultat.donnees.traduction : resultat.detail);
@@ -120,6 +121,11 @@ function examinerSelection() {
 document.addEventListener("mouseup", (evenement) => {
   if (!evenement.isTrusted || evenement.target === menu?.hote) return;
   setTimeout(examinerSelection); // La sélection est à jour après l'événement.
+});
+
+// Sélection vidée sans clic (clavier, script) : le menu n'a plus d'objet, sauf pendant une action.
+document.addEventListener("selectionchange", () => {
+  if (menu && getSelection().isCollapsed && !menu.boutons[0].disabled) fermerMenu();
 });
 
 document.addEventListener("keydown", (evenement) => {
