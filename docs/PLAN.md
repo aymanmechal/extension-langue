@@ -1,0 +1,69 @@
+# Plan
+
+Suite du travail après l'oral du 2026-12-17. L'état du moment est dans [CURRENTS.md](CURRENTS.md), les règles dans [AGENTS.md](../AGENTS.md).
+
+Mode d'emploi :
+- Faire les lots dans l'ordre. Reprendre au premier lot qui a une case non cochée.
+- Cocher chaque case dès qu'elle est faite et vérifiée. À la fin de chaque lot : mettre à jour `CURRENTS.md`, commiter, pousser.
+- Une case **[propriétaire]** ne peut pas être faite par l'agent (compte externe, secret, jugement visuel). La signaler dans `CURRENTS.md` et passer à la case suivante sans attendre.
+- Un lot qui change un comportement demande une fiche validée avant le code (méthode de `AGENTS.md`).
+
+## Lot 0 : repartir d'un état vérifié
+
+Les tests n'ont pas été relancés depuis la refonte visuelle du tableau de bord (`d3a4f61`). Dernière preuve : 374 tests verts sur `61caeb7`.
+
+- [ ] Lancer toute la suite : `docker compose run --rm tests`. Si Docker manque sur le poste, l'installer ou le signaler ; ne pas contourner.
+- [ ] Lancer le lint et le format (commande dans `AGENTS.md`).
+- [ ] Corriger ce qui est rouge, sans toucher aux tests validés.
+- [ ] Noter dans `CURRENTS.md` le nombre de tests passés, le commit et la date.
+
+## Lot 1 : sécurité de la clé Claude
+
+- [ ] **[propriétaire]** Remplacer la clé Claude dans la console Anthropic (l'ancienne a circulé dans une conversation) et mettre la nouvelle dans `.env`.
+- [ ] Vérifier que l'ancienne clé n'est dans aucun fichier suivi ni dans l'historique Git : `git log -p -S "sk-ant-" --all`.
+
+## Lot 2 : mise en ligne de l'API
+
+Procédure : [publication.md](publication.md), section 1. Décision et limites : fin de [journal.md](journal.md).
+
+- [ ] **[propriétaire]** Neon : créer le projet, exécuter `db/init.sql` dans l'éditeur SQL, copier l'adresse de connexion.
+- [ ] **[propriétaire]** Render : New > Blueprint sur le dépôt `aymanmechal/mot-a-mot`, renseigner `DATABASE_URL` et `ANTHROPIC_API_KEY`. Donner à l'agent l'adresse HTTPS obtenue.
+- [ ] Vérifier que l'API en ligne répond (`/docs`) et qu'un compte se crée.
+- [ ] Faire pointer l'extension vers l'adresse Render (`extension/fond/service-worker.js`, `host_permissions` de `extension/manifest.json`) sans casser les tests ni le développement local, qui appellent `localhost:8000`. Écrire d'abord la fiche et la faire valider.
+- [ ] Mettre à jour `README.md`, `docs/architecture.md` et `docs/publication.md`.
+
+## Lot 3 : validations en attente
+
+Liste complète : section VALIDATIONS de `CURRENTS.md`. L'agent prépare, le propriétaire tranche.
+
+- [ ] Préparer pour le propriétaire un récapitulatif court des tests F06 à F09 validés « par délégation » et des décisions marquées « à relire » dans `journal.md` (Haiku 5.5 dans `.env.example`, limite F07 de 5 000 caractères, test F08 de 36 mots, correction du test F07 `f31a14c`).
+- [ ] **[propriétaire]** Confirmer ou corriger ces points, et les deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse, touches 1 à 4).
+- [ ] **[propriétaire]** Essayer le parcours complet dans Chrome sous Windows : rendu du popup, des options, de la bulle, du tableau de bord et du quiz.
+- [ ] **[propriétaire]** Juger la qualité des traductions sur un vrai article en anglais et un en espagnol.
+- [ ] Reporter chaque retour dans `CURRENTS.md` (BUGS ou VALIDATIONS).
+
+## Lot 4 : points non bloquants des contrôles F12 et F13
+
+Source : rapports du vérificateur, résumés dans `CURRENTS.md` (gel avant l'oral).
+
+- [ ] Retrouver le détail des deux points (messages des erreurs 422, course entre deux révisions simultanées) et l'ajouter à la fiche concernée.
+- [ ] Pour chacun : test de régression d'abord, puis correctif, puis contrôle par le `verificateur`.
+
+## Lot 5 : prêt pour le Chrome Web Store
+
+Procédure : [publication.md](publication.md), sections 3 à 5. Chaque point de code demande sa fiche.
+
+- [ ] Suppression de compte : une route et un bouton dans les options (droit de suppression).
+- [ ] Limite d'appels à Claude par utilisateur dans l'API.
+- [ ] Rédiger la politique de confidentialité à partir de `publication.md`, section 4.
+- [ ] Rédiger la justification de chaque permission et la description de la fiche du Store.
+- [ ] **[propriétaire]** Créer le compte développeur, faire les captures d'écran, envoyer le zip de `extension/`.
+
+## Lot 6 : plus tard
+
+À ne pas commencer sans demande du propriétaire.
+
+- Limitation des tentatives de connexion, mot de passe oublié, vérification de l'email (hors périmètre de F01).
+- Outil de migration à la place de `db/init.sql`, sauvegardes de la base.
+- « Apporte ta clé » avec choix du fournisseur ([cle-api.md](cle-api.md)).
+- Supprimer les anciennes branches `claakecode/rlm-*` une fois le propriétaire d'accord.

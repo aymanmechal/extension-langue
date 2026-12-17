@@ -17,7 +17,7 @@ La documentation est rangée pour que tu ne lises **que ce qui sert la tâche**.
 
 | Tâche | Lire, dans cet ordre | Ne pas lire |
 |---|---|---|
-| Reprendre le travail | `docs/CURRENTS.md`, puis `docs/features.json` | les autres fiches |
+| Reprendre le travail | `docs/CURRENTS.md`, puis `docs/PLAN.md`, puis `docs/features.json` | les autres fiches |
 | Vue d'ensemble des specs (périmètres, exigences transverses, traçabilité) | `docs/specifications.md` | les fiches, sauf celle de la tâche |
 | Travailler sur la fonctionnalité Fxx | `docs/features/Fxx-*.md` (sa section « Carte du code » donne les fichiers exacts), puis le `AGENTS.md` du module concerné | les fiches des autres fonctionnalités |
 | Comprendre où vit le code | `docs/architecture.md` | le code entier |
