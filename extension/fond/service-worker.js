@@ -42,8 +42,9 @@ async function ouvrirSession(route, { email, motDePasse }) {
   return { ok: true };
 }
 
-async function apprendrePage({ onglet }) {
-  const illisible = (detail) => ({ ok: false, code: 422, detail });
+// Langue et texte de l'article affiché dans l'onglet, ou { erreur } si la page ne s'y prête pas.
+async function lireOnglet(onglet) {
+  const illisible = (detail) => ({ erreur: { ok: false, code: 422, detail } });
   let page;
   try {
     page = await chrome.tabs.sendMessage(onglet, { action: "lirePage" });
@@ -52,6 +53,12 @@ async function apprendrePage({ onglet }) {
   }
   if (!page.langue) return illisible("Cette page n'est ni en anglais ni en espagnol.");
   if (!page.texte) return illisible("Cette page ne contient pas de texte à lire.");
+  return { page };
+}
+
+async function apprendrePage({ onglet }) {
+  const { page, erreur } = await lireOnglet(onglet);
+  if (erreur) return erreur;
 
   const resultat = await appeler("POST", "/pages", page);
   // L'onglet a pu être fermé entre-temps.
@@ -59,8 +66,29 @@ async function apprendrePage({ onglet }) {
   return resultat;
 }
 
+async function reecrire({ onglet }) {
+  const { page, erreur } = await lireOnglet(onglet);
+  if (erreur) return erreur;
+
+  // Le titre et l'adresse restent sur la machine : seul le texte part vers Claude.
+  const resultat = await appeler("POST", "/reecritures", { langue: page.langue, texte: page.texte });
+  if (!resultat.ok) return resultat;
+  try {
+    await chrome.tabs.sendMessage(onglet, {
+      action: "afficherReecriture",
+      titre: page.titre,
+      langue: page.langue,
+      ...resultat.donnees,
+    });
+  } catch {
+    return { ok: false, code: 0, detail: "L'onglet a été fermé avant la fin de la réécriture." };
+  }
+  return resultat;
+}
+
 const actions = {
   apprendrePage,
+  reecrire,
   inscription: (message) => ouvrirSession("/inscription", message),
   connexion: (message) => ouvrirSession("/connexion", message),
   async deconnexion() {

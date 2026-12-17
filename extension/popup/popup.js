@@ -155,6 +155,25 @@ async function apprendrePage() {
   $("reessayer").hidden = resultat.code === 409 || resultat.code === 422;
 }
 
+async function aMonNiveau() {
+  const [onglet] = await chrome.tabs.query({ active: true, currentWindow: true });
+  $("niveau").disabled = $("apprendre").disabled = true;
+  $("reessayer").hidden = true;
+  $("message").textContent = "";
+  $("etat").textContent = "Réécriture en cours, jusqu'à 30 secondes…";
+  const demandeur = session;
+  const resultat = await chrome.runtime.sendMessage({ action: "reecrire", onglet: onglet.id });
+  $("niveau").disabled = $("apprendre").disabled = false;
+  if (demandeur !== session) return; // Réponse destinée au compte précédent.
+
+  $("etat").textContent = resultat.ok ? "L'article réécrit est affiché sur la page." : "";
+  if (resultat.ok) return;
+  if (resultat.code === 401) return actualiser();
+  $("message").textContent = resultat.detail;
+  aReessayer = aMonNiveau;
+  $("reessayer").hidden = [409, 413, 422].includes(resultat.code);
+}
+
 $("acces").addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
   $("valider").disabled = true;
@@ -176,6 +195,7 @@ $("basculer").addEventListener("click", () =>
 );
 $("regler").addEventListener("click", () => chrome.runtime.openOptionsPage());
 $("apprendre").addEventListener("click", apprendrePage);
+$("niveau").addEventListener("click", aMonNiveau);
 $("reviser").addEventListener("click", montrerCarte);
 $("voir").addEventListener("click", voirLaReponse);
 $("savais").addEventListener("click", () => repondre(true));

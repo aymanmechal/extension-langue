@@ -3,7 +3,7 @@
 <!-- Le plan du code : des chemins, des rôles et des frontières.
 Mis à jour dans le même commit que tout changement de module, de route ou de flux. -->
 
-Ce document décrit la structure **prévue**. F01 à F06 sont codées.
+Ce document décrit la structure **prévue**. F01 à F07 sont codées.
 
 ## Vue d'ensemble
 
@@ -53,7 +53,7 @@ api/app/bd.py           transactions PostgreSQL
 api/app/securite.py     mots de passe, jetons, utilisateur connecté
 extension/manifest.json permissions et points d'entrée
 extension/fond/         service worker : appels à l'API, jeton
-extension/page/         content script : bulle et surlignage
+extension/page/         content script : bulle, surlignage, lecture de l'article, vue réécrite
 extension/popup/        connexion, « Apprendre cette page », révision
 extension/options/      niveau par langue, liens vers les tests
 extension/langues.js    langues, niveaux et liens affichés
@@ -97,6 +97,14 @@ db/demo/                violations de contraintes et échec de transaction
 1. À l'ouverture, le popup appelle `GET /revisions` : les mots à apprendre dus aujourd'hui ou avant.
 2. Chaque réponse appelle `POST /revisions`. Dans une seule transaction, l'API verrouille le mot s'il est dû (`FOR UPDATE`), écrit l'historique dans `revisions`, puis fixe l'étape et la prochaine date.
 3. L'étape et l'intervalle sont calculés dans `api/app/routes/revisions.py`. Claude n'est pas appelé.
+
+### Lire à mon niveau (F07)
+
+1. Le popup demande au service worker de lire l'onglet, comme pour F05, puis d'appeler `POST /reecritures` avec la langue et le texte seulement.
+2. L'API refuse un texte de plus de 5 000 caractères (413), lit le niveau et les statuts, puis ferme la transaction.
+3. Elle envoie à Claude le niveau, le texte et les mots inconnus sans statut. Les mots à apprendre ne sont pas remplacés.
+4. Elle calcule les deux pourcentages avec `linguistique.pourcentage_connu`. Rien n'est écrit en base.
+5. Le service worker envoie le résultat à `extension/page/lecture.js`, qui l'affiche par-dessus la page.
 
 ## Mot connu : la règle unique
 
