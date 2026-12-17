@@ -190,7 +190,7 @@ async function chargerBudget() {
 async function charger() {
   $("message").textContent = "";
   $("reessayer").hidden = true;
-  if (await chargerChiffres()) await Promise.all([chargerMots(), chargerBudget()]);
+  await Promise.all([chargerChiffres(), chargerMots(), chargerBudget()]);
 }
 
 $("filtre-langue").append(

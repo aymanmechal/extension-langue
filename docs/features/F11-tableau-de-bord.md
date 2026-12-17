@@ -95,9 +95,10 @@ Extension : bouton « Tableau de bord » dans le popup, qui ouvre `tableau/table
 | `extension/popup/popup.html`, `options/options.html`, `quiz/quiz.html` | `data-theme="dark"` |
 | `extension/page/bulle.js` | bulle en sombre : `color-scheme: dark` sur l'hôte |
 
-**Tests :** `api/tests/test_f11_tableau.py`, `api/tests/test_f11_tableau_page.py`
+**Tests :** `api/tests/test_f11_tableau.py`, `api/tests/test_f11_tableau_page.py`, `api/tests/test_f11_controle.py` (régression trouvée à l'essai réel)
 
 ## Journal
 
 - 2026-12-17 : thème sombre imposé par le propriétaire sur toutes les pages de l'extension.
 - 2026-12-17 : statistiques en lecture seule, calculées par une requête par bloc, sans nouvelle table.
+- 2026-12-17, 13 h 15 : essai réel du propriétaire, « aucun mot » alors que 10 mots étaient enregistrés (l'API lancée n'avait pas encore `/tableau`). La page attendait les chiffres pour charger les mots : les trois blocs se chargent maintenant indépendamment. Test de régression commité avant le correctif.
