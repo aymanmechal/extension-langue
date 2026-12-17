@@ -149,7 +149,7 @@ Les clés primaires (`*_pk`) et les clés étrangères simples (`*_fk`) suivent 
 | `mots_utilisateur_revision_si_a_apprendre` | Date de révision si et seulement si le mot est à apprendre | 5 |
 | `mots_utilisateur_page_fk` | Son mot ne se rattache qu'à sa propre page | 6 |
 | `revisions_mot_utilisateur_fk` | On ne révise qu'un mot qu'on a enregistré | |
-| `parties_score_ck` | Score de 0 à 30 × nombre de questions | |
+| `parties_score_ck` | Score de 0 à 30 × nombre de questions | 7 |
 | `parties_nb_questions_ck` | De 1 à 10 questions par partie | |
 
 ## Relations

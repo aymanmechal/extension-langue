@@ -2,11 +2,10 @@
 
 ## État actuel
 
-- **Mot à mot** : F01 à F08 codées, contrôlées OK par le vérificateur et closes dans [features.json](features.json).
-- Branche retenue : `final` (travail de la nuit et correctifs F05 du matin, commit `427acef`). Historique et raisons : [journal.md](journal.md).
-- Preuve du 2026-12-17 : 253 tests passés dans Docker (`docker compose run --rm tests`).
-- F09 (quiz ludique) est en cours sur une autre branche, par un autre agent.
-- Jamais essayé dans Chrome sous Windows ni avec une vraie clé Claude.
+- **Mot à mot** : F01 à F09 codées, contrôlées OK par le vérificateur et closes dans [features.json](features.json). F09 = quiz ludique.
+- Branche retenue : `final` (travail de la nuit, correctifs F05 du matin, documentation, F09). Historique et raisons : [journal.md](journal.md).
+- Preuve du 2026-12-17 à 12 h 50 : 287 tests passés dans Docker (`docker compose run --rm tests`), lint propre.
+- Clé Claude essayée en vrai le 2026-12-17 (Opus 5.5, réponse 200). Parcours jamais essayé dans Chrome sous Windows.
 
 Entrée des specs : [specifications.md](specifications.md). Règles et méthode : [AGENTS.md](../AGENTS.md).
 
@@ -18,13 +17,15 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 
 ## TODO
 
-- [ ] Propriétaire : créer une clé API Claude avec du crédit et une limite de dépense, la mettre dans `.env` ([cle-api.md](cle-api.md))
+- [x] Propriétaire : créer une clé API Claude avec du crédit et une limite de dépense, la mettre dans `.env` ([cle-api.md](cle-api.md))
 - [ ] Choisir et tester l'article de la démo : un article en anglais avec un mot à double sens (« bank », « fair », « match »)
 - [ ] Faire des captures d'écran de secours : bulle, surlignage, révision, « À mon niveau », options
 - [ ] Relire `docs/pitch-oral.md`
 - [ ] Répéter les deux scripts SQL de la démo (README, « Montrer l'intégrité et les transactions »)
 - [ ] Fusionner la branche retenue dans `main` si on veut montrer `main`
-- [ ] F09 : fiche, tests, code, contrôle, puis clôture (autre agent)
+- [x] F09 : fiche, tests, code, contrôle, puis clôture
+- [ ] Après l'oral : remplacer la clé Claude (elle a circulé dans une conversation)
+- [ ] Propriétaire : relire deux précisions de la fiche F09 (bouton « Écouter » caché avant la réponse pour la question « mot », touches 1 à 4)
 
 ## VALIDATIONS
 

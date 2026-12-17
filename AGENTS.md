@@ -98,6 +98,7 @@ Développement piloté par les specs. Le propriétaire du projet pilote, l'agent
 
 - Ne jamais lancer deux suites de tests en même temps sur la même base : elles se vident mutuellement leurs comptes.
 - Dans WSL sur `/mnt/...`, `ruff check` signale EXE002 sur tous les fichiers : faux positif, voir « Commandes ».
+- Après un changement de `db/init.sql`, recréer la base de test : `docker compose rm -sf db-tests`. Sinon, un conteneur `db-tests` déjà lancé garde l'ancien schéma (29 échecs F09 le 2026-12-17).
 
 <!-- Une ligne par erreur commise deux fois, ou par particularité non évidente. -->
 

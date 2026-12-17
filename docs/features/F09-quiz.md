@@ -103,6 +103,7 @@ Extension : bouton « Jouer » dans le popup, sous la révision (deux boutons «
 | `extension/popup/popup.html`, `popup.js`, `popup.css` | bouton « Jouer », ou un bouton par langue, qui ouvre le quiz dans un onglet |
 | `extension/quiz/quiz.html`, `quiz.js`, `quiz.css` | page du quiz : questions, retour immédiat, série, barre, écran final |
 | `extension/langues.js` | voix de synthèse par langue (`voix`) |
+| `db/demo/contraintes.sql` | démo 7 : PostgreSQL refuse une partie au score impossible |
 
 **Tests :** `api/tests/test_f09_quiz.py` (API et base), `api/tests/test_f09_quiz_page.py` (popup et page du quiz dans Chromium)
 

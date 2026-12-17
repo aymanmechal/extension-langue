@@ -130,9 +130,14 @@ async function suivant() {
   $("suivant").disabled = false;
 }
 
+let envoiEnCours = false; // Une partie n'est envoyée qu'une fois à la fois : le POST n'est pas idempotent.
+
 async function terminer() {
+  if (envoiEnCours) return;
+  envoiEnCours = true;
   erreur("");
   const resultat = await chrome.runtime.sendMessage({ action: "finirQuiz", langue, reponses });
+  envoiEnCours = false;
   if (!resultat.ok) {
     if (resultat.code === 401) return erreur("Connecte-toi depuis le popup pour jouer.");
     return erreur(resultat.detail, resultat.code === 404 ? null : terminer);
