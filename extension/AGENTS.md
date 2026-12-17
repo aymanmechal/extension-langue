@@ -5,10 +5,9 @@ Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affich
 ## Structure
 
 - `fond/` : service worker. Seul à appeler l'API et à lire le jeton.
-- `page/` : content script, avec la bulle et le surlignage. Pas d'appel réseau.
+- `page/` : content script, avec la bulle, le surlignage et la réécriture dans la page (F07, `reecriture.js`). Pas d'appel réseau.
 - `popup/` : connexion, « Apprendre cette page », révision.
 - `options/` : niveau par langue, test de vocabulaire (F08) et liens vers les tests.
-- `lecture/` : vue de lecture d'un article réécrit (F07).
 - `quiz/` : page du quiz (F09), ouverte depuis le popup.
 
 ## Règles
@@ -16,7 +15,7 @@ Interface dans Chrome. Elle lit la page et les clics de l'utilisateur, et affich
 - JavaScript sans compilation ni dépendance, en modules quand Chrome le permet.
 - Le texte venu de la page ou de l'API s'affiche avec `textContent`.
 - La bulle vit dans un Shadow DOM, pour que les styles du site et les nôtres ne se mélangent pas.
-- Le surlignage passe par l'API CSS Custom Highlight et ne modifie pas le DOM de la page.
+- Le surlignage passe par l'API CSS Custom Highlight et ne modifie pas le DOM de la page. Seul « À mon niveau » (F07) change le texte de la page, à la demande, et le rend à l'identique.
 - `chrome.storage.local` est limité aux contextes de l'extension (`setAccessLevel`), car il contient le jeton.
 - Demander le moins de permissions possible et justifier chacune.
 - Ne rien lire dans les champs de saisie ni dans les zones modifiables.

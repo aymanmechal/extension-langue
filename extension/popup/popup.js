@@ -107,7 +107,7 @@ async function reecrire() {
   const resultat = await agirSurLaPage("reecrire", attente);
   if (!resultat) return;
   if (resultat.code === 401) return actualiser();
-  // En cas de réussite, la lecture s'ouvre dans un nouvel onglet et ce popup se ferme.
+  if (resultat.ok) $("etat").textContent = "Texte réécrit dans la page.";
 }
 
 let aReviser = []; // Mots du jour restants, le premier est sur la carte.

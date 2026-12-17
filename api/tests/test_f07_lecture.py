@@ -1,4 +1,4 @@
-"""F07, lire un article à mon niveau : le popup et la vue de lecture, dans un vrai Chromium.
+"""F07, lire un article à mon niveau : les erreurs dans le popup, dans un vrai Chromium.
 
 Fiche : docs/features/F07-a-mon-niveau.md
 """
@@ -36,29 +36,6 @@ def ouvrir(navigateur, ana):
 
 def bouton(popup):
     return popup.get_by_role("button", name="À mon niveau")
-
-
-def test_la_reecriture_s_ouvre_puis_se_ferme_sans_toucher_l_article(ouvrir, navigateur, claude):
-    claude.repond({"paragraphes": REECRIT})
-    article, popup = ouvrir()
-    avant = article.content()
-
-    with navigateur.contexte.expect_page() as nouvelle:
-        bouton(popup).click()
-    lecture = nouvelle.value
-    corps = lecture.locator("body")
-
-    expect(corps).to_contain_text("We have a <b>house</b>.")
-    expect(corps).to_contain_text("The lantern is old.")
-    expect(corps).to_contain_text("75 %")
-    # « b » de la balise affichée en clair compte comme un mot connu : 9 sur 10.
-    expect(corps).to_contain_text("90 %")
-    expect(corps).to_contain_text("IA")
-    assert lecture.locator("b").count() == 0
-
-    with lecture.expect_event("close"):
-        lecture.get_by_role("button", name="Revenir à l'article").click()
-    assert article.content() == avant
 
 
 def test_reponse_inutilisable_rien_ne_s_ouvre(ouvrir, navigateur, claude):
