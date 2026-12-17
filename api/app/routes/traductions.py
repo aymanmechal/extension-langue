@@ -37,6 +37,9 @@ def traduire(demande: Demande, utilisateur_id: Utilisateur) -> Reponse | JSONRes
     with transaction() as bd:
         statut, enregistree = mots.trouver(bd, utilisateur_id, langue, lemme)
         en_cache = claude.traduction_en_cache(bd, langue, lemme, phrase)
+    if en_cache is None and enregistree:
+        # Un mot de ma liste : ma traduction, tout de suite, sans Claude (CA11).
+        en_cache = (enregistree, "")
     if en_cache is None:
         # Aucune transaction ne reste ouverte pendant l'appel à Claude.
         cle = compte_claude.cle_pour_appeler(utilisateur_id)

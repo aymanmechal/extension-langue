@@ -102,7 +102,7 @@ Les deux modèles répondent (HTTP 200). Haiku est environ 2,4 fois plus rapide 
 | `api/app/compte_claude.py` | Prix par modèle, coût estimé, état du compte, `cle_pour_appeler` (402 si budget atteint), `noter` après l'appel |
 | `api/app/depots/claude.py` | SQL : cache, consommation, dépense du mois, clé chiffrée et déchiffrée, budget, toujours filtré sur l'utilisateur de la session |
 | `api/app/routes/claude.py` | `GET /claude/compte`, `PUT /claude/budget`, `PUT` et `DELETE /claude/cle` |
-| `api/app/routes/traductions.py` | Cache d'abord, puis budget et clé, Claude, consommation et cache après l'appel |
+| `api/app/routes/traductions.py` | Cache d'abord, puis ma traduction gardée (CA11), puis budget et clé, Claude, consommation et cache après l'appel |
 | `api/app/routes/pages.py`, `api/app/routes/reecritures.py` | Budget et clé avant l'appel, consommation après |
 | `api/app/main.py` | Route `/claude`, messages d'erreur `budget_usd` et `cle` |
 | `api/conftest.py` | Le faux Claude garde les en-têtes, dont la clé utilisée |
@@ -113,7 +113,7 @@ Les deux modèles répondent (HTTP 200). Haiku est environ 2,4 fois plus rapide 
 | `extension/popup/popup.*` | Barre du budget si un budget est fixé |
 | `docker-compose.yml`, `.env.example` | `CLAUDE_MODELE_MOT`, `CLE_CHIFFREMENT` |
 
-**Tests :** `api/tests/test_f10_claude.py`, `api/tests/test_f10_options.py`, `api/tests/test_f10_controle.py` (régression du premier contrôle)
+**Tests :** `api/tests/test_f10_claude.py`, `api/tests/test_f10_options.py`, `api/tests/test_f10_controle.py` (régression du premier contrôle), `api/tests/test_f10_mot_enregistre.py` (CA11)
 
 ## Journal
 
