@@ -4,8 +4,9 @@ const STYLE_BULLE = new CSSStyleSheet();
 STYLE_BULLE.replaceSync(`
   /* !important : sinon une règle du site comme « div { … } » l'emporte sur :host. */
   :host { all: initial !important; position: absolute !important; left: var(--gauche) !important;
-    top: var(--haut) !important; z-index: 2147483647 !important; color-scheme: light dark !important; }
-  /* Direction artistique « Ay » : jetons de ma-da/DA.md, polices déclarées dans page/surlignage.css. */
+    top: var(--haut) !important; z-index: 2147483647 !important; color-scheme: dark !important; }
+  /* Thème sombre imposé (F11) : light-dark() prend toujours la seconde valeur.
+     Direction artistique « Ay » : jetons de ma-da/DA.md, polices déclarées dans page/surlignage.css. */
   div { --surface: light-dark(#FFF6EF, #261D18); --line: light-dark(#F0CDB9, #3A2C25); --ink: light-dark(#2B1B14, #F4E9DE);
     --muted: light-dark(#6E5246, #B5A193); --accent: light-dark(#FF6B45, #FF7650); --accent-ink: light-dark(#A4381A, #FF9A7A);
     --on-accent: #2A1004; --accent-soft: light-dark(#FFD2BF, #4A2519); --shadow: light-dark(120 50 20, 0 0 0);

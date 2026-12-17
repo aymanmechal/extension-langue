@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tableau de bord · Mot à mot</title>
+    <link rel="stylesheet" href="../commun.css" />
+    <link rel="stylesheet" href="tableau.css" />
+    <script type="module" src="tableau.js"></script>
+  </head>
+  <body>
+    <header>
+      <span class="marque"><img src="../icones/logo.svg" alt="" width="24" height="24" />Mot à mot</span>
+    </header>
+    <main>
+      <h1>Tableau de bord</h1>
+      <p id="message" class="erreur" role="alert"></p>
+      <button id="reessayer" type="button" hidden>Réessayer</button>
+
+      <section aria-labelledby="titre-langues">
+        <h2 id="titre-langues" class="visuellement-cache">Mes langues</h2>
+        <div id="langues" class="langues"></div>
+        <p id="info-revision" class="discret" role="status"></p>
+      </section>
+
+      <section aria-labelledby="titre-mots" class="mots">
+        <div class="titre-ligne">
+          <h2 id="titre-mots">Mes mots</h2>
+          <span id="compte" class="discret num"></span>
+        </div>
+        <div class="filtres">
+          <label class="recherche">
+            <span class="visuellement-cache">Chercher un mot</span>
+            <input id="recherche" type="search" placeholder="Chercher un mot ou une traduction" autocomplete="off" />
+          </label>
+          <label>
+            <span class="visuellement-cache">Langue</span>
+            <select id="filtre-langue">
+              <option value="">Toutes les langues</option>
+            </select>
+          </label>
+          <label>
+            <span class="visuellement-cache">Statut</span>
+            <select id="filtre-statut">
+              <option value="">Tous les statuts</option>
+              <option value="a_apprendre">À apprendre</option>
+              <option value="connu">Connus</option>
+            </select>
+          </label>
+        </div>
+        <ul id="liste"></ul>
+        <p id="vide" class="discret" hidden></p>
+      </section>
+
+      <div class="annexes">
+        <section aria-labelledby="titre-tests">
+          <h2 id="titre-tests">Tests et niveau</h2>
+          <p class="discret">Un test de deux minutes propose un niveau, que tu peux garder ou changer.</p>
+          <p><a href="../options/options.html#langues">Test de vocabulaire</a></p>
+          <dl id="niveaux"></dl>
+        </section>
+
+        <section aria-labelledby="titre-reglages">
+          <h2 id="titre-reglages">Réglages</h2>
+          <p class="discret">Niveaux par langue, liens vers des tests gratuits.</p>
+          <p><a href="../options/options.html">Réglages</a></p>
+          <div id="budget" hidden>
+            <h3>Budget Claude</h3>
+            <p id="budget-cle" class="discret"></p>
+            <div class="piste"><span id="budget-barre"></span></div>
+            <p id="budget-detail" class="num"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

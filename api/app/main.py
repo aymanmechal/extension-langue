@@ -17,6 +17,7 @@ from app.routes import (
     quiz,
     reecritures,
     revisions,
+    tableau,
     tests_vocabulaire,
     traductions,
 )
@@ -32,6 +33,7 @@ app.include_router(pages.router)
 app.include_router(quiz.router)
 app.include_router(reecritures.router)
 app.include_router(revisions.router)
+app.include_router(tableau.router)
 app.include_router(tests_vocabulaire.router)
 app.include_router(traductions.router)
 

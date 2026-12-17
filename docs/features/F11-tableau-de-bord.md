@@ -84,7 +84,16 @@ Extension : bouton « Tableau de bord » dans le popup, qui ouvre `tableau/table
 
 | Fichier | Rôle |
 |---|---|
-| | |
+| `api/app/routes/tableau.py` | `GET /tableau` : chiffres par langue, pourcentage de réussite de la semaine |
+| `api/app/depots/tableau.py` | SQL en lecture seule, une requête par bloc, filtrée sur l'utilisateur |
+| `api/app/main.py` | enregistre la route |
+| `extension/tableau/tableau.html` | page : vue d'ensemble, mes mots, tests et niveau, réglages, emplacement « Budget Claude » |
+| `extension/tableau/tableau.js` | chargement par le service worker, filtres, changement de statut, retrait, carte budget |
+| `extension/tableau/tableau.css` | mise en page, avec les jetons de `commun.css` |
+| `extension/fond/service-worker.js` | actions `tableau`, `supprimerMot`, `compteClaude` |
+| `extension/popup/popup.html`, `popup.js` | bouton « Tableau de bord », qui ouvre la page dans un onglet |
+| `extension/popup/popup.html`, `options/options.html`, `quiz/quiz.html` | `data-theme="dark"` |
+| `extension/page/bulle.js` | bulle en sombre : `color-scheme: dark` sur l'hôte |
 
 **Tests :** `api/tests/test_f11_tableau.py`, `api/tests/test_f11_tableau_page.py`
 
