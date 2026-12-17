@@ -4,6 +4,15 @@ const $ = (id) => document.getElementById(id);
 const CHAMPS = { email: "email", mot_de_passe: "mot-de-passe" };
 let mode = "connexion";
 let aReessayer = actualiser; // Ce que relance le bouton « Réessayer ».
+let session = 0; // Change à chaque connexion ou déconnexion.
+
+// Les mots ajoutés appartiennent au compte connecté : ils disparaissent avec lui.
+function changerDeSession() {
+  session += 1;
+  $("etat").textContent = "";
+  $("ajoutes").replaceChildren();
+  $("ajoutes").hidden = true;
+}
 
 function choisirMode(nouveau) {
   mode = nouveau;
@@ -64,8 +73,10 @@ async function apprendrePage() {
   $("message").textContent = "";
   $("ajoutes").hidden = true;
   $("etat").textContent = "Ajout des mots en cours…";
+  const demandeur = session;
   const resultat = await chrome.runtime.sendMessage({ action: "apprendrePage", onglet: onglet.id });
   $("apprendre").disabled = false;
+  if (demandeur !== session) return; // Réponse destinée au compte précédent.
 
   $("etat").textContent = resultat.ok ? resumer(resultat.donnees) : "";
   if (resultat.ok) {
@@ -92,6 +103,7 @@ $("acces").addEventListener("submit", async (evenement) => {
   $("valider").disabled = false;
   if (!resultat.ok) return afficherErreurs(resultat);
   $("acces").reset();
+  changerDeSession();
   if (mode === "inscription") await chrome.runtime.openOptionsPage();
   await actualiser();
 });
@@ -105,6 +117,7 @@ $("reessayer").addEventListener("click", () => aReessayer());
 $("deconnexion").addEventListener("click", async () => {
   const resultat = await chrome.runtime.sendMessage({ action: "deconnexion" });
   if (!resultat.ok && resultat.code !== 401) return afficherErreurs(resultat);
+  changerDeSession();
   choisirMode("connexion");
   await actualiser();
 });

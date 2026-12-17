@@ -1,11 +1,12 @@
 # État du projet
 
-Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée, à contrôler. F06 à F08 n'ont ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
+Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduire un mot) est close, mais jamais essayée avec le vrai Claude. F03 (enregistrer un mot) est close. F04 (surligner) est close. F05 (apprendre cette page) est codée et corrigée après un premier contrôle KO, à recontrôler. F06 à F08 n'ont ni tests ni code. Voir [AGENTS.md](../AGENTS.md), [projet](projet.md), [architecture](architecture.md) et [features.json](features.json).
 
 ## Reprise
 
 - **Échéance : oral le jeudi 17 décembre 2026, entre 15 h et 17 h.** Plus de nouvelle fonctionnalité après jeudi midi.
-- Prochaine étape : faire contrôler F05. Essayer F02 avec une vraie clé Claude.
+- Prochaine étape : faire recontrôler F05. Essayer F02 avec une vraie clé Claude.
+- 2026-12-17 : 194 tests passés (dont 6 nouveaux dans `test_f05_controle.py`). Lint lancé depuis `/mnt/e` : seule la règle `EXE002` échoue, car WSL montre les fichiers Windows comme exécutables ; `ruff check --extend-ignore EXE002 .` et `ruff format --check .` sont propres.
 - Preuves pour F01 et F02 (2026-12-16) : 188 tests passés (F01 à F05) et lint propre dans Docker. Contrôle indépendant : F01 OK et close ; F02 KO trois fois, puis OK et close ; F03 et F04 OK et closes ; F05 à contrôler. Un compte, son niveau et un mot enregistré survivent à `docker compose down` puis `up`. Jamais essayé dans Chrome sous Windows ni avec le vrai Claude.
 - Environnement constaté le 2026-12-16 : WSL 2, Docker 28.2.2, Docker Compose 2.40.3. Dépôt Git local créé l'après-midi. Chrome est installé côté Windows.
 
@@ -23,6 +24,7 @@ Rien n'est encore utilisable. F01 (compte et niveau) est terminée. F02 (traduir
 
 ### Imprévus
 
+- 2026-12-17 : premier contrôle de F05 KO, avec 188 tests verts. Quatre défauts non couverts : mots d'un compte visibles par le suivant dans le popup, `article` caché lu, mots rares hors des 30 000 classés triés dans l'ordre du texte, mot coupé par une balise non surligné. Corrigés avec des tests ajoutés, sans toucher aux tests validés. La fiche précise désormais « `article` visible ».
 - 2026-12-16 : un test ajouté par l'agent échoue, `test_une_image_ou_un_bouton_separe_les_mots` (cas SVG). Son attente est fausse : sans espace autour de l'icône, Chromium sélectionne « bankopens ». Le propriétaire a accepté d'ajouter une espace après l'icône.
 - 2026-12-16 : la fiche F03 ajoute `statut` à `POST /traductions`, mais `test_ca1_claude_recoit_le_mot_et_sa_phrase` (F02) exige exactement quatre champs. Le propriétaire accepte d'ajouter `"statut": None` à ce résultat attendu, avec F03.
 - 2026-12-16 : l'image `python:3.12-slim` n'a pas `libatomic1`, exigée par Playwright. Ajoutée dans `api/Dockerfile`.
