@@ -30,7 +30,7 @@ Chaque utilisateur a un compte et ne voit que ses mots.
 
 - Docker avec Docker Compose 2
 - Chrome 123 ou plus récent
-- Facultatif : une clé API Claude avec du crédit, pour les traductions ([console.anthropic.com](https://console.anthropic.com/)). Pas d'abonnement : l'API se paie à l'usage, et avec Claude Haiku 5.5 un lecteur régulier coûte de l'ordre de quelques centimes par mois (calcul dans `docs/note-pour-ayman.md`)
+- Facultatif : une clé API Claude avec du crédit, pour les traductions ([console.anthropic.com](https://console.anthropic.com/)). Pas d'abonnement : l'API se paie à l'usage, et avec Claude Haiku 5.5 un lecteur régulier coûte de l'ordre de quelques centimes par mois (calcul dans [docs/cle-api.md](docs/cle-api.md))
 
 ## Configurer
 

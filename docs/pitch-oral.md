@@ -38,7 +38,7 @@ Avec des listes faites par d'autres. Ici, on révise **ses** mots, ceux des arti
 Si Claude ne répond pas, la bulle propose d'écrire sa propre traduction. La vue « À mon niveau » affiche que le texte est réécrit par une IA et peut contenir des erreurs, et l'article d'origine ne change jamais.
 
 **« Ça coûte combien ? »**
-Aucun abonnement. L'API de Claude se paie à l'usage. Avec Claude Haiku 5.5, un lecteur régulier coûte de l'ordre de 10 centimes par mois. Le calcul est dans `docs/note-pour-ayman.md`.
+Aucun abonnement. L'API de Claude se paie à l'usage. Avec Claude Haiku 5.5, un lecteur régulier coûte de l'ordre de 10 centimes par mois. Le calcul est dans [cle-api.md](cle-api.md).
 
 **« Pourquoi un compte ? »**
 Pour retrouver ses mots sur tous les sites et après un redémarrage. Les mots sont dans PostgreSQL. Chaque requête filtre sur l'utilisateur de la session : personne ne voit les mots d'un autre.
