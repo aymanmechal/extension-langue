@@ -44,7 +44,7 @@ async function actualiser() {
   aReessayer = actualiser;
   if (!resultat.ok) return;
 
-  await chargerRevisions();
+  await Promise.all([chargerRevisions(), chargerJeu()]);
   $("niveaux").replaceChildren(
     ...Object.entries(LANGUES).flatMap(([code, { nom }]) =>
       ligne(nom, resultat.donnees[code] ?? "À choisir"),
@@ -98,7 +98,8 @@ async function apprendrePage() {
   $("etat").textContent = resumer(resultat.donnees);
   $("ajoutes").replaceChildren(...ajoutes.flatMap((a) => ligne(a.mot, a.traduction)));
   $("ajoutes").hidden = !ajoutes.length;
-  await chargerRevisions(); // Les mots ajoutés sont à réviser dès aujourd'hui.
+  // Les mots ajoutés sont à réviser dès aujourd'hui, et jouables.
+  await Promise.all([chargerRevisions(), chargerJeu()]);
 }
 
 async function reecrire() {
@@ -159,6 +160,35 @@ async function repondre(reussie) {
   aReviser.shift();
   if (aReviser.length) montrerCarte();
   else afficherRevisions();
+}
+
+function ouvrirQuiz(langue) {
+  chrome.tabs.create({ url: chrome.runtime.getURL(`quiz/quiz.html?langue=${langue}`) });
+}
+
+// Un bouton « Jouer » par langue qui a des mots à apprendre, ou un seul s'il n'y en a qu'une.
+// Sans aucun mot, le quiz expliquera qu'il en faut au moins 4.
+async function chargerJeu() {
+  const codes = Object.keys(LANGUES);
+  const listes = await Promise.all(
+    codes.map((langue) => chrome.runtime.sendMessage({ action: "mots", langue })),
+  );
+  const avecMots = codes.filter(
+    (_, i) => listes[i].ok && listes[i].donnees.some((m) => m.statut === "a_apprendre"),
+  );
+  const parLangue = avecMots.length > 1;
+  $("jouer").hidden = parLangue;
+  $("jouer").onclick = () => ouvrirQuiz(avecMots[0] ?? codes[0]);
+  $("jeu").replaceChildren(
+    $("jouer"),
+    ...(parLangue ? avecMots : []).map((langue) => {
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.textContent = `Jouer en ${LANGUES[langue].nom.toLowerCase()}`;
+      bouton.addEventListener("click", () => ouvrirQuiz(langue));
+      return bouton;
+    }),
+  );
 }
 
 $("reviser").addEventListener("click", montrerCarte);

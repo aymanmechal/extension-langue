@@ -14,6 +14,7 @@ from app.routes import (
     mots,
     niveaux,
     pages,
+    quiz,
     reecritures,
     revisions,
     tests_vocabulaire,
@@ -28,6 +29,7 @@ app.include_router(comptes.router)
 app.include_router(mots.router)
 app.include_router(niveaux.router)
 app.include_router(pages.router)
+app.include_router(quiz.router)
 app.include_router(reecritures.router)
 app.include_router(revisions.router)
 app.include_router(tests_vocabulaire.router)
