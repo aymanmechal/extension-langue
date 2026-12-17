@@ -28,6 +28,9 @@ a.bouton:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 .langue dt { color: var(--muted); font-size: var(--text-xs); line-height: 1.3; }
 .langue dd { margin: var(--s-1) 0 0; font: 700 var(--title-md)/1 var(--font-display); letter-spacing: -.02em; }
 .langue [data-chiffre="a_reviser"] { color: var(--accent-ink); }
+/* F13 : les mots acquis, en tête de la langue, sur toute la largeur. */
+.langue dl > div:has([data-chiffre="acquis"]) { grid-column: 1 / -1; }
+.langue [data-chiffre="acquis"] { color: var(--accent-ink); font-size: var(--title-lg); }
 .semaine { font-size: var(--text-sm); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 #info-revision { margin-top: var(--s-3); }

@@ -77,6 +77,7 @@ function panneau(code, nom, stats) {
     element(
       "dl",
       {},
+      chiffre("acquis", stats.acquis, "Mots acquis grâce à Mot à mot"),
       chiffre("a_apprendre", stats.a_apprendre, "À apprendre"),
       chiffre("connus", stats.connus, "Connus"),
       chiffre("a_reviser", stats.a_reviser, "À réviser aujourd'hui"),

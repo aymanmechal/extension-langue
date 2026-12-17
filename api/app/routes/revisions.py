@@ -28,7 +28,7 @@ class Demande(BaseModel):
 
 class Reponse(BaseModel):
     etape: int
-    prochaine_revision: datetime.date
+    prochaine_revision: datetime.date | None  # None : le mot est acquis (F13).
 
 
 @router.get("")
@@ -39,7 +39,7 @@ def du_jour(utilisateur_id: Utilisateur) -> list[MotDuJour]:
 
 @router.post("")
 def reviser(demande: Demande, utilisateur_id: Utilisateur) -> Reponse:
-    # L'historique et la prochaine date sont écrits ensemble, ou pas du tout.
+    # L'historique et le nouvel état du mot (acquis ou à revoir) sont écrits ensemble, ou pas du tout.
     with transaction() as bd:
         resultat = revisions.noter(bd, utilisateur_id, demande.mot_id, demande.reussie)
     if resultat is None:

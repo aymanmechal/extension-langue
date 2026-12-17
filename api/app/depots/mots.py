@@ -37,7 +37,8 @@ def enregistrer(
         "  traduction = COALESCE(EXCLUDED.traduction, m.traduction),"
         "  phrase = COALESCE(EXCLUDED.phrase, m.phrase),"
         "  etape = 0,"
-        "  prochaine_revision = EXCLUDED.prochaine_revision"
+        "  prochaine_revision = EXCLUDED.prochaine_revision,"
+        "  acquis_le = NULL"  # Un statut choisi par l'utilisateur n'est pas une acquisition (F13).
         " WHERE m.statut <> EXCLUDED.statut",
         {
             "utilisateur": utilisateur_id,

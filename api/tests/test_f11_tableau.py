@@ -61,6 +61,7 @@ def test_ca2_les_chiffres_par_langue(client, db, ana):
     assert r.status_code == 200
     assert r.json()["langues"]["en"] == {
         "niveau": "B1",
+        "acquis": 0,  # Décision du propriétaire (F13) : nouveau champ.
         "a_apprendre": 3,
         "connus": 2,
         "a_reviser": 1,
@@ -75,6 +76,7 @@ def test_ca3_compte_neuf_toutes_les_langues_a_zero(client, ana):
 
     vide = {
         "niveau": None,
+        "acquis": 0,  # Décision du propriétaire (F13) : nouveau champ.
         "a_apprendre": 0,
         "connus": 0,
         "a_reviser": 0,

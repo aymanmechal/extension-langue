@@ -45,7 +45,7 @@ async function actualiser() {
   aReessayer = actualiser;
   if (!resultat.ok) return;
 
-  await Promise.all([chargerRevisions(), chargerJeu(), chargerBudget()]);
+  await Promise.all([chargerRevisions(), chargerJeu(), chargerBudget(), chargerAcquis()]);
   $("niveaux").replaceChildren(
     ...Object.entries(LANGUES).flatMap(([code, { nom }]) =>
       ligne(nom, resultat.donnees[code] ?? "À choisir"),
@@ -116,6 +116,16 @@ async function chargerBudget() {
   afficherBudget($("budget"), $("budget-barre"), resultat.ok ? resultat.donnees : null);
 }
 
+// F13 : total des mots acquis, toutes langues confondues, caché à 0 ou en cas d'échec.
+async function chargerAcquis() {
+  const resultat = await chrome.runtime.sendMessage({ action: "tableau" });
+  const n = resultat.ok
+    ? Object.values(resultat.donnees.langues).reduce((somme, l) => somme + l.acquis, 0)
+    : 0;
+  $("acquis").textContent = `${n} mot${n > 1 ? "s" : ""} acquis grâce à Mot à mot`;
+  $("acquis").hidden = !n;
+}
+
 let aReviser = []; // Mots du jour restants, le premier est sur la carte.
 
 async function chargerRevisions() {
@@ -163,6 +173,7 @@ async function repondre(reussie) {
     // Un mot retiré entre-temps (404) ne doit pas bloquer la carte : on passe au suivant.
     if (resultat.code !== 404) return;
   }
+  if (resultat.ok && reussie) chargerAcquis(); // Le mot vient d'être acquis (F13).
   aReviser.shift();
   if (aReviser.length) montrerCarte();
   else afficherRevisions();

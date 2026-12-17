@@ -105,10 +105,10 @@ def test_ca2_je_savais_avance_d_une_etape(client, ana, db, etape, attendue, jour
 
     r = reviser(client, ana, mot_id, True)
 
-    prochaine = AUJOURD_HUI + datetime.timedelta(days=jours)
+    # Décision du propriétaire (F13) : un mot réussi est acquis, il n'a plus de prochaine révision.
     assert r.status_code == 200, r.text
-    assert r.json() == {"etape": attendue, "prochaine_revision": prochaine.isoformat()}
-    assert etat(db, mot_id) == (attendue, prochaine)
+    assert r.json() == {"etape": attendue, "prochaine_revision": None}
+    assert etat(db, mot_id) == (attendue, None)
     assert historique(db) == [(mot_id, True)]
 
 

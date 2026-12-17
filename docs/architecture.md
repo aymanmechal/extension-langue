@@ -117,6 +117,7 @@ db/demo/                violations de contraintes et échec de transaction
 | F09-quiz | `db/`, `api/`, `extension/` | `GET /quiz/{langue}`, `POST /quiz/{langue}/parties` |
 | F10-claude-cle-budget-vitesse | `db/`, `api/`, `extension/` | `GET /claude/compte`, `PUT /claude/budget`, `PUT /claude/cle`, `DELETE /claude/cle` ; 402 sur `/traductions`, `/pages`, `/reecritures` |
 | F11-tableau-de-bord | `api/`, `extension/` | `GET /tableau` (et `GET /mots`, `PUT /mots`, `DELETE /mots/{id}` de F03) |
+| F13-mots-acquis | `db/`, `api/`, `extension/` | `POST /revisions`, `POST /quiz/{langue}/parties` (acquisition), `GET /tableau` (`acquis`) |
 
 ## Flux principaux
 
@@ -151,7 +152,7 @@ db/demo/                violations de contraintes et échec de transaction
 ### Réviser (F06)
 
 1. Le popup demande `GET /revisions` : les mots `a_apprendre` dont la date est passée.
-2. Chaque réponse appelle `POST /revisions`. Dans une transaction, l'API écrit la ligne de `revisions`, puis l'étape et la prochaine date (1, 3, 7, 14 ou 30 jours ; le lendemain après un échec).
+2. Chaque réponse appelle `POST /revisions`. Dans une transaction, l'API écrit la ligne de `revisions`, puis le nouvel état du mot : après « Je savais », le mot est acquis (F13 : `connu`, `acquis_le` rempli, plus de date) ; après un échec, étape 0 et retour le lendemain.
 
 ### À mon niveau (F07)
 
@@ -188,6 +189,12 @@ db/demo/                violations de contraintes et échec de transaction
 3. « Mes mots » lit `GET /mots?langue=` pour chaque langue, puis filtre dans la page. « Je le connais » et « À apprendre » passent par `PUT /mots`, « Retirer » par `DELETE /mots/{id}` (F03).
 4. « Réviser » ouvre le popup (`chrome.action.openPopup`) ; « Jouer » ouvre le quiz de la langue.
 5. La carte « Budget Claude » lit `GET /claude/compte` et ne s'affiche que si la route répond 200.
+
+### Mots acquis (F13)
+
+1. Une révision réussie ou une bonne réponse au quiz passe par `depots/revisions.noter` : dans la transaction de la révision ou de la partie, le mot devient `connu` avec `acquis_le`. Il sort des révisions, du quiz et du surlignage (le surlignage ne montre que les mots `a_apprendre`).
+2. `PUT /mots` remet `acquis_le` à NULL à chaque changement de statut : un mot marqué connu à la main n'est pas acquis, un mot remis à apprendre ne l'est plus.
+3. `GET /tableau` compte `acquis` par langue ; le tableau de bord l'affiche en tête de chaque langue, le popup affiche le total s'il n'est pas nul (action `tableau` du service worker).
 
 ## Mot connu : la règle unique
 

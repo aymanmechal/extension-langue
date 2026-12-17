@@ -163,20 +163,22 @@ def test_ca5_la_partie_est_notee_et_compte_comme_une_revision(client, ana, db):
     assert r.json() == {"score": 35, "meilleur_score": 35, "record": True}
     assert parties(db) == [("en", 35, 4)]
     assert historique(db) == [(ids[0], True), (ids[1], True), (ids[2], False), (ids[3], True)]
-    dans_3_jours = AUJOURD_HUI + datetime.timedelta(days=3)
+    # Décision du propriétaire (F13) : un mot bien répondu est acquis, sans prochaine révision.
     demain = AUJOURD_HUI + datetime.timedelta(days=1)
-    assert etat(db, ids[0]) == (2, dans_3_jours)
-    assert etat(db, ids[1]) == (2, dans_3_jours)
+    assert etat(db, ids[0]) == (2, None)
+    assert etat(db, ids[1]) == (2, None)
     assert etat(db, ids[2]) == (0, demain)
-    assert etat(db, ids[3]) == (2, dans_3_jours)
+    assert etat(db, ids[3]) == (2, None)
 
 
 def test_ca6_record_puis_pas_record(client, ana):
-    ids = enregistrer_tous(client, ana, ANGLAIS[:4])
+    # Décision du propriétaire (F13) : les mots réussis sont acquis et ne se rejouent plus,
+    # donc chaque partie prend des mots encore à apprendre.
+    ids = enregistrer_tous(client, ana, ANGLAIS)
     finir(client, ana, [(ids[0], True), (ids[1], True), (ids[2], False), (ids[3], True)])
 
-    record = finir(client, ana, [(m, True) for m in ids])
-    rate = finir(client, ana, [(m, False) for m in ids])
+    record = finir(client, ana, [(m, True) for m in ids[4:8]])
+    rate = finir(client, ana, [(m, False) for m in (ids[2], *ids[8:])])
 
     assert record.json() == {"score": 70, "meilleur_score": 70, "record": True}
     assert rate.json() == {"score": 0, "meilleur_score": 70, "record": False}
@@ -186,7 +188,10 @@ def test_ca6_record_puis_pas_record(client, ana):
 def test_ca6_le_meilleur_score_est_propre_a_la_langue(client, ana):
     ids = enregistrer_tous(client, ana, ANGLAIS[:4])
     finir(client, ana, [(m, True) for m in ids])
-    espagnol = enregistrer_tous(client, ana, ["perro", "gato", "casa", "mesa"], langue="es")
+    # Décision du propriétaire (F13) : perro est acquis, il faut un 5e mot pour rejouer.
+    espagnol = enregistrer_tous(
+        client, ana, ["perro", "gato", "casa", "mesa", "silla"], langue="es"
+    )
 
     r = finir(client, ana, [(espagnol[0], True)], langue="es")
 
