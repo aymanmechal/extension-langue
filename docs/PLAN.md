@@ -48,8 +48,8 @@ Liste complète : section VALIDATIONS de `CURRENTS.md`. L'agent prépare, le pro
 
 Source : rapports du vérificateur, résumés dans `CURRENTS.md` (gel avant l'oral).
 
-- [ ] Retrouver le détail des deux points (messages des erreurs 422, course entre deux révisions simultanées) et l'ajouter à la fiche concernée.
-- [ ] Pour chacun : test de régression d'abord, puis correctif, puis contrôle par le `verificateur`.
+- [x] Retrouver le détail des deux points (messages des erreurs 422, course entre deux révisions simultanées) et l'ajouter à la fiche concernée. Fait le 2026-12-18 : rapports introuvables sur ce poste, détail reconstruit à partir du code, dans les cas d'erreur de F06, F09 et F13.
+- [ ] Pour chacun : test de régression d'abord, puis correctif, puis contrôle par le `verificateur`. Tests écrits le 2026-12-18 (`test_f13_revisions_simultanees.py`, `test_messages_422.py`), rouges comme prévu (essai hors Docker, Postgres local), à valider par le propriétaire avant le correctif.
 
 ## Lot 5 : prêt pour le Chrome Web Store
 

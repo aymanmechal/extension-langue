@@ -56,6 +56,7 @@ Un mot réussi une fois est **acquis** : il quitte « à apprendre », les révi
 ## Cas d'erreur
 
 - Réviser ou jouer un mot déjà acquis : 404, comme un mot connu (F06, F09).
+- Deux révisions simultanées du même mot (popup et quiz ouverts en même temps) : la première compte, la seconde reçoit 404 comme pour un mot déjà acquis. Avant le correctif : deux réussites écrivaient deux lignes de `revisions` et avançaient l'étape de 2 ; une réussite puis un échec violaient `mots_utilisateur_revision_si_a_apprendre` et donnaient 500. Cause : dans `revisions.noter`, l'INSERT passe avant le verrou de l'UPDATE, et l'UPDATE ne vérifie pas le statut. Tests : `api/tests/test_f13_revisions_simultanees.py`.
 
 ## Hors périmètre
 
@@ -83,3 +84,4 @@ Un mot réussi une fois est **acquis** : il quitte « à apprendre », les révi
 - 2026-12-17 : fiche créée et validée (décision du propriétaire, 13 h 18).
 - 2026-12-17 : décision du propriétaire : un mot réussi une fois (révision ou quiz) est acquis, ce qui remplace la répétition espacée de F06 pour les réussites. Tests adaptés dans un commit séparé « décision du propriétaire », seulement sur les assertions devenues fausses : `test_f06_reviser.py::test_ca2_je_savais_avance_d_une_etape`, `test_f09_quiz.py::test_ca5_…` et `test_ca6_record_puis_pas_record` (les mots réussis à la première partie ne peuvent plus être rejoués), `test_f11_tableau.py::test_ca2_…` et `test_ca3_…` (nouveau champ `acquis` dans les réponses comparées en entier).
 - 2026-12-17 : codée, à contrôler. Suite : 354 passés, 1 échec hors F13 (`test_f11_tableau_page.py::test_ca10_budget_cache_si_la_route_repond_404` attend un 404 de `GET /claude/compte`, route ajoutée par F10 sur cette branche) ; lint OK. Le test `test_f09_quiz.py::test_ca6_le_meilleur_score_est_propre_a_la_langue` a aussi été adapté (commit « décision du propriétaire » séparé) ; deux fichiers de tests reformatés par `ruff format`, sans changement d'assertion.
+- 2026-12-18 : point non bloquant du contrôle (« course entre deux révisions simultanées ») ajouté aux cas d'erreur. Rapports du vérificateur introuvables sur ce poste ; détail reconstruit par lecture du code (lot 4 du PLAN). Tests de régression écrits, rouges, à valider avant le correctif : faire l'UPDATE d'abord, avec `AND statut = 'a_apprendre'`, puis l'INSERT.

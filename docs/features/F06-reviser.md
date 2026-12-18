@@ -41,6 +41,7 @@ Popup : sous « Apprendre cette page », une ligne « N mots à réviser » et u
 ## Cas d'erreur
 
 - Aucun mot à réviser : le popup le dit.
+- Demande invalide : 422 avec un message par champ : « Le mot est désigné par un nombre entier. », « La réponse doit valoir vrai ou faux. ». Tests : `api/tests/test_messages_422.py`.
 
 ## Hors périmètre
 
@@ -68,3 +69,4 @@ Popup : sous « Apprendre cette page », une ligne « N mots à réviser » et u
 - 2026-12-16 : interface précisée et fiche validée par délégation du propriétaire absent, à relire.
 - 2026-12-16 : codée, à contrôler.
 - 2026-12-17 : décision du propriétaire (F13, 13 h 18) : « Je savais » rend le mot acquis (`connu`, `acquis_le`, plus de prochaine révision) au lieu de l'avancer dans la répétition espacée. Assertion adaptée dans un commit séparé « décision du propriétaire » : `test_ca2_je_savais_avance_d_une_etape` attend `prochaine_revision` nulle. Voir [F13](F13-mots-acquis.md).
+- 2026-12-18 : messages des erreurs 422 précisés (lot 4 du PLAN, voir F09). Tests de régression écrits, rouges, à valider avant le correctif.
