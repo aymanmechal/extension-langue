@@ -21,16 +21,16 @@ Fait le 2026-12-18 à 9 h 30 sur `24b8cd6`, avec Docker installé dans WSL (Ubun
 
 ## Lot 1 : sécurité de la clé Claude
 
-- [ ] **[propriétaire]** Remplacer la clé Claude dans la console Anthropic (l'ancienne a circulé dans une conversation) et mettre la nouvelle dans `.env`.
+- [x] **[propriétaire]** Remplacer la clé Claude dans la console Anthropic (l'ancienne a circulé dans une conversation) et mettre la nouvelle dans `.env`.
 - [x] Vérifier que l'ancienne clé n'est dans aucun fichier suivi ni dans l'historique Git : `git log -p -S "sk-ant-" --all`. Fait le 2026-12-18 sur toutes les branches, distantes comprises : seuls apparaissent le préfixe `sk-ant-` (validation, texte d'aide) et la fausse clé des tests ; aucune chaîne `sk-ant-` suivie de 30 caractères ou plus. `.env` est ignoré par Git.
 
 ## Lot 2 : mise en ligne de l'API
 
 Procédure : [publication.md](publication.md), section 1. Décision et limites : fin de [journal.md](journal.md).
 
-- [ ] **[propriétaire]** Neon : créer le projet, exécuter `db/init.sql` dans l'éditeur SQL, copier l'adresse de connexion.
-- [ ] **[propriétaire]** Render : New > Blueprint sur le dépôt `aymanmechal/mot-a-mot`, renseigner `DATABASE_URL` et `ANTHROPIC_API_KEY`. Donner à l'agent l'adresse HTTPS obtenue.
-- [ ] Vérifier que l'API en ligne répond (`/docs`) et qu'un compte se crée.
+- [x] **[propriétaire]** Neon : créer le projet, exécuter `db/init.sql` dans l'éditeur SQL, copier l'adresse de connexion.
+- [x] **[propriétaire]** Render : New > Blueprint sur le dépôt `aymanmechal/mot-a-mot`, renseigner `DATABASE_URL` et `ANTHROPIC_API_KEY`. Donner à l'agent l'adresse HTTPS obtenue.
+- [x] Vérifier que l'API en ligne répond (`/docs`) et qu'un compte se crée. Fait le 2026-12-18 sur https://mot-a-mot-api.onrender.com : `/docs` 200, inscription 201, connexion 200, niveau 200, traduction de « bank » par le vrai Claude 200 (« rive, berge »), `/tableau` 200. Compte d'essai `verif-agent-35a710@example.com` laissé dans Neon (à supprimer avec F15 ou dans l'éditeur SQL).
 - [ ] Faire pointer l'extension vers l'adresse Render (`extension/fond/service-worker.js`, `host_permissions` de `extension/manifest.json`) sans casser les tests ni le développement local, qui appellent `localhost:8000`. Écrire d'abord la fiche et la faire valider. Fiche écrite le 2026-12-18, au statut brouillon : [F14-api-en-ligne.md](features/F14-api-en-ligne.md). Reste sa validation (deux questions à la fin de la fiche), puis tests, code et contrôle.
 - [ ] Mettre à jour `README.md`, `docs/architecture.md` et `docs/publication.md`.
 
