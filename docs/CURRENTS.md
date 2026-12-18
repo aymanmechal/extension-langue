@@ -14,12 +14,12 @@ Entrée des specs : [specifications.md](specifications.md). Règles et méthode 
 
 ## Prochaines étapes
 
-Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 bloqué par le BIOS (voir plus haut). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider. Lot 3 : récapitulatif prêt dans [a-relire.md](a-relire.md), le reste attend le propriétaire. Lot 4 : détail des deux points reconstruit à partir du code (rapports introuvables) ; 10 tests de régression écrits et rouges comme prévu (`test_f13_revisions_simultanees.py`, `test_messages_422.py`), à valider avant le correctif. Lot 5 : fiches F15 (supprimer mon compte) et F16 (limite d'appels à Claude par jour) en brouillon, politique de confidentialité et textes du Store écrits, à relire.
+Suivre [PLAN.md](PLAN.md), lot par lot. Lot 0 fait le 2026-12-18 (374 passés, 10 échecs attendus du lot 4). Lot 1 : vérification de l'historique faite, reste le remplacement de la clé par le propriétaire. Lot 2 : en attente du déploiement Neon et Render par le propriétaire ; fiche F14 (l'extension appelle l'API en ligne) écrite en brouillon, à valider. Lot 3 : récapitulatif prêt dans [a-relire.md](a-relire.md), le reste attend le propriétaire. Lot 4 : détail des deux points reconstruit à partir du code (rapports retrouvés depuis dans les fichiers de l'agent, ils confirment le détail) ; 10 tests de régression écrits et rouges comme prévu (`test_f13_revisions_simultanees.py`, `test_messages_422.py`), à valider avant le correctif. Lot 5 : fiches F15 (supprimer mon compte) et F16 (limite d'appels à Claude par jour) en brouillon, politique de confidentialité et textes du Store écrits, à relire.
 
 ## TODO
 
 - [x] Propriétaire : créer une clé API Claude avec du crédit et une limite de dépense, la mettre dans `.env` ([cle-api.md](cle-api.md))
-- [ ] Relancer les tests après la refonte du tableau de bord et le menu commun (PLAN, lot 0)
+- [x] Relancer les tests après la refonte du tableau de bord et le menu commun (PLAN, lot 0) : 2026-12-18, 9 h 30, `24b8cd6`, 374 passés, 10 échecs attendus (tests du lot 4 à valider), lint et format propres. Docker tourne dans WSL Ubuntu-24.04 sur ce poste : `wsl.exe -d Ubuntu-24.04`, puis `docker compose run --rm tests` dans `/mnt/e/AYMAN/Mot à Mot`.
 - [ ] Propriétaire : activer la virtualisation (« SVM Mode ») dans le BIOS, redémarrer, ouvrir Docker Desktop (PLAN, lot 0)
 - [ ] Propriétaire : remplacer la clé Claude, elle a circulé dans une conversation (PLAN, lot 1). L'ancienne n'est ni dans le dépôt ni dans l'historique Git (vérifié le 2026-12-18).
 - [ ] Propriétaire : créer la base Neon et le service Render, puis donner l'adresse HTTPS (PLAN, lot 2)

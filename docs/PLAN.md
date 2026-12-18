@@ -12,12 +12,12 @@ Mode d'emploi :
 
 Les tests n'ont pas été relancés depuis la refonte visuelle du tableau de bord (`d3a4f61`). Dernière preuve : 374 tests verts sur `61caeb7`.
 
-Bloqué le 2026-12-18 : Docker Desktop ne démarre pas, car la virtualisation est désactivée dans le BIOS (`VirtualizationFirmwareEnabled = False`). Étape du propriétaire, décrite dans `CURRENTS.md`.
+Fait le 2026-12-18 à 9 h 30 sur `24b8cd6`, avec Docker installé dans WSL (Ubuntu-24.04) : 374 passés, 10 échecs attendus (lot 4), lint propre. Avant cela, bloqué : Docker Desktop ne démarre pas, car la virtualisation est désactivée dans le BIOS (`VirtualizationFirmwareEnabled = False`). Étape du propriétaire, décrite dans `CURRENTS.md`.
 
-- [ ] Lancer toute la suite : `docker compose run --rm tests`. Si Docker manque sur le poste, l'installer ou le signaler ; ne pas contourner.
-- [ ] Lancer le lint et le format (commande dans `AGENTS.md`).
-- [ ] Corriger ce qui est rouge, sans toucher aux tests validés.
-- [ ] Noter dans `CURRENTS.md` le nombre de tests passés, le commit et la date.
+- [x] Lancer toute la suite : `docker compose run --rm tests`. Si Docker manque sur le poste, l'installer ou le signaler ; ne pas contourner.
+- [x] Lancer le lint et le format (commande dans `AGENTS.md`).
+- [x] Corriger ce qui est rouge, sans toucher aux tests validés. Rien à corriger : les 10 rouges sont les tests du lot 4, pas encore validés.
+- [x] Noter dans `CURRENTS.md` le nombre de tests passés, le commit et la date.
 
 ## Lot 1 : sécurité de la clé Claude
 
